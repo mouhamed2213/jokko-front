@@ -136,17 +136,21 @@ export default function TermsPage() {
           </h2>
           <p>
             L'utilisateur peut cesser d'utiliser le service à tout moment et
-            supprimer définitivement sa boutique et ses données directement
-            depuis <strong>Paramètres → Données &amp; Confidentialité</strong>,
-            ou en écrivant à{" "}
+            demander la suppression de sa boutique depuis{" "}
+            <strong>Paramètres → Données &amp; Confidentialité</strong>, ou en
+            écrivant à{" "}
             <a
               href={`mailto:${publisher.email}`}
               className="font-medium text-jokko hover:underline"
             >
               {publisher.email}
             </a>
-            . L'éditeur se réserve le droit de suspendre un compte en cas
-            d'utilisation frauduleuse, abusive ou contraire à la loi.
+            . L'accès est suspendu immédiatement et la purge définitive des
+            données commerciales et fichiers intervient après un délai de
+            rétractation de 30 jours (les justificatifs comptables de paiements
+            d'abonnement étant conservés conformément à la loi). L'éditeur se
+            réserve le droit de suspendre un compte en cas d'utilisation
+            frauduleuse, abusive ou contraire à la loi.
           </p>
         </section>
 

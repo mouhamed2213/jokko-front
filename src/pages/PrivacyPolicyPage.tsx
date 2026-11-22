@@ -127,12 +127,18 @@ export default function PrivacyPolicyPage() {
           </h2>
           <p>
             Vos données sont conservées tant que votre compte boutique est actif.
-            Vous pouvez supprimer définitivement votre boutique et l'ensemble de
-            vos données (y compris vos fichiers stockés) directement depuis{" "}
-            <strong>Paramètres → Données &amp; Confidentialité</strong>, ou en
-            faisant la demande par email (traitée dans un délai maximum de{" "}
-            <strong>30 jours</strong>, sous réserve des obligations légales de
-            conservation applicables).
+            Vous pouvez demander la suppression de votre boutique directement
+            depuis <strong>Paramètres → Données &amp; Confidentialité</strong> ou
+            par email : l'accès au compte est immédiatement suspendu, puis
+            l'ensemble de vos données commerciales et fichiers stockés sont
+            définitivement purgés à l'issue d'un{" "}
+            <strong>délai de rétractation de 30 jours</strong> (permettant
+            d'annuler la demande en cas d'erreur).
+          </p>
+          <p>
+            Conformément aux obligations légales et comptables (droit OHADA), les
+            enregistrements liés aux paiements d'abonnement sont conservés sous
+            forme détachée et anonymisée pendant la durée légale applicable.
           </p>
         </section>
 
