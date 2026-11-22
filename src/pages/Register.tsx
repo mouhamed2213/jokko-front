@@ -173,7 +173,11 @@ export default function Register() {
 
       // Suppression de la clé confirmPassword pour correspondre au DTO backend attendu
       const { confirmPassword, ...payloadData } = cleanForm;
-      const payload = { ...payloadData, planType: selectedPlan };
+      const payload = {
+        ...payloadData,
+        planType: selectedPlan,
+        acceptedTerms: true,
+      };
 
       const created = await registerShop(payload);
       if (!created.success) {

@@ -89,8 +89,11 @@ export default function TermsPage() {
           </h2>
           <p>
             Toutes les données commerciales saisies dans {appName} restent la{" "}
-            <strong>propriété exclusive du commerçant</strong>. L'utilisateur
-            peut exporter ses données à tout moment (formats PDF et Excel).
+            <strong>propriété exclusive du commerçant</strong>. Quel que soit
+            votre forfait, vous pouvez télécharger une copie complète de vos
+            données (format JSON) à tout moment depuis{" "}
+            <strong>Paramètres → Données &amp; Confidentialité</strong>, en plus
+            des exports PDF et Excel disponibles selon votre formule.
           </p>
           <p>
             {appName} est un outil d'aide à la gestion commerciale. Chaque
@@ -133,7 +136,9 @@ export default function TermsPage() {
           </h2>
           <p>
             L'utilisateur peut cesser d'utiliser le service à tout moment et
-            demander la suppression de son compte en écrivant à{" "}
+            supprimer définitivement sa boutique et ses données directement
+            depuis <strong>Paramètres → Données &amp; Confidentialité</strong>,
+            ou en écrivant à{" "}
             <a
               href={`mailto:${publisher.email}`}
               className="font-medium text-jokko hover:underline"

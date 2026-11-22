@@ -1,6 +1,7 @@
 export const LEGAL_INFO = {
   appName: "Jokko Business",
   siteUrl: "https://jokko-business.com",
+  termsVersion: "2026-11-22",
   lastUpdated: "22 novembre 2026",
 
   publisher: {
@@ -34,6 +35,12 @@ export const LEGAL_INFO = {
       name: "Supabase Inc.",
       location: "970 Toa Payoh North #07-04, Singapour / Infrastructure cloud",
       website: "https://supabase.com",
+    },
+    {
+      role: "Envoi d'emails transactionnels (vérification, sécurité)",
+      name: "Mailtrap (Railsware Products Studio)",
+      location: "Union Européenne / États-Unis",
+      website: "https://mailtrap.io",
     },
   ],
 } as const;

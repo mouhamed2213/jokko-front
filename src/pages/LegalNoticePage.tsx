@@ -74,7 +74,7 @@ export default function LegalNoticePage() {
             L'application {appName} s'appuie sur les prestataires d'hébergement
             suivants :
           </p>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             {hosts.map((host) => (
               <div
                 key={host.name}

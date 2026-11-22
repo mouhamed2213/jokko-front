@@ -127,10 +127,12 @@ export default function PrivacyPolicyPage() {
           </h2>
           <p>
             Vos données sont conservées tant que votre compte boutique est actif.
-            En cas de demande de suppression de compte, vos données personnelles
-            sont supprimées ou anonymisées dans un délai maximum de{" "}
+            Vous pouvez supprimer définitivement votre boutique et l'ensemble de
+            vos données (y compris vos fichiers stockés) directement depuis{" "}
+            <strong>Paramètres → Données &amp; Confidentialité</strong>, ou en
+            faisant la demande par email (traitée dans un délai maximum de{" "}
             <strong>30 jours</strong>, sous réserve des obligations légales de
-            conservation applicables.
+            conservation applicables).
           </p>
         </section>
 
@@ -151,9 +153,12 @@ export default function PrivacyPolicyPage() {
           <h2 className="text-xl font-bold text-ink">7. Vos droits</h2>
           <p>
             Vous disposez d'un droit d'accès, de rectification, d'exportation et
-            de suppression de vos données personnelles. Vous pouvez à tout moment
-            exporter vos données commerciales depuis l'application (PDF / Excel)
-            ou nous écrire à{" "}
+            de suppression de vos données personnelles. Quel que soit votre
+            forfait, vous pouvez à tout moment télécharger une copie complète de
+            vos données au format <strong>JSON</strong> (ainsi que des rapports
+            PDF / Excel selon votre formule) ou supprimer votre compte depuis{" "}
+            <strong>Paramètres → Données &amp; Confidentialité</strong>, ou nous
+            écrire à{" "}
             <a
               href={`mailto:${publisher.email}`}
               className="font-semibold text-jokko hover:underline"

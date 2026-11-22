@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { DataPrivacyCard } from "../features/shops/components/DataPrivacyCard";
 import {
   SubscriptionPlanCard,
   type SettingsPlan,
@@ -398,6 +399,8 @@ export default function Settings() {
           )}
         </form>
       </div>
+
+      {isAdmin && shop && <DataPrivacyCard shopName={shop.name} />}
     </section>
   );
 }
