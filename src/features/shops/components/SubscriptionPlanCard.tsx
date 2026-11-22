@@ -1,6 +1,7 @@
 import { AlertTriangle, Check, Clock, Crown, Zap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { SUPPORT_EMAIL } from "../../../services";
+import { LEGAL_INFO } from "../../../data/legalInfo";
 import type { SubscriptionInfo } from "../../../types/index";
 
 export type SettingsPlan = {
@@ -397,10 +398,10 @@ export function SubscriptionPlanCard({
           <p className="mt-3 text-xs text-gray-400 text-center">
             Pour activer votre plan, contactez-nous par téléphone ou par email :{" "}
             <a
-              href="tel:+221783333838"
+              href={`tel:${LEGAL_INFO.publisher.phones[0].replace(/\s+/g, "")}`}
               className="text-emerald-600 font-medium hover:underline"
             >
-              +221 78 333 38 38
+              {LEGAL_INFO.publisher.phones.join(" / ")}
             </a>{" "}
             ·{" "}
             <a
