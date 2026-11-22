@@ -76,6 +76,7 @@ const NOINDEX_PREFIXES = [
   "/users",
   "/settings",
   "/security",
+  "/account",
   "/admin",
   "/super-admin",
 ];
@@ -144,6 +145,8 @@ export default function RouteSeo() {
     upsertMeta("name", "robots", seo.noindex ? "noindex, nofollow" : "index, follow");
     upsertMeta("property", "og:title", seo.title);
     upsertMeta("property", "og:description", seo.description);
+    upsertMeta("name", "twitter:title", seo.title);
+    upsertMeta("name", "twitter:description", seo.description);
 
     const canonicalUrl = `${SITE_URL}${seo.canonicalPath ?? pathname}`;
     upsertCanonical(canonicalUrl);
