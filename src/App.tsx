@@ -22,6 +22,9 @@ const HelpPage = lazy(() => import("./pages/HelpPage"));
 const HelpArticlePage = lazy(() => import("./pages/HelpArticlePage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const PricingPage = lazy(() => import("./pages/PricingPage"));
+const LegalNoticePage = lazy(() => import("./pages/LegalNoticePage"));
+const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
+const TermsPage = lazy(() => import("./pages/TermsPage"));
 
 // Boutique & Dashboard pages (lazy loaded)
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -106,6 +109,9 @@ export default function App() {
             <Route path="/help/:moduleId" element={<HelpArticlePage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/tarifs" element={<PricingPage />} />
+            <Route path="/mentions-legales" element={<LegalNoticePage />} />
+            <Route path="/confidentialite" element={<PrivacyPolicyPage />} />
+            <Route path="/cgu" element={<TermsPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
 

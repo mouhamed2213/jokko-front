@@ -54,6 +54,8 @@ export default function Register() {
   // États de contrôle pour l'affichage des mots de passe
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [termsError, setTermsError] = useState("");
 
   // Dictionnaire d'erreurs par champ
   const [errors, setErrors] = useState<FormErrors>({});
@@ -106,6 +108,14 @@ export default function Register() {
     }
 
     setErrors(localErrors);
+
+    if (!acceptedTerms) {
+      setTermsError(
+        "Vous devez accepter les CGU et la Politique de confidentialité pour créer un compte.",
+      );
+      return false;
+    }
+    setTermsError("");
 
     // Le formulaire est valide s'il n'y a aucune clé d'erreur
     return Object.keys(localErrors).length === 0;
@@ -376,6 +386,44 @@ export default function Register() {
                 </p>
               )}
             </div>
+          </div>
+
+          <div className="space-y-1">
+            <label className="flex items-start gap-2.5 text-xs text-gray-600 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(e) => {
+                  setAcceptedTerms(e.target.checked);
+                  if (e.target.checked) setTermsError("");
+                }}
+                className="mt-0.5 h-4 w-4 rounded border-gray-300 text-jokko focus:ring-jokko"
+              />
+              <span>
+                J'accepte les{" "}
+                <Link
+                  to="/cgu"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-jokko hover:underline"
+                >
+                  Conditions Générales d'Utilisation
+                </Link>{" "}
+                et la{" "}
+                <Link
+                  to="/confidentialite"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-jokko hover:underline"
+                >
+                  Politique de confidentialité
+                </Link>
+                . *
+              </span>
+            </label>
+            {termsError && (
+              <p className="text-xs font-medium text-red-500">{termsError}</p>
+            )}
           </div>
 
           <button

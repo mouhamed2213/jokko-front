@@ -51,7 +51,12 @@ export default function FooterPublic() {
       <div className="relative border-t border-white/15">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-xs text-white/65 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <span>© {new Date().getFullYear()} Jokko Business. Tous droits réservés.</span>
-          <span className="inline-flex items-center gap-1">Une gestion plus claire, chaque jour <ArrowUpRight size={13} /></span>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link className={link} to="/mentions-legales">Mentions légales</Link>
+            <Link className={link} to="/confidentialite">Confidentialité</Link>
+            <Link className={link} to="/cgu">CGU</Link>
+            <span className="hidden sm:inline-flex items-center gap-1">Une gestion plus claire, chaque jour <ArrowUpRight size={13} /></span>
+          </div>
         </div>
       </div>
     </footer>
