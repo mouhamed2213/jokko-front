@@ -101,6 +101,12 @@ export const archiveShop = async (id: number) =>
 export const restoreShop = async (id: number) =>
   (await adminApi.patch(`/super-admin/shops/${id}/restore`)).data;
 
+export const cancelShopDeletion = async (id: number) =>
+  (await adminApi.patch(`/super-admin/shops/${id}/cancel-deletion`)).data;
+
+export const purgeShopPermanently = async (id: number) =>
+  (await adminApi.delete(`/super-admin/shops/${id}/purge`)).data;
+
 export const updateSubscriptionStatus = async (
   shopId: number,
   status: string,

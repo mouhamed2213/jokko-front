@@ -1,10 +1,12 @@
 import { Outlet } from "react-router-dom";
 import Header from "../components/Header";
 import Sidebar from "../components/Sidebar";
+import TermsConsentModal from "../components/TermsConsentModal";
 
 export default function DashboardLayout() {
   return (
     <div className="min-h-screen bg-slate-50">
+      <TermsConsentModal />
       <div className="flex">
         <Sidebar />
 

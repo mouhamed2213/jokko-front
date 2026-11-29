@@ -23,6 +23,9 @@ type ShopRow = {
   email: string;
   phone: string;
   status: string;
+  deletionRequestedAt?: string | null;
+  deletionScheduledAt?: string | null;
+  deletionReason?: string | null;
   createdAt: string;
   subscription: {
     status: string;
@@ -163,6 +166,7 @@ export default function SuperAdminShops() {
           <option value="ACTIVE">Actif</option>
           <option value="SUSPENDED">Suspendu</option>
           <option value="ARCHIVED">Archivée</option>
+          <option value="PENDING_DELETION">Suppression prévue</option>
         </select>
 
         <select
@@ -251,13 +255,28 @@ export default function SuperAdminShops() {
                         className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                           shop.status === "ACTIVE"
                             ? "bg-jokko/10 text-jokko"
-                            : shop.status === "ARCHIVED"
-                              ? "bg-red-50 text-red-600"
-                              : "bg-ink/5 text-ink/60"
+                            : shop.status === "PENDING_DELETION"
+                              ? "bg-amber-100 text-amber-800"
+                              : shop.status === "ARCHIVED"
+                                ? "bg-red-50 text-red-600"
+                                : "bg-ink/5 text-ink/60"
                         }`}
                       >
-                        {shop.status === "ARCHIVED" ? "ARCHIVÉE" : shop.status}
+                        {shop.status === "ARCHIVED"
+                          ? "ARCHIVÉE"
+                          : shop.status === "PENDING_DELETION"
+                            ? "SUPPRESSION PRÉVUE"
+                            : shop.status}
                       </span>
+                      {shop.status === "PENDING_DELETION" &&
+                        shop.deletionScheduledAt && (
+                          <p className="mt-1 text-[10px] text-amber-700">
+                            Purge le{" "}
+                            {new Date(
+                              shop.deletionScheduledAt,
+                            ).toLocaleDateString("fr-FR")}
+                          </p>
+                        )}
                     </td>
 
                     <td className="px-5 py-3">

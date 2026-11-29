@@ -36,6 +36,24 @@ const STATIC_ROUTES: Record<string, SeoConfig> = {
       "Guides pratiques pour maîtriser votre tableau de bord, votre caisse, vos produits, vos ventes, vos factures et vos stocks sur Jokko Business.",
     canonicalPath: "/help",
   },
+  "/mentions-legales": {
+    title: "Mentions légales — Jokko Business",
+    description:
+      "Informations légales, éditeur et hébergeurs de l'application Jokko Business.",
+    canonicalPath: "/mentions-legales",
+  },
+  "/confidentialite": {
+    title: "Politique de confidentialité — Jokko Business",
+    description:
+      "Découvrez comment Jokko Business collecte, héberge et protège vos données personnelles et commerciales.",
+    canonicalPath: "/confidentialite",
+  },
+  "/cgu": {
+    title: "Conditions Générales d'Utilisation (CGU) — Jokko Business",
+    description:
+      "Conditions d'accès, d'utilisation et de gestion des données sur Jokko Business.",
+    canonicalPath: "/cgu",
+  },
 };
 
 const NOINDEX_PREFIXES = [
@@ -58,6 +76,7 @@ const NOINDEX_PREFIXES = [
   "/users",
   "/settings",
   "/security",
+  "/account",
   "/admin",
   "/super-admin",
 ];
@@ -126,6 +145,8 @@ export default function RouteSeo() {
     upsertMeta("name", "robots", seo.noindex ? "noindex, nofollow" : "index, follow");
     upsertMeta("property", "og:title", seo.title);
     upsertMeta("property", "og:description", seo.description);
+    upsertMeta("name", "twitter:title", seo.title);
+    upsertMeta("name", "twitter:description", seo.description);
 
     const canonicalUrl = `${SITE_URL}${seo.canonicalPath ?? pathname}`;
     upsertCanonical(canonicalUrl);

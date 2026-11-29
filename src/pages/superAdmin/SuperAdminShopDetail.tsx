@@ -23,10 +23,12 @@ import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   archiveShop,
+  cancelShopDeletion,
   cancelSubscriptionPayment,
   changeSubscriptionPlan,
   confirmSubscriptionPayment,
   getShopDetail,
+  purgeShopPermanently,
   restoreShop,
 } from "../../services";
 
@@ -40,6 +42,9 @@ type ShopDetail = {
   address: string | null;
   logoUrl: string | null;
   status: string;
+  deletionRequestedAt?: string | null;
+  deletionScheduledAt?: string | null;
+  deletionReason?: string | null;
   currentShop: "PRIMARY" | "SECONDARY";
   createdAt: string;
   primaryShop: { id: number; name: string; status?: string } | null;
@@ -289,7 +294,60 @@ export default function SuperAdminShopDetail() {
   };
 
   const isArchived = shop?.status === "ARCHIVED";
+  const isPendingDeletion = shop?.status === "PENDING_DELETION";
   const canRenewCurrentPlan = shop?.subscription?.status === "GRACE_PERIOD";
+
+  const [cancellingDeletion, setCancellingDeletion] = useState(false);
+  const [purging, setPurging] = useState(false);
+
+  const handleCancelDeletion = async () => {
+    if (!shop) return;
+    if (
+      !window.confirm(
+        `Annuler la demande de suppression et réactiver « ${shop.name} » ?`,
+      )
+    ) {
+      return;
+    }
+    setCancellingDeletion(true);
+    try {
+      await cancelShopDeletion(shop.id);
+      toast.success("Suppression annulée — boutique réactivée");
+      await loadShop();
+    } catch (error: any) {
+      toast.error(
+        error?.response?.data?.message ||
+          "Impossible d'annuler la suppression",
+      );
+    } finally {
+      setCancellingDeletion(false);
+    }
+  };
+
+  const handlePurgeNow = async () => {
+    if (!shop) return;
+    const typed = window.prompt(
+      `Purge définitive et irréversible de « ${shop.name} » (données commerciales + fichiers Storage ; les paiements d'abonnement sont conservés en comptabilité).\n\nTapez le nom exact de la boutique pour confirmer :`,
+    );
+    if (!typed || typed.trim() !== shop.name) {
+      if (typed !== null) toast.error("Le nom saisi ne correspond pas.");
+      return;
+    }
+    setPurging(true);
+    try {
+      await purgeShopPermanently(shop.id);
+      toast.success(
+        "Boutique purgée définitivement (paiements d'abonnement conservés)",
+      );
+      navigate("/admin/shops", { replace: true });
+    } catch (error: any) {
+      toast.error(
+        error?.response?.data?.message || "Erreur lors de la purge définitive",
+      );
+    } finally {
+      setPurging(false);
+    }
+  };
 
   const handleArchiveToggle = async () => {
     if (!shop) return;
@@ -359,29 +417,85 @@ export default function SuperAdminShopDetail() {
           className={`ml-auto rounded-full px-3 py-1 text-xs font-medium ${
             shop.status === "ACTIVE"
               ? "bg-jokko/10 text-jokko"
-              : isArchived
-                ? "bg-red-50 text-red-600"
-                : "bg-ink/5 text-ink/60"
+              : isPendingDeletion
+                ? "bg-amber-100 text-amber-800"
+                : isArchived
+                  ? "bg-red-50 text-red-600"
+                  : "bg-ink/5 text-ink/60"
           }`}
         >
-          {isArchived ? "ARCHIVÉE" : shop.status}
+          {isArchived
+            ? "ARCHIVÉE"
+            : isPendingDeletion
+              ? "SUPPRESSION PRÉVUE"
+              : shop.status}
         </span>
-        <button
-          type="button"
-          onClick={() => {
-            setConfirmName("");
-            setArchiveModalOpen(true);
-          }}
-          className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-            isArchived
-              ? "border-jokko/25 text-jokko-deep hover:bg-jokko/10"
-              : "border-red-200 text-red-600 hover:bg-red-50"
-          }`}
-        >
-          {isArchived ? <ArchiveRestore size={14} /> : <Archive size={14} />}
-          {isArchived ? "Restaurer" : "Archiver"}
-        </button>
+        {!isPendingDeletion && (
+          <button
+            type="button"
+            onClick={() => {
+              setConfirmName("");
+              setArchiveModalOpen(true);
+            }}
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+              isArchived
+                ? "border-jokko/25 text-jokko-deep hover:bg-jokko/10"
+                : "border-red-200 text-red-600 hover:bg-red-50"
+            }`}
+          >
+            {isArchived ? <ArchiveRestore size={14} /> : <Archive size={14} />}
+            {isArchived ? "Restaurer" : "Archiver"}
+          </button>
+        )}
       </div>
+
+      {isPendingDeletion && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <p className="font-bold">
+              Demande de suppression en cours (délai de grâce 30 jours)
+            </p>
+            <p className="text-xs text-amber-900/80">
+              Demandée le{" "}
+              <strong>
+                {shop.deletionRequestedAt
+                  ? new Date(shop.deletionRequestedAt).toLocaleDateString("fr-FR")
+                  : "—"}
+              </strong>{" "}
+              · Purge définitive automatique prévue le{" "}
+              <strong>
+                {shop.deletionScheduledAt
+                  ? new Date(shop.deletionScheduledAt).toLocaleDateString("fr-FR")
+                  : "—"}
+              </strong>
+              . L'accès utilisateurs est bloqué.
+            </p>
+            {shop.deletionReason && (
+              <p className="text-xs text-amber-900">
+                <strong>Motif :</strong> {shop.deletionReason}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleCancelDeletion}
+              disabled={cancellingDeletion || purging}
+              className="rounded-full border border-jokko/30 bg-white px-3.5 py-1.5 text-xs font-semibold text-jokko-deep transition hover:bg-jokko/10 disabled:opacity-50"
+            >
+              {cancellingDeletion ? "Annulation..." : "Annuler la suppression"}
+            </button>
+            <button
+              type="button"
+              onClick={handlePurgeNow}
+              disabled={purging || cancellingDeletion}
+              className="rounded-full bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
+            >
+              {purging ? "Purge..." : "Purger maintenant"}
+            </button>
+          </div>
+        </div>
+      )}
 
       {isArchived && (
         <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-3 text-sm text-red-800">

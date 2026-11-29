@@ -8,6 +8,7 @@ import Reveal from "../components/public/Reveal";
 import { faqs, features, paymentMethods, sectors, workflow } from "../data/publicContent";
 import { images } from "../data/publicImages";
 import { plans } from "../data/plans";
+import { LEGAL_INFO } from "../data/legalInfo";
 
 const Dot = () => <span className="-ml-[0.06em] text-sun">.</span>;
 const Eyebrow = ({ children, dark = false }: { children: string; dark?: boolean }) => (
@@ -282,7 +283,7 @@ export default function LandingPage() {
             <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <button onClick={() => navigate("/register")} className="inline-flex items-center justify-center gap-2 rounded-full bg-sun px-7 py-4 text-sm font-extrabold text-ink transition hover:bg-white">Démarrer gratuitement <ArrowRight size={17} /></button>
               <button onClick={() => navigate("/contact")} className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 px-7 py-4 text-sm font-extrabold transition hover:bg-white/10"><Mail size={15} /> Nous contacter</button>
-              <a href="tel:+221783333838" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 px-7 py-4 text-sm font-extrabold transition hover:bg-white/10"><Phone size={15} /> Nous appeler</a>
+              <a href={`tel:${LEGAL_INFO.publisher.phones[0].replace(/\s+/g, "")}`} className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 px-7 py-4 text-sm font-extrabold transition hover:bg-white/10"><Phone size={15} /> Nous appeler</a>
             </div>
           </div>
         </Photo>

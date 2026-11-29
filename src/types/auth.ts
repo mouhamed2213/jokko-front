@@ -11,6 +11,9 @@ export type AuthUser = {
   plan:  PlanCode;
   shopName: string;
   emailVerifiedAt?: string | null;
+  termsAcceptedAt?: string | null;
+  termsVersion?: string | null;
+  currentTermsVersion?: string;
 };
 
 export const getStoredUser = (): AuthUser | null => {

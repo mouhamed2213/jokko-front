@@ -8,7 +8,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!robots\\.txt|sitemap\\.xml|site\\.webmanifest|favicon\\.ico|favicon\\.svg|assets/).*)",
+      "source": "/((?!robots\\.txt|sitemap\\.xml|site\\.webmanifest|assets/|.*\\.(?:png|jpg|jpeg|webp|svg|ico|xml|txt|webmanifest)$).*)",
       "destination": "/index.html"
     }
   ]

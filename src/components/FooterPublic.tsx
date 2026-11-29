@@ -1,6 +1,7 @@
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SUPPORT_EMAIL } from "../services";
+import { LEGAL_INFO } from "../data/legalInfo";
 import Logo from "./public/Logo";
 
 const link = "transition hover:text-sun";
@@ -42,7 +43,16 @@ export default function FooterPublic() {
         <div>
           <h2 className="mb-5 text-xs font-extrabold uppercase tracking-[0.18em] text-sun">Nous contacter</h2>
           <ul className="space-y-4 text-sm text-white/85">
-            <li className="flex items-start gap-3"><Phone size={17} className="mt-0.5 shrink-0 text-sun" /><a href="tel:+221783333838" className={link}>+221 78 333 38 38</a></li>
+            <li className="flex items-start gap-3">
+              <Phone size={17} className="mt-0.5 shrink-0 text-sun" />
+              <div className="flex flex-col gap-1">
+                {LEGAL_INFO.publisher.phones.map((phone) => (
+                  <a key={phone} href={`tel:${phone.replace(/\s+/g, "")}`} className={link}>
+                    {phone}
+                  </a>
+                ))}
+              </div>
+            </li>
             <li className="flex items-start gap-3"><Mail size={17} className="mt-0.5 shrink-0 text-sun" /><a href={`mailto:${SUPPORT_EMAIL}`} className={`break-all ${link}`}>{SUPPORT_EMAIL}</a></li>
             <li className="flex items-start gap-3"><MapPin size={17} className="mt-0.5 shrink-0 text-sun" /><span>Dakar, Sénégal</span></li>
           </ul>
@@ -51,7 +61,12 @@ export default function FooterPublic() {
       <div className="relative border-t border-white/15">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-xs text-white/65 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <span>© {new Date().getFullYear()} Jokko Business. Tous droits réservés.</span>
-          <span className="inline-flex items-center gap-1">Une gestion plus claire, chaque jour <ArrowUpRight size={13} /></span>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link className={link} to="/mentions-legales">Mentions légales</Link>
+            <Link className={link} to="/confidentialite">Confidentialité</Link>
+            <Link className={link} to="/cgu">CGU</Link>
+            <span className="hidden sm:inline-flex items-center gap-1">Une gestion plus claire, chaque jour <ArrowUpRight size={13} /></span>
+          </div>
         </div>
       </div>
     </footer>

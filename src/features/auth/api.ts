@@ -12,6 +12,12 @@ export const registerShop = async (payload: any) => {
   return res.data;
 };
 
+export const acceptCurrentTerms = async (): Promise<{
+  termsAcceptedAt: string;
+  termsVersion: string;
+  currentTermsVersion: string;
+}> => (await api.post("/auth/accept-terms")).data;
+
 export const sendContactMessage = async (data: {
   name: string;
   email: string;
