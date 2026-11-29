@@ -642,6 +642,19 @@ export default function SuperAdminShopDetail() {
                       ? "Période de grâce"
                       : shop.subscription.status}
                   </span>
+                  {shop.subscription.plan.code !== "FREE" && (
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                        shop.subscription.billingCycle === "ANNUAL"
+                          ? "bg-sun/30 text-ink"
+                          : "bg-ink/5 text-ink/65"
+                      }`}
+                    >
+                      {shop.subscription.billingCycle === "ANNUAL"
+                        ? "Annuel"
+                        : "Mensuel"}
+                    </span>
+                  )}
                 </div>
                 {shop.subscription.status === "GRACE_PERIOD" && (
                   <p className="rounded-lg bg-sun/20 px-3 py-2 text-xs text-ink">
@@ -814,6 +827,11 @@ export default function SuperAdminShopDetail() {
                       <tr key={p.id} className="border-t border-ink/10">
                         <td className="py-2 font-medium text-ink/75">
                           {p.planName ?? p.planCode ?? "—"}
+                          {p.billingCycle === "ANNUAL" && (
+                            <span className="ml-1.5 rounded-full bg-jokko/15 px-2 py-0.5 text-[10px] font-bold text-jokko-deep">
+                              Annuel
+                            </span>
+                          )}
                         </td>
                         <td className="py-2 text-ink/70">
                           {p.amount.toLocaleString("fr-FR").replace(/\u202f/g, " ")} {p.currency}
@@ -1057,7 +1075,20 @@ export default function SuperAdminShopDetail() {
                     step="1"
                     value={paymentAmount}
                     onChange={(e) => setPaymentAmount(e.target.value)}
-                    placeholder="Prix du forfait si non renseigné"
+                    placeholder={(() => {
+                      const base: Record<string, number> = {
+                        BASIC: 6500,
+                        PRO: 14000,
+                        PREMIUM: 22000,
+                      };
+                      const monthly = base[selectedPlan];
+                      if (!monthly) return "Prix du forfait si non renseigné";
+                      const expected =
+                        paymentBillingCycle === "ANNUAL"
+                          ? monthly * 10
+                          : monthly;
+                      return `Par défaut : ${expected.toLocaleString("fr-FR")} FCFA`;
+                    })()}
                     className="rounded-xl border border-ink/20 px-3 py-2.5 text-sm font-normal text-ink/75"
                   />
                 </label>

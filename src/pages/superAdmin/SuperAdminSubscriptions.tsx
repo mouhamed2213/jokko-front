@@ -169,8 +169,18 @@ export default function SuperAdminSubscriptions() {
                     <p className="mt-0.5 text-xs text-ink/60">{row.owner.name} · {row.owner.email}</p>
                   </td>
                   <td className="px-5 py-4">
-                    <p className="font-medium text-ink/80">{row.plan.name}</p>
-                    <p className="text-xs text-ink/60">{row.plan.price.toLocaleString("fr-FR").replace(/\u202f/g, " ")} FCFA</p>
+                    <div className="flex items-center gap-1.5">
+                      <p className="font-medium text-ink/80">{row.plan.name}</p>
+                      {row.plan.code !== "FREE" && (
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${row.billingCycle === "ANNUAL" ? "bg-jokko/15 text-jokko-deep" : "bg-ink/5 text-ink/60"}`}>
+                          {row.billingCycle === "ANNUAL" ? "Annuel" : "Mensuel"}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-ink/60">
+                      {(row.billingCycle === "ANNUAL" ? row.plan.price * 10 : row.plan.price).toLocaleString("fr-FR").replace(/\u202f/g, " ")}{" "}
+                      {row.plan.price === 0 ? "FCFA" : row.billingCycle === "ANNUAL" ? "FCFA/an" : "FCFA/mois"}
+                    </p>
                   </td>
                   <td className="px-5 py-4">
                     <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses[row.status] ?? "bg-ink/5 text-ink/70"}`}>

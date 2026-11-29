@@ -26,6 +26,7 @@ export type SettingsSubscription = {
     | "TRIAL_EXPIRED"
     | "GRACE_PERIOD"
     | "SUSPENDED";
+  billingCycle?: "MONTHLY" | "ANNUAL";
   startDate: string;
   endDate: string | null;
   plan: SettingsPlan;
@@ -174,6 +175,9 @@ export function SubscriptionPlanCard({
               }`}
             >
               Plan {currentPlan?.name ?? "Gratuit"}
+              {currentPlanCode !== "FREE" &&
+                subscription.billingCycle === "ANNUAL" &&
+                " (Annuel)"}
               {isTrialing && " — Période d'essai"}
               {isActive && " — Actif"}
               {isGracePeriod && " — Période de grâce"}

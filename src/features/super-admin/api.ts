@@ -194,6 +194,7 @@ export type SuperAdminSubscriptionRow = {
   plan: { code: string; name: string; price: number };
   status: string;
   storedStatus: string;
+  billingCycle?: "MONTHLY" | "ANNUAL";
   startDate: string;
   endDate: string | null;
   gracePeriodEndsAt: string | null;
