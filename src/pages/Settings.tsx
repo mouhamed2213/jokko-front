@@ -1,5 +1,6 @@
 import {
   Building2,
+  FileBadge2,
   Lightbulb,
   MapPin,
   Phone,
@@ -11,6 +12,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { DataPrivacyCard } from "../features/shops/components/DataPrivacyCard";
+import { InvoiceCustomizationCard } from "../features/shops/components/InvoiceCustomizationCard";
 import {
   SubscriptionPlanCard,
   type SettingsPlan,
@@ -19,6 +21,7 @@ import {
 import { useAuth } from "../contexts/AuthContext";
 import { useSubscription } from "../hooks/useSubscription";
 import { api } from "../services/api";
+import type { InvoiceTemplate } from "../types/invoiceBranding";
 
 type ShopInfo = {
   id: number;
@@ -27,7 +30,19 @@ type ShopInfo = {
   email: string;
   phone: string | null;
   address: string | null;
+  ninea?: string | null;
+  rccm?: string | null;
   logoUrl: string | null;
+  invoiceTemplate?: InvoiceTemplate;
+  invoicePrimaryColor?: string;
+  invoiceFooterText?: string | null;
+  invoiceShowLogo?: boolean;
+  invoiceShowNineaRccm?: boolean;
+  invoiceShowCashier?: boolean;
+  invoiceShowNotes?: boolean;
+  invoiceShowSignatureBox?: boolean;
+  invoiceStampUrl?: string | null;
+  effectivePlanCode?: string;
   status: string;
   subscriptions: SettingsSubscription[];
   _count: {
@@ -52,6 +67,8 @@ export default function Settings() {
     ownerName: "",
     phone: "",
     address: "",
+    ninea: "",
+    rccm: "",
   });
 
   const [logoPreview, setLogoPreview] = useState<string>("");
@@ -66,6 +83,8 @@ export default function Settings() {
         ownerName: res.data.ownerName,
         phone: res.data.phone || "",
         address: res.data.address || "",
+        ninea: res.data.ninea || "",
+        rccm: res.data.rccm || "",
       });
       setLogoPreview(res.data.logoUrl || "");
       if (res.data.logoUrl) {
@@ -370,6 +389,42 @@ export default function Settings() {
                 placeholder="Ex: Dakar, Sénégal"
               />
             </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700">
+                <FileBadge2 size={14} className="inline mr-1.5 text-gray-400" />
+                NINEA (affiché sur vos factures)
+              </label>
+              <input
+                type="text"
+                maxLength={80}
+                value={form.ninea}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, ninea: e.target.value }))
+                }
+                disabled={!isAdmin}
+                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-emerald-500 disabled:bg-gray-50 disabled:text-gray-500"
+                placeholder="Ex: 004123456 2G3"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700">
+                <FileBadge2 size={14} className="inline mr-1.5 text-gray-400" />
+                Registre de commerce — RCCM (affiché sur vos factures)
+              </label>
+              <input
+                type="text"
+                maxLength={80}
+                value={form.rccm}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, rccm: e.target.value }))
+                }
+                disabled={!isAdmin}
+                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-emerald-500 disabled:bg-gray-50 disabled:text-gray-500"
+                placeholder="Ex: SN DKR 2026 A 12345"
+              />
+            </div>
           </div>
 
           <div>
@@ -399,6 +454,33 @@ export default function Settings() {
           )}
         </form>
       </div>
+
+      {isAdmin && shop && (
+        <InvoiceCustomizationCard
+          branding={{
+            shopName: form.name || shop.name,
+            phone: form.phone || shop.phone,
+            address: form.address || shop.address,
+            ninea: form.ninea || shop.ninea,
+            rccm: form.rccm || shop.rccm,
+            logoUrl: logoPreview || shop.logoUrl,
+            invoiceTemplate: shop.invoiceTemplate ?? "CLASSIC",
+            invoicePrimaryColor: shop.invoicePrimaryColor ?? "#0b7a5a",
+            invoiceFooterText: shop.invoiceFooterText ?? null,
+            invoiceShowLogo: shop.invoiceShowLogo ?? true,
+            invoiceShowNineaRccm: shop.invoiceShowNineaRccm ?? true,
+            invoiceShowCashier: shop.invoiceShowCashier ?? true,
+            invoiceShowNotes: shop.invoiceShowNotes ?? true,
+            invoiceShowSignatureBox: shop.invoiceShowSignatureBox ?? false,
+            invoiceStampUrl: shop.invoiceStampUrl ?? null,
+            effectivePlanCode:
+              shop.effectivePlanCode ??
+              shop.subscriptions?.[0]?.plan?.code ??
+              "FREE",
+          }}
+          onUpdated={(updatedShop) => setShop(updatedShop)}
+        />
+      )}
 
       {isAdmin && shop && <DataPrivacyCard shopName={shop.name} />}
     </section>
