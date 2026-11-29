@@ -54,6 +54,7 @@ type ShopDetail = {
   subscription: {
     id: number;
     status: string;
+    billingCycle?: "MONTHLY" | "ANNUAL";
     startDate: string;
     endDate: string | null;
     gracePeriodEndsAt?: string | null;
@@ -93,6 +94,7 @@ type ShopDetail = {
     currency: string;
     provider: string;
     status: string;
+    billingCycle?: "MONTHLY" | "ANNUAL";
     planCode: string | null;
     planName: string | null;
     paymentType: string;
@@ -185,6 +187,9 @@ export default function SuperAdminShopDetail() {
   const [paymentProvider, setPaymentProvider] = useState<
     "WAVE" | "ORANGE_MONEY" | "OTHER"
   >("WAVE");
+  const [paymentBillingCycle, setPaymentBillingCycle] = useState<
+    "MONTHLY" | "ANNUAL"
+  >("MONTHLY");
   const [paymentAmount, setPaymentAmount] = useState("");
   const [paymentReference, setPaymentReference] = useState("");
   const [confirmingPaymentId, setConfirmingPaymentId] = useState<number | null>(
@@ -222,6 +227,7 @@ export default function SuperAdminShopDetail() {
         ...(selectedPlan !== "FREE"
           ? {
               provider: paymentProvider,
+              billingCycle: paymentBillingCycle,
               ...(paymentAmount.trim()
                 ? { amount: Number(paymentAmount) }
                 : {}),
@@ -1000,6 +1006,33 @@ export default function SuperAdminShopDetail() {
                   Le paiement sera enregistré en attente. Le forfait actuel ne
                   changera qu'après vérification de la réception.
                 </p>
+                <div className="flex flex-col gap-1 text-xs font-medium text-ink/70">
+                  <span>Périodicité</span>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPaymentBillingCycle("MONTHLY")}
+                      className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                        paymentBillingCycle === "MONTHLY"
+                          ? "border-jokko bg-jokko/10 text-jokko-deep"
+                          : "border-ink/15 text-ink/65 hover:bg-ink/5"
+                      }`}
+                    >
+                      Mensuel (1 mois)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPaymentBillingCycle("ANNUAL")}
+                      className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                        paymentBillingCycle === "ANNUAL"
+                          ? "border-jokko bg-jokko/10 text-jokko-deep"
+                          : "border-ink/15 text-ink/65 hover:bg-ink/5"
+                      }`}
+                    >
+                      Annuel (12 mois · -2 mois)
+                    </button>
+                  </div>
+                </div>
                 <label className="flex flex-col gap-1 text-xs font-medium text-ink/70">
                   Moyen de paiement
                   <select
@@ -1049,13 +1082,16 @@ export default function SuperAdminShopDetail() {
               >
                 Annuler
               </button>
-              <button
+                <button
                 onClick={handleChangePlan}
                 disabled={
                   changingPlan ||
                   !selectedPlan ||
                   (selectedPlan === shop.subscription?.plan.code &&
-                    !canRenewCurrentPlan)
+                    !canRenewCurrentPlan &&
+                    (selectedPlan === "FREE" ||
+                      paymentBillingCycle ===
+                        (shop.subscription?.billingCycle ?? "MONTHLY")))
                 }
                 className="flex flex-1 items-center justify-center gap-2 rounded-full bg-jokko px-4 py-2.5 text-sm font-semibold text-white hover:bg-jokko-deep disabled:opacity-50"
               >

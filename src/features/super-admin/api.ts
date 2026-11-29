@@ -128,6 +128,7 @@ export type ManualSubscriptionPaymentInput = {
   shopId: number;
   planType: string;
   provider?: "WAVE" | "ORANGE_MONEY" | "OTHER";
+  billingCycle?: "MONTHLY" | "ANNUAL";
   amount?: number;
   transactionReference?: string;
 };
@@ -139,6 +140,7 @@ export const changeSubscriptionPlan = async (
     shop_id: payload.shopId,
     planType: payload.planType,
     provider: payload.provider,
+    billingCycle: payload.billingCycle,
     amount: payload.amount,
     transactionReference: payload.transactionReference,
   });

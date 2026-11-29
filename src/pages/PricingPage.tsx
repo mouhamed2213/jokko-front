@@ -1,7 +1,8 @@
 import { ArrowRight, Check, HelpCircle, MessageCircle } from "lucide-react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import PageHero from "../components/public/PageHero";
-import { plans } from "../data/plans";
+import { plans, type BillingCycle } from "../data/plans";
 import { images } from "../data/publicImages";
 
 const questions = [
@@ -14,17 +15,20 @@ const questions = [
     answer: "Oui. Une période d'essai de 14 jours est prévue pour les abonnements payants.",
   },
   {
-    question: "Les prix sont-ils mensuels ?",
-    answer: "Les montants affichés pour Starter, Pro et Signature correspondent au tarif mensuel en FCFA.",
+    question: "Proposez-vous un abonnement annuel ?",
+    answer:
+      "Oui. Chaque formule payante (Starter, Pro, Signature) existe en mensuel ou en annuel avec 2 mois offerts (10 mois payés pour 12 mois d'accès, sauvegardes, mises à jour et support inclus).",
   },
   {
     question: "Puis-je changer de formule plus tard ?",
-    answer: "Vous pouvez choisir une formule adaptée à l'évolution de votre activité. Pour une situation particulière, contactez notre équipe.",
+    answer: "Vous pouvez passer d'une formule mensuelle à annuelle ou évoluer vers une formule supérieure à tout moment. Contactez notre équipe pour ajuster votre abonnement.",
   },
 ];
 
 export default function PricingPage() {
   const navigate = useNavigate();
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>("MONTHLY");
+  const isAnnual = billingCycle === "ANNUAL";
 
   return (
     <main className="min-h-screen bg-paper text-ink/80">
@@ -40,12 +44,35 @@ export default function PricingPage() {
 
       <section className="px-5 py-12 sm:px-8 sm:py-16">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-7 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-jokko-deep">Nos formules</p>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink">Un tarif clair, sans détour</h2>
             </div>
-            <p className="text-xs font-medium text-ink/60">Tarifs mensuels en francs CFA (FCFA)</p>
+
+            <div className="inline-flex items-center self-start rounded-full border border-ink/15 bg-cream p-1 text-xs font-bold sm:self-auto">
+              <button
+                type="button"
+                onClick={() => setBillingCycle("MONTHLY")}
+                className={`rounded-full px-4 py-2 transition ${
+                  !isAnnual ? "bg-ink text-white" : "text-ink/70 hover:text-ink"
+                }`}
+              >
+                Mensuel
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingCycle("ANNUAL")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 transition ${
+                  isAnnual ? "bg-jokko text-white" : "text-ink/70 hover:text-ink"
+                }`}
+              >
+                Annuel
+                <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${isAnnual ? "bg-sun text-ink" : "bg-jokko/15 text-jokko-deep"}`}>
+                  2 mois offerts
+                </span>
+              </button>
+            </div>
           </div>
 
           <div className="grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -69,11 +96,23 @@ export default function PricingPage() {
 
                 <div className="mt-5 border-y border-ink/10 py-5">
                   <div className="flex flex-wrap items-baseline gap-x-2">
-                    <span className="text-3xl font-bold tracking-[-0.04em] text-ink">{plan.price}</span>
-                    <span className="text-xs font-semibold text-ink/60">{plan.period}</span>
+                    <span className="text-3xl font-bold tracking-[-0.04em] text-ink">
+                      {isAnnual && plan.annualPrice > 0 ? plan.annualPriceFormatted : plan.price}
+                    </span>
+                    <span className="text-xs font-semibold text-ink/60">
+                      {plan.annualPrice === 0
+                        ? "FCFA"
+                        : isAnnual
+                          ? "FCFA / an"
+                          : "FCFA / mois"}
+                    </span>
                   </div>
                   <p className="mt-2 text-xs font-medium text-jokko-deep">
-                    {plan.id === "free" ? "Gratuit" : "14 jours d'essai gratuit"}
+                    {plan.id === "free"
+                      ? "Gratuit"
+                      : isAnnual
+                        ? `Économisez ${plan.annualSavingsFormatted} FCFA (2 mois offerts)`
+                        : "14 jours d'essai gratuit"}
                   </p>
                 </div>
 

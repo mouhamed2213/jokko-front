@@ -1,11 +1,17 @@
 // Source unique des formules affichées sur les pages publiques (Landing + Tarifs).
 // Les limites et fonctionnalités reflètent exactement celles appliquées par le serveur (seed-db.ts).
+export type BillingCycle = "MONTHLY" | "ANNUAL";
+
 export interface PublicPlan {
   id: "free" | "starter" | "pro" | "premium";
   code: "FREE" | "BASIC" | "PRO" | "PREMIUM";
   name: string;
   eyebrow: string;
+  monthlyPrice: number;
+  annualPrice: number;
   price: string;
+  annualPriceFormatted: string;
+  annualSavingsFormatted: string;
   period: string;
   summary: string;
   features: string[];
@@ -19,7 +25,11 @@ export const plans: PublicPlan[] = [
     code: "FREE",
     name: "Gratuit",
     eyebrow: "Pour démarrer",
+    monthlyPrice: 0,
+    annualPrice: 0,
     price: "0",
+    annualPriceFormatted: "0",
+    annualSavingsFormatted: "",
     period: "FCFA",
     summary:
       "Testez Jokko Business en conditions réelles et organisez l'essentiel de votre boutique.",
@@ -40,7 +50,11 @@ export const plans: PublicPlan[] = [
     code: "BASIC",
     name: "Starter",
     eyebrow: "Pour structurer son activité",
+    monthlyPrice: 6500,
+    annualPrice: 65000,
     price: "6 500",
+    annualPriceFormatted: "65 000",
+    annualSavingsFormatted: "13 000",
     period: "FCFA / mois",
     summary:
       "Levez les limites de catalogue et de ventes pour gérer votre boutique au quotidien en équipe.",
@@ -60,7 +74,11 @@ export const plans: PublicPlan[] = [
     code: "PRO",
     name: "Pro",
     eyebrow: "Pour piloter sa croissance",
+    monthlyPrice: 14000,
+    annualPrice: 140000,
     price: "14 000",
+    annualPriceFormatted: "140 000",
+    annualSavingsFormatted: "28 000",
     period: "FCFA / mois",
     summary:
       "Analysez vos marges, gérez tous vos fournisseurs sans limite et ouvrez un second point de vente.",
@@ -80,7 +98,11 @@ export const plans: PublicPlan[] = [
     code: "PREMIUM",
     name: "Signature",
     eyebrow: "Pour les réseaux multi-boutiques",
+    monthlyPrice: 22000,
+    annualPrice: 220000,
     price: "22 000",
+    annualPriceFormatted: "220 000",
+    annualSavingsFormatted: "44 000",
     period: "FCFA / mois",
     summary:
       "Centralisez jusqu'à 5 boutiques avec une équipe illimitée et une vision consolidée de votre réseau.",

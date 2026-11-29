@@ -7,7 +7,7 @@ import Receipt from "../components/public/Receipt";
 import Reveal from "../components/public/Reveal";
 import { faqs, features, paymentMethods, sectors, workflow } from "../data/publicContent";
 import { images } from "../data/publicImages";
-import { plans } from "../data/plans";
+import { plans, type BillingCycle } from "../data/plans";
 import { LEGAL_INFO } from "../data/legalInfo";
 
 const Dot = () => <span className="-ml-[0.06em] text-sun">.</span>;
@@ -38,6 +38,8 @@ export default function LandingPage() {
   const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 24 });
 
   const [activeSector, setActiveSector] = useState(0);
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>("MONTHLY");
+  const isAnnual = billingCycle === "ANNUAL";
   const marquee = [...sectors, ...sectors];
 
   return (
@@ -217,7 +219,28 @@ export default function LandingPage() {
             <Eyebrow>Nos formules</Eyebrow>
             <h2 className={`mt-4 ${h2}`}>Commencez gratuitement, grandissez à votre rythme<Dot /></h2>
           </div>
-          <p className="max-w-xs text-sm font-semibold text-ink/65">14 jours d'essai sur les formules payantes. Tarifs mensuels en FCFA.</p>
+          <div className="flex flex-col items-start gap-3 lg:items-end">
+            <div className="inline-flex items-center rounded-full border border-ink/15 bg-paper p-1 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => setBillingCycle("MONTHLY")}
+                className={`rounded-full px-4 py-2 transition ${!isAnnual ? "bg-ink text-white" : "text-ink/70 hover:text-ink"}`}
+              >
+                Mensuel
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingCycle("ANNUAL")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 transition ${isAnnual ? "bg-jokko text-white" : "text-ink/70 hover:text-ink"}`}
+              >
+                Annuel
+                <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${isAnnual ? "bg-sun text-ink" : "bg-jokko/15 text-jokko-deep"}`}>
+                  2 mois offerts
+                </span>
+              </button>
+            </div>
+            <p className="max-w-xs text-xs font-semibold text-ink/65 lg:text-right">14 jours d'essai sur les formules payantes. Tarifs en FCFA.</p>
+          </div>
         </Reveal>
 
         <div className="mt-14 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -227,9 +250,18 @@ export default function LandingPage() {
                 <p className={`min-h-9 text-xs font-bold uppercase tracking-[0.14em] ${plan.highlighted ? "text-sun" : "text-jokko"}`}>{plan.eyebrow}</p>
                 <h3 className="mt-3 text-2xl font-extrabold tracking-tight">{plan.name}</h3>
                 <p className="mt-6 flex items-baseline gap-2">
-                  <span className="text-5xl font-extrabold tracking-[-0.045em]">{plan.price}</span>
-                  <span className={`text-xs font-bold ${plan.highlighted ? "text-white/75" : "text-ink/55"}`}>{plan.period}</span>
+                  <span className="text-4xl font-extrabold tracking-[-0.045em] sm:text-5xl">
+                    {isAnnual && plan.annualPrice > 0 ? plan.annualPriceFormatted : plan.price}
+                  </span>
+                  <span className={`text-xs font-bold ${plan.highlighted ? "text-white/75" : "text-ink/55"}`}>
+                    {plan.annualPrice === 0 ? "FCFA" : isAnnual ? "FCFA / an" : "FCFA / mois"}
+                  </span>
                 </p>
+                {isAnnual && plan.annualPrice > 0 && (
+                  <p className={`mt-2 text-xs font-bold ${plan.highlighted ? "text-sun" : "text-jokko-deep"}`}>
+                    Économisez {plan.annualSavingsFormatted} FCFA (2 mois offerts)
+                  </p>
+                )}
                 <ul className="mt-7 flex-1 space-y-3 border-t border-current/15 pt-6">
                   {plan.features.slice(0, 4).map((f) => (
                     <li key={f} className={`flex items-start gap-3 text-sm leading-6 ${plan.highlighted ? "text-white/90" : "text-ink/75"}`}>

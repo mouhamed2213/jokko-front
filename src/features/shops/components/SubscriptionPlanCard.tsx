@@ -1,7 +1,9 @@
 import { AlertTriangle, Check, Clock, Crown, Zap } from "lucide-react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { SUPPORT_EMAIL } from "../../../services";
 import { LEGAL_INFO } from "../../../data/legalInfo";
+import type { BillingCycle } from "../../../data/plans";
 import type { SubscriptionInfo } from "../../../types/index";
 
 export type SettingsPlan = {
@@ -110,6 +112,8 @@ export function SubscriptionPlanCard({
   subscriptionInfo,
 }: SubscriptionPlanCardProps) {
   const navigate = useNavigate();
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>("MONTHLY");
+  const isAnnual = billingCycle === "ANNUAL";
 
   const currentPlan = subscription.plan ?? null;
   const currentPlanCode = currentPlan?.code ?? "FREE";
@@ -312,11 +316,29 @@ export function SubscriptionPlanCard({
       {/* CTA upgrade si pas Premium */}
       {currentPlanCode !== "PREMIUM" && (
         <div className="px-6 py-4">
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
-            {isExpired
-              ? "Réactivez votre abonnement"
-              : "Passer à un plan supérieur"}
-          </p>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              {isExpired
+                ? "Réactivez votre abonnement"
+                : "Passer à un plan supérieur"}
+            </p>
+            <div className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold">
+              <button
+                type="button"
+                onClick={() => setBillingCycle("MONTHLY")}
+                className={`rounded-full px-3 py-1 transition ${!isAnnual ? "bg-slate-900 text-white" : "text-slate-600"}`}
+              >
+                Mensuel
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingCycle("ANNUAL")}
+                className={`rounded-full px-3 py-1 transition ${isAnnual ? "bg-emerald-600 text-white" : "text-slate-600"}`}
+              >
+                Annuel (-2 mois)
+              </button>
+            </div>
+          </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {PLANS_INFO.filter(
               (p) => getPlanIndex(p.code) > currentPlanIndex,
@@ -332,7 +354,7 @@ export function SubscriptionPlanCard({
                 }`}
                 onClick={() =>
                   navigate(
-                    `/contact?subject=${encodeURIComponent(`Demande d'activation du plan ${plan.name}`)}`,
+                    `/contact?subject=${encodeURIComponent(`Demande d'activation du plan ${plan.name} (${isAnnual ? "Annuel" : "Mensuel"})`)}`,
                   )
                 }
               >
@@ -360,11 +382,16 @@ export function SubscriptionPlanCard({
                   />
                 </div>
                 <p className="text-lg font-bold text-slate-900">
-                  {plan.price.toLocaleString("fr-FR")}{" "}
+                  {(isAnnual ? plan.price * 10 : plan.price).toLocaleString("fr-FR")}{" "}
                   <span className="text-xs font-normal text-slate-500">
-                    FCFA/mois
+                    {isAnnual ? "FCFA/an" : "FCFA/mois"}
                   </span>
                 </p>
+                {isAnnual && (
+                  <p className="text-[11px] font-medium text-emerald-700">
+                    2 mois offerts (économie {(plan.price * 2).toLocaleString("fr-FR")} FCFA)
+                  </p>
+                )}
                 <ul className="mt-2 space-y-1">
                   {plan.features.slice(0, 3).map((f) => (
                     <li
