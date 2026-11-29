@@ -70,6 +70,54 @@ export default function Settings() {
     ninea: "",
     rccm: "",
   });
+  const [formErrors, setFormErrors] = useState<
+    Partial<Record<keyof typeof form, string>>
+  >({});
+
+  const updateField = (key: keyof typeof form, value: string) => {
+    setForm((p) => ({ ...p, [key]: value }));
+    if (formErrors[key]) {
+      setFormErrors((prev) => ({ ...prev, [key]: undefined }));
+    }
+  };
+
+  const validateShopForm = (): boolean => {
+    const errs: Partial<Record<keyof typeof form, string>> = {};
+    const name = form.name.trim();
+    const ownerName = form.ownerName.trim();
+    const phone = form.phone.trim();
+    const address = form.address.trim();
+    const ninea = form.ninea.trim();
+    const rccm = form.rccm.trim();
+
+    if (name.length < 2 || name.length > 100) {
+      errs.name = "Le nom de la boutique doit contenir entre 2 et 100 caractères.";
+    }
+    if (ownerName.length < 2 || ownerName.length > 100) {
+      errs.ownerName = "Le nom du propriétaire doit contenir entre 2 et 100 caractères.";
+    }
+    const phoneDigits = phone.replace(/\D/g, "");
+    if (
+      !phone ||
+      !/^\+?[\d\s()-]+$/.test(phone) ||
+      phoneDigits.length < 8 ||
+      phoneDigits.length > 15
+    ) {
+      errs.phone = "Numéro invalide (format international, ex : +221 77 123 45 67).";
+    }
+    if (address.length > 200) {
+      errs.address = "L'adresse ne peut pas dépasser 200 caractères.";
+    }
+    if (ninea && !/^[A-Za-z0-9\s-]{5,30}$/.test(ninea)) {
+      errs.ninea = "NINEA invalide (5 à 30 caractères : lettres, chiffres, espaces ou tirets).";
+    }
+    if (rccm && !/^[A-Za-z0-9\s./-]{5,50}$/.test(rccm)) {
+      errs.rccm = "RCCM invalide (5 à 50 caractères : lettres, chiffres, espaces, tirets, points ou /).";
+    }
+
+    setFormErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
 
   const [logoPreview, setLogoPreview] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -104,13 +152,21 @@ export default function Settings() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.ownerName) {
-      return toast.error("Nom boutique et propriétaire obligatoires");
+    if (!validateShopForm()) {
+      return toast.error("Veuillez corriger les champs invalides");
     }
     setSaving(true);
     try {
       const res = await api.put("/shop/settings", form);
       setShop(res.data.shop);
+      setForm({
+        name: res.data.shop.name,
+        ownerName: res.data.shop.ownerName,
+        phone: res.data.shop.phone || "",
+        address: res.data.shop.address || "",
+        ninea: res.data.shop.ninea || "",
+        rccm: res.data.shop.rccm || "",
+      });
       localStorage.setItem("shopName", res.data.shop.name);
       updateUser({ shopName: res.data.shop.name });
       toast.success("Paramètres sauvegardés");
@@ -320,7 +376,7 @@ export default function Settings() {
           )}
         </p>
 
-        <form onSubmit={handleSave} className="space-y-4">
+        <form onSubmit={handleSave} className="space-y-4" noValidate>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">
@@ -329,14 +385,20 @@ export default function Settings() {
               </label>
               <input
                 type="text"
+                maxLength={100}
                 value={form.name}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, name: e.target.value }))
-                }
+                onChange={(e) => updateField("name", e.target.value)}
                 disabled={!isAdmin}
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-emerald-500 disabled:bg-gray-50 disabled:text-gray-500"
+                className={`w-full rounded-xl border px-4 py-3 text-sm outline-none disabled:bg-gray-50 disabled:text-gray-500 ${
+                  formErrors.name
+                    ? "border-red-400 focus:border-red-500"
+                    : "border-gray-300 focus:border-emerald-500"
+                }`}
                 placeholder="Ex: Boutique Fatou"
               />
+              {formErrors.name && (
+                <p className="mt-1 text-xs text-red-600">{formErrors.name}</p>
+              )}
             </div>
 
             <div>
@@ -346,31 +408,45 @@ export default function Settings() {
               </label>
               <input
                 type="text"
+                maxLength={100}
                 value={form.ownerName}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, ownerName: e.target.value }))
-                }
+                onChange={(e) => updateField("ownerName", e.target.value)}
                 disabled={!isAdmin}
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-emerald-500 disabled:bg-gray-50 disabled:text-gray-500"
+                className={`w-full rounded-xl border px-4 py-3 text-sm outline-none disabled:bg-gray-50 disabled:text-gray-500 ${
+                  formErrors.ownerName
+                    ? "border-red-400 focus:border-red-500"
+                    : "border-gray-300 focus:border-emerald-500"
+                }`}
                 placeholder="Ex: Fatou Diallo"
               />
+              {formErrors.ownerName && (
+                <p className="mt-1 text-xs text-red-600">
+                  {formErrors.ownerName}
+                </p>
+              )}
             </div>
 
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">
                 <Phone size={14} className="inline mr-1.5 text-gray-400" />
-                Téléphone
+                Téléphone (format international) *
               </label>
               <input
-                type="text"
+                type="tel"
+                maxLength={22}
                 value={form.phone}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, phone: e.target.value }))
-                }
+                onChange={(e) => updateField("phone", e.target.value)}
                 disabled={!isAdmin}
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-emerald-500 disabled:bg-gray-50 disabled:text-gray-500"
-                placeholder="Ex: 77 000 00 00"
+                className={`w-full rounded-xl border px-4 py-3 text-sm outline-none disabled:bg-gray-50 disabled:text-gray-500 ${
+                  formErrors.phone
+                    ? "border-red-400 focus:border-red-500"
+                    : "border-gray-300 focus:border-emerald-500"
+                }`}
+                placeholder="Ex: +221 77 123 45 67"
               />
+              {formErrors.phone && (
+                <p className="mt-1 text-xs text-red-600">{formErrors.phone}</p>
+              )}
             </div>
 
             <div>
@@ -380,14 +456,22 @@ export default function Settings() {
               </label>
               <input
                 type="text"
+                maxLength={200}
                 value={form.address}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, address: e.target.value }))
-                }
+                onChange={(e) => updateField("address", e.target.value)}
                 disabled={!isAdmin}
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-emerald-500 disabled:bg-gray-50 disabled:text-gray-500"
+                className={`w-full rounded-xl border px-4 py-3 text-sm outline-none disabled:bg-gray-50 disabled:text-gray-500 ${
+                  formErrors.address
+                    ? "border-red-400 focus:border-red-500"
+                    : "border-gray-300 focus:border-emerald-500"
+                }`}
                 placeholder="Ex: Dakar, Sénégal"
               />
+              {formErrors.address && (
+                <p className="mt-1 text-xs text-red-600">
+                  {formErrors.address}
+                </p>
+              )}
             </div>
 
             <div>
@@ -397,15 +481,20 @@ export default function Settings() {
               </label>
               <input
                 type="text"
-                maxLength={80}
+                maxLength={30}
                 value={form.ninea}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, ninea: e.target.value }))
-                }
+                onChange={(e) => updateField("ninea", e.target.value)}
                 disabled={!isAdmin}
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-emerald-500 disabled:bg-gray-50 disabled:text-gray-500"
+                className={`w-full rounded-xl border px-4 py-3 text-sm outline-none disabled:bg-gray-50 disabled:text-gray-500 ${
+                  formErrors.ninea
+                    ? "border-red-400 focus:border-red-500"
+                    : "border-gray-300 focus:border-emerald-500"
+                }`}
                 placeholder="Ex: 004123456 2G3"
               />
+              {formErrors.ninea && (
+                <p className="mt-1 text-xs text-red-600">{formErrors.ninea}</p>
+              )}
             </div>
 
             <div>
@@ -415,15 +504,20 @@ export default function Settings() {
               </label>
               <input
                 type="text"
-                maxLength={80}
+                maxLength={50}
                 value={form.rccm}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, rccm: e.target.value }))
-                }
+                onChange={(e) => updateField("rccm", e.target.value)}
                 disabled={!isAdmin}
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-emerald-500 disabled:bg-gray-50 disabled:text-gray-500"
+                className={`w-full rounded-xl border px-4 py-3 text-sm outline-none disabled:bg-gray-50 disabled:text-gray-500 ${
+                  formErrors.rccm
+                    ? "border-red-400 focus:border-red-500"
+                    : "border-gray-300 focus:border-emerald-500"
+                }`}
                 placeholder="Ex: SN DKR 2026 A 12345"
               />
+              {formErrors.rccm && (
+                <p className="mt-1 text-xs text-red-600">{formErrors.rccm}</p>
+              )}
             </div>
           </div>
 
