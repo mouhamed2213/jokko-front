@@ -1,4 +1,14 @@
-import { CreditCard, Pencil, Printer, X } from "lucide-react";
+import {
+  CreditCard,
+  Download,
+  FileText,
+  Loader2,
+  MessageCircle,
+  Pencil,
+  Printer,
+  Share2,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { PaymentMethodBadges } from "../../../components/PaymentMethodBadges";
 import type { PackagingUnit, Sale } from "../../../types/index";
@@ -13,8 +23,13 @@ import { SALE_STATUS_BADGE, SALE_STATUS_LABEL } from "../../sales/types";
 interface InvoiceDetailModalProps {
   invoice: Sale;
   canEdit: boolean;
+  isSharingPdf?: boolean;
   onPrintA4: (invoice: Sale) => void;
   onPrintThermal: (invoice: Sale) => void;
+  onPrintThermal58?: (invoice: Sale) => void;
+  onSharePdf?: (invoice: Sale) => void;
+  onDownloadPdf?: (invoice: Sale) => void;
+  onShareWhatsApp?: (invoice: Sale) => void;
   onEdit: (invoice: Sale) => void;
   onPay: (invoice: Sale) => void;
   onClose: () => void;
@@ -23,13 +38,19 @@ interface InvoiceDetailModalProps {
 export function InvoiceDetailModal({
   invoice,
   canEdit,
+  isSharingPdf = false,
   onPrintA4,
   onPrintThermal,
+  onPrintThermal58,
+  onSharePdf,
+  onDownloadPdf,
+  onShareWhatsApp,
   onEdit,
   onPay,
   onClose,
 }: InvoiceDetailModalProps) {
   const [showPrintMenu, setShowPrintMenu] = useState(false);
+  const [showShareMenu, setShowShareMenu] = useState(false);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
@@ -170,17 +191,20 @@ export function InvoiceDetailModal({
         )}
 
         {/* Actions */}
-        <div className="flex gap-3">
-          <div className="hidden relative">
+        <div className="flex flex-wrap gap-2.5">
+          <div className="relative">
             <button
               type="button"
-              onClick={() => setShowPrintMenu((v) => !v)}
-              className="flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-medium text-white hover:opacity-90"
+              onClick={() => {
+                setShowShareMenu(false);
+                setShowPrintMenu((v) => !v);
+              }}
+              className="flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:opacity-90"
             >
               <Printer size={15} /> Imprimer ▾
             </button>
             {showPrintMenu && (
-              <div className="absolute left-0 top-12 z-10 w-44 rounded-xl bg-white shadow-lg border border-gray-200 overflow-hidden">
+              <div className="absolute left-0 bottom-12 z-20 w-52 rounded-xl bg-white shadow-lg border border-gray-200 overflow-hidden">
                 <button
                   type="button"
                   onClick={() => {
@@ -189,7 +213,7 @@ export function InvoiceDetailModal({
                   }}
                   className="flex w-full items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-slate-50 transition"
                 >
-                  <Printer size={14} />
+                  <Printer size={14} className="shrink-0" />
                   <div className="text-left">
                     <p className="font-medium">Format A4</p>
                     <p className="text-xs text-slate-600">
@@ -206,17 +230,128 @@ export function InvoiceDetailModal({
                   }}
                   className="flex w-full items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-slate-50 transition"
                 >
-                  <Printer size={14} />
+                  <Printer size={14} className="shrink-0" />
                   <div className="text-left">
-                    <p className="font-medium">Ticket thermique</p>
+                    <p className="font-medium">Ticket 80 mm</p>
                     <p className="text-xs text-slate-600">
-                      Imprimante de caisse 80mm
+                      Imprimante de comptoir
                     </p>
                   </div>
                 </button>
+                {onPrintThermal58 && (
+                  <>
+                    <div className="border-t border-gray-100" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onPrintThermal58(invoice);
+                        setShowPrintMenu(false);
+                      }}
+                      className="flex w-full items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-slate-50 transition"
+                    >
+                      <Printer size={14} className="shrink-0" />
+                      <div className="text-left">
+                        <p className="font-medium">Ticket 58 mm</p>
+                        <p className="text-xs text-slate-600">
+                          Portable Bluetooth / Sunmi
+                        </p>
+                      </div>
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </div>
+          {(onSharePdf || onDownloadPdf || onShareWhatsApp) && (
+            <div className="relative">
+              <button
+                type="button"
+                disabled={isSharingPdf}
+                onClick={() => {
+                  setShowPrintMenu(false);
+                  setShowShareMenu((v) => !v);
+                }}
+                className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-jokko-deep hover:bg-emerald-100 disabled:opacity-60"
+              >
+                {isSharingPdf ? (
+                  <>
+                    <Loader2 size={15} className="animate-spin" /> Génération PDF…
+                  </>
+                ) : (
+                  <>
+                    <Share2 size={15} /> Partager ▾
+                  </>
+                )}
+              </button>
+              {showShareMenu && (
+                <div className="absolute left-0 bottom-12 z-20 w-56 rounded-xl bg-white shadow-lg border border-gray-200 overflow-hidden">
+                  {onSharePdf && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowShareMenu(false);
+                        onSharePdf(invoice);
+                      }}
+                      className="flex w-full items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-slate-50 transition"
+                    >
+                      <FileText size={14} className="shrink-0 text-jokko" />
+                      <div className="text-left">
+                        <p className="font-medium">Partager en PDF</p>
+                        <p className="text-xs text-slate-600">
+                          WhatsApp, e-mail, autres apps
+                        </p>
+                      </div>
+                    </button>
+                  )}
+                  {onDownloadPdf && (
+                    <>
+                      <div className="border-t border-gray-100" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowShareMenu(false);
+                          onDownloadPdf(invoice);
+                        }}
+                        className="flex w-full items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-slate-50 transition"
+                      >
+                        <Download size={14} className="shrink-0 text-slate-700" />
+                        <div className="text-left">
+                          <p className="font-medium">Télécharger PDF</p>
+                          <p className="text-xs text-slate-600">
+                            Fichier facture A4 (.pdf)
+                          </p>
+                        </div>
+                      </button>
+                    </>
+                  )}
+                  {onShareWhatsApp && (
+                    <>
+                      <div className="border-t border-gray-100" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowShareMenu(false);
+                          onShareWhatsApp(invoice);
+                        }}
+                        className="flex w-full items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-slate-50 transition"
+                      >
+                        <MessageCircle
+                          size={14}
+                          className="shrink-0 text-emerald-600"
+                        />
+                        <div className="text-left">
+                          <p className="font-medium">Message WhatsApp</p>
+                          <p className="text-xs text-slate-600">
+                            Récapitulatif texte rapide
+                          </p>
+                        </div>
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
           {canEdit && (
             <button
               type="button"

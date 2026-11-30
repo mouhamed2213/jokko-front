@@ -89,6 +89,189 @@ export function shareInvoiceWhatsApp(invoice: Sale, shopName: string) {
   window.open(url, "_blank", "noopener,noreferrer");
 }
 
+export function getInvoicePdfFileName(invoice: Sale): string {
+  const raw =
+    invoice.invoiceNumber || `FAC-${String(invoice.id).padStart(5, "0")}`;
+  const safe = raw.replace(/[^a-zA-Z0-9_-]/g, "-");
+  return `Facture-${safe}.pdf`;
+}
+
+function triggerBlobDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+/**
+ * Génère un véritable fichier PDF A4 à partir du modèle HTML de la facture
+ * (logo, cachet, couleur, NINEA/RCCM inclus). Les librairies sont chargées à la demande.
+ */
+export async function generateInvoicePdfBlob(
+  invoice: Sale,
+  user: Pick<AuthUser, "shopName" | "plan">,
+  logoUrl?: string,
+  branding?: Partial<ShopInvoiceBranding>,
+): Promise<{ blob: Blob; file: File; filename: string }> {
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+    import("html2canvas"),
+    import("jspdf"),
+  ]);
+
+  const html = buildInvoiceHtml(invoice, user, "A4", logoUrl, branding);
+  const filename = getInvoicePdfFileName(invoice);
+
+  const iframe = document.createElement("iframe");
+  iframe.setAttribute("aria-hidden", "true");
+  iframe.style.position = "fixed";
+  iframe.style.left = "-10000px";
+  iframe.style.top = "0";
+  iframe.style.width = "794px";
+  iframe.style.height = "1123px";
+  iframe.style.border = "0";
+  iframe.style.background = "#ffffff";
+  document.body.appendChild(iframe);
+
+  try {
+    const doc = iframe.contentDocument || iframe.contentWindow?.document;
+    if (!doc) {
+      throw new Error("Impossible d'initialiser le rendu PDF.");
+    }
+
+    doc.open();
+    doc.write(html);
+    doc.close();
+
+    const images = Array.from(doc.images || []);
+    if (images.length > 0) {
+      await Promise.race([
+        Promise.all(
+          images.map((img) =>
+            img.complete
+              ? Promise.resolve()
+              : new Promise<void>((resolve) => {
+                  img.onload = () => resolve();
+                  img.onerror = () => resolve();
+                }),
+          ),
+        ),
+        new Promise<void>((resolve) => window.setTimeout(resolve, 2000)),
+      ]);
+    }
+
+    // Laisser le navigateur terminer le layout
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 120));
+
+    const canvas = await html2canvas(doc.body, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: false,
+      backgroundColor: "#ffffff",
+      windowWidth: 794,
+    });
+
+    const pdf = new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: "a4",
+    });
+
+    const pageWidth = 210;
+    const pageHeight = 297;
+    const imgWidth = pageWidth;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    const imgData = canvas.toDataURL("image/jpeg", 0.94);
+
+    let heightLeft = imgHeight;
+    let position = 0;
+
+    pdf.addImage(imgData, "JPEG", 0, position, imgWidth, imgHeight);
+    heightLeft -= pageHeight;
+
+    while (heightLeft > 1) {
+      position = heightLeft - imgHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, "JPEG", 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+    }
+
+    const blob = pdf.output("blob");
+    const file = new File([blob], filename, { type: "application/pdf" });
+    return { blob, file, filename };
+  } finally {
+    if (iframe.parentNode) {
+      iframe.parentNode.removeChild(iframe);
+    }
+  }
+}
+
+export async function downloadInvoicePdf(
+  invoice: Sale,
+  user: Pick<AuthUser, "shopName" | "plan">,
+  logoUrl?: string,
+  branding?: Partial<ShopInvoiceBranding>,
+): Promise<string> {
+  const { blob, filename } = await generateInvoicePdfBlob(
+    invoice,
+    user,
+    logoUrl,
+    branding,
+  );
+  triggerBlobDownload(blob, filename);
+  return filename;
+}
+
+/**
+ * Partage la facture en PDF via la feuille de partage native (WhatsApp, Email, Telegram, etc.)
+ * sur mobile/navigateurs compatibles, ou télécharge automatiquement le PDF sur PC.
+ */
+export async function shareInvoicePdf(
+  invoice: Sale,
+  user: Pick<AuthUser, "shopName" | "plan">,
+  logoUrl?: string,
+  branding?: Partial<ShopInvoiceBranding>,
+): Promise<"shared" | "downloaded" | "cancelled"> {
+  const { blob, file, filename } = await generateInvoicePdfBlob(
+    invoice,
+    user,
+    logoUrl,
+    branding,
+  );
+
+  const num =
+    invoice.invoiceNumber || `FAC-${String(invoice.id).padStart(5, "0")}`;
+  const shopName = user.shopName || "Ma Boutique";
+
+  const canShareFiles =
+    typeof navigator !== "undefined" &&
+    typeof navigator.share === "function" &&
+    typeof navigator.canShare === "function" &&
+    navigator.canShare({ files: [file] });
+
+  if (canShareFiles) {
+    try {
+      await navigator.share({
+        title: `Facture ${num} — ${shopName}`,
+        text: `Facture ${num} (${fmtFcfa(invoice.totalAmount)}) — ${shopName}`,
+        files: [file],
+      });
+      return "shared";
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return "cancelled";
+      }
+      // Repli silencieux sur le téléchargement si le partage natif échoue
+    }
+  }
+
+  triggerBlobDownload(blob, filename);
+  return "downloaded";
+}
+
 /**
  * Imprime une facture sans bloquer les popups (via une iframe cachée).
  * Fonctionne sur PC, Android et iOS sans fenêtre pop-up bloquée.

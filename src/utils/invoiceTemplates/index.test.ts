@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { buildInvoiceHtml, SAMPLE_PREVIEW_INVOICE } from "./index.ts";
 import {
   buildInvoiceWhatsAppUrl,
+  getInvoicePdfFileName,
   normalizeWhatsAppPhone,
 } from "../printInvoice.ts";
 import type { InvoiceTemplate } from "../../types/invoiceBranding.ts";
@@ -138,5 +139,15 @@ describe("invoiceTemplates modular renderer", () => {
       "Teranga Cosmetics",
     );
     assert.ok(urlNoPhone.startsWith("https://wa.me/?text="));
+  });
+
+  it("sanitizes invoice PDF filenames cleanly", () => {
+    assert.equal(
+      getInvoicePdfFileName({
+        ...SAMPLE_PREVIEW_INVOICE,
+        invoiceNumber: "FAC-2026/00008",
+      }),
+      "Facture-FAC-2026-00008.pdf",
+    );
   });
 });
