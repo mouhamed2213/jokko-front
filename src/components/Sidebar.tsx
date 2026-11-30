@@ -68,6 +68,7 @@ const emptyShopForm: NewShopForm = {
 type NavSubLink = {
   name: string;
   path: string;
+  adminOnly?: boolean;
 };
 
 type NavLinkItem = {
@@ -125,6 +126,7 @@ const allLinks: NavLinkItem[] = [
     icon: Settings,
     adminOnly: false,
     children: [
+      { name: "Factures", path: "/settings?tab=invoices", adminOnly: true },
       { name: "Sécurité du compte", path: "/account/security" },
       { name: "Contacter le support", path: "/contact" },
     ],
@@ -633,17 +635,27 @@ function NavGroup({
   link,
   Icon,
   collapsed,
+  role,
   onClose,
 }: {
   link: NavLinkItem;
   Icon: typeof LayoutDashboard;
   collapsed: boolean;
+  role: string;
   onClose?: () => void;
 }) {
   const location = useLocation();
-  const childPaths = link.children?.map((c) => c.path) ?? [];
-  const isParentActive = location.pathname === link.path;
-  const isChildActive = childPaths.includes(location.pathname);
+  const visibleChildren = (link.children ?? []).filter(
+    (c) => !c.adminOnly || role === "ADMIN",
+  );
+  const currentFullPath = `${location.pathname}${location.search}`;
+  const isChildMatch = (childPath: string) =>
+    childPath.includes("?")
+      ? currentFullPath === childPath
+      : location.pathname === childPath;
+  const isChildActive = visibleChildren.some((c) => isChildMatch(c.path));
+  const isParentActive =
+    location.pathname === link.path && !isChildActive;
   const [manualOverride, setManualOverride] = useState<boolean | null>(null);
   const open = manualOverride ?? isChildActive;
 
@@ -702,22 +714,23 @@ function NavGroup({
       </div>
       {open && (
         <div className="mt-0.5 ml-4 space-y-0.5 border-l border-white/10 pl-3">
-          {link.children!.map((child) => (
-            <NavLink
-              key={child.path}
-              to={child.path}
-              onClick={onClose}
-              className={({ isActive }) =>
-                `block rounded-lg px-3 py-1.5 text-sm transition ${
-                  isActive
+          {visibleChildren.map((child) => {
+            const active = isChildMatch(child.path);
+            return (
+              <NavLink
+                key={child.path}
+                to={child.path}
+                onClick={onClose}
+                className={`block rounded-lg px-3 py-1.5 text-sm transition ${
+                  active
                     ? "bg-white/10 text-sun font-semibold"
                     : "text-white/50 hover:bg-white/5 hover:text-white/80"
-                }`
-              }
-            >
-              {child.name}
-            </NavLink>
-          ))}
+                }`}
+              >
+                {child.name}
+              </NavLink>
+            );
+          })}
         </div>
       )}
     </div>
@@ -894,6 +907,7 @@ function SidebarContent({
                 link={link}
                 Icon={Icon}
                 collapsed={collapsed}
+                role={role}
                 onClose={onClose}
               />
             );

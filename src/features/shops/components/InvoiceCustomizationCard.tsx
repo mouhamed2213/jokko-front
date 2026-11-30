@@ -125,6 +125,24 @@ export function InvoiceCustomizationCard({
 }: InvoiceCustomizationCardProps) {
   const navigate = useNavigate();
   const stampInputRef = useRef<HTMLInputElement>(null);
+  const previewContainerRef = useRef<HTMLDivElement>(null);
+  const [previewScale, setPreviewScale] = useState(0.58);
+
+  useEffect(() => {
+    const el = previewContainerRef.current;
+    if (!el) return;
+    const updateScale = () => {
+      const w = el.clientWidth;
+      if (w > 0) {
+        setPreviewScale(Math.min(1, w / 820));
+      }
+    };
+    updateScale();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const canCustomize = isPaidCustomizationPlan(branding.effectivePlanCode);
   const canUseStamp = isStampAllowedPlan(branding.effectivePlanCode);
@@ -339,9 +357,9 @@ export function InvoiceCustomizationCard({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_1.05fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.15fr_1fr] items-start">
         {/* Formulaire réglages */}
-        <form onSubmit={handleSave} className="space-y-5">
+        <form onSubmit={handleSave} className="min-w-0 space-y-5">
           {/* 4 Modèles avec vignettes visuelles */}
           <div>
             <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-gray-500">
@@ -570,7 +588,7 @@ export function InvoiceCustomizationCard({
         </form>
 
         {/* Aperçu A4 100% fidèle en direct via iframe */}
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3 xl:sticky xl:top-6">
           <div className="flex items-center justify-between gap-2">
             <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
               <FileText size={13} /> Aperçu réel A4 en direct
@@ -584,16 +602,20 @@ export function InvoiceCustomizationCard({
             </button>
           </div>
           <div className="overflow-hidden rounded-xl border border-gray-200 bg-slate-100 p-2 shadow-inner">
-            <div className="relative w-full overflow-hidden rounded-lg bg-white shadow-sm" style={{ height: "640px" }}>
+            <div
+              ref={previewContainerRef}
+              className="relative w-full overflow-hidden rounded-lg bg-white shadow-sm"
+              style={{ height: `${Math.round(1120 * previewScale)}px` }}
+            >
               <iframe
                 title="Aperçu en direct de la facture A4"
                 srcDoc={previewHtml}
                 sandbox="allow-same-origin"
-                className="origin-top-left border-0 bg-white"
+                className="absolute left-0 top-0 origin-top-left border-0 bg-white"
                 style={{
                   width: "820px",
-                  height: "1160px",
-                  transform: "scale(0.56)",
+                  height: "1120px",
+                  transform: `scale(${previewScale})`,
                 }}
               />
             </div>

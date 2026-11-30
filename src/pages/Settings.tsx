@@ -270,7 +270,7 @@ export default function Settings() {
 
   return (
     <section
-      className={`space-y-6 ${activeTab === "invoices" ? "max-w-6xl" : "max-w-3xl"}`}
+      className={`mx-auto space-y-6 ${activeTab === "invoices" ? "max-w-6xl" : "max-w-3xl"}`}
     >
       {/* Sous-sections Paramètres */}
       {isAdmin && (
