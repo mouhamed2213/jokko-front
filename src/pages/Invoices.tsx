@@ -1,4 +1,4 @@
-import { CreditCard, Filter, Lock, Pencil, Printer, Search } from "lucide-react";
+import { CreditCard, Filter, Lock, MessageCircle, Pencil, Printer, Search } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { PaymentMethodBadges } from "../components/PaymentMethodBadges";
@@ -17,7 +17,10 @@ import { useAuth } from "../contexts/AuthContext";
 import type { Client, Product, Sale } from "../types/index";
 import { formatMoney } from "../utils/format";
 import { PAYMENT_METHOD_OPTIONS } from "../utils/paymentMethods";
-import { printInvoice as doPrint } from "../utils/printInvoice";
+import {
+  printInvoice as doPrint,
+  shareInvoiceWhatsApp,
+} from "../utils/printInvoice";
 import { api } from "../services/api";
 import type { ShopInvoiceBranding } from "../types/invoiceBranding";
 
@@ -158,6 +161,13 @@ export default function Invoices() {
     );
   const printThermal = (invoice: Sale) =>
     doPrint(invoice, user, "THERMAL", undefined, shopBranding);
+  const printThermal58 = (invoice: Sale) =>
+    doPrint(invoice, user, "THERMAL_58", undefined, shopBranding);
+  const handleShareWhatsApp = (invoice: Sale) =>
+    shareInvoiceWhatsApp(
+      invoice,
+      shopBranding?.shopName || user.shopName || "Jokko Business",
+    );
 
   return (
     <section className="space-y-6">
@@ -450,7 +460,7 @@ export default function Invoices() {
                         <Printer size={13} /> Imprimer ▾
                       </button>
                       {printMenuFor === invoice.id && (
-                        <div className="absolute right-0 top-9 z-20 w-44 rounded-xl bg-white shadow-lg border border-gray-200 overflow-hidden">
+                        <div className="absolute right-0 top-9 z-20 w-52 rounded-xl bg-white shadow-lg border border-gray-200 overflow-hidden">
                           <button
                             onClick={() => {
                               printA4(invoice);
@@ -476,17 +486,41 @@ export default function Invoices() {
                             }}
                             className="flex w-full items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-slate-50 transition"
                           >
-                            <Printer size={13} />
+                            <Printer size={13} className="shrink-0" />
                             <div className="text-left">
-                              <p className="font-medium">Ticket thermique</p>
+                              <p className="font-medium">Ticket 80 mm</p>
                               <p className="text-xs text-slate-600">
-                                Imprimante 80mm
+                                Imprimante de comptoir
+                              </p>
+                            </div>
+                          </button>
+                          <div className="border-t border-gray-100" />
+                          <button
+                            onClick={() => {
+                              printThermal58(invoice);
+                              setPrintMenuFor(null);
+                            }}
+                            className="flex w-full items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-slate-50 transition"
+                          >
+                            <Printer size={13} className="shrink-0" />
+                            <div className="text-left">
+                              <p className="font-medium">Ticket 58 mm</p>
+                              <p className="text-xs text-slate-600">
+                                Portable Bluetooth / Sunmi
                               </p>
                             </div>
                           </button>
                         </div>
                       )}
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => handleShareWhatsApp(invoice)}
+                      title="Envoyer la facture sur WhatsApp"
+                      className="flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-jokko-deep transition hover:bg-emerald-100"
+                    >
+                      <MessageCircle size={13} /> WhatsApp
+                    </button>
                     {canEdit(invoice) && (
                       <button
                         onClick={() => openEdit(invoice)}

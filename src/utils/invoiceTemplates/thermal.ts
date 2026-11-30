@@ -2,11 +2,17 @@ import { getPaymentMethodLabel } from "../paymentMethods.ts";
 import { escapeHtml, type InvoiceRenderContext } from "./shared.ts";
 
 /**
- * Format Thermique — ticket de caisse 80mm
- * Compatible imprimantes thermiques POS (Epson, Bixolon, etc.)
+ * Format Thermique — ticket de caisse 80mm ou 58mm
+ * Compatible imprimantes thermiques POS (Epson, Xprinter, Rongta, Goojprt, Sunmi, Bixolon)
  */
-export function renderThermalReceipt(ctx: InvoiceRenderContext): string {
+export function renderThermalReceipt(
+  ctx: InvoiceRenderContext,
+  widthMm: 80 | 58 = 80,
+): string {
   const { invoice, cfg } = ctx;
+  const charWidth = widthMm === 58 ? 24 : 32;
+  const bodyWidthMm = widthMm === 58 ? 48 : 72;
+  const fontSizePx = widthMm === 58 ? "10.5px" : "12px";
 
   const statusText =
     invoice.status === "PAID"
@@ -15,16 +21,16 @@ export function renderThermalReceipt(ctx: InvoiceRenderContext): string {
         ? "** PARTIELLE **"
         : "** NON REGLEE **";
 
-  const sep = "--------------------------------";
-  const sepDouble = "================================";
+  const sep = "-".repeat(charWidth);
+  const sepDouble = "=".repeat(charWidth);
 
-  const center = (text: string, width = 32): string => {
+  const center = (text: string, width = charWidth): string => {
     const clean = text.slice(0, width);
     return clean.padStart(Math.floor((width + clean.length) / 2));
   };
 
-  const line = (left: string, right: string, width = 32): string => {
-    const maxLeft = width - right.length - 1;
+  const line = (left: string, right: string, width = charWidth): string => {
+    const maxLeft = Math.max(1, width - right.length - 1);
     const l = left.length > maxLeft ? left.slice(0, maxLeft) : left;
     const spaces = " ".repeat(Math.max(1, width - l.length - right.length));
     return `${l}${spaces}${right}`;
@@ -32,12 +38,13 @@ export function renderThermalReceipt(ctx: InvoiceRenderContext): string {
 
   const itemLines = invoice.items
     .map((item) => {
+      const maxName = charWidth - 4;
       const name =
-        item.productName.length > 26
-          ? item.productName.slice(0, 26)
+        item.productName.length > maxName
+          ? item.productName.slice(0, maxName)
           : item.productName;
       const total = `${item.totalAmount.toLocaleString("fr-FR")} F`;
-      const detail = `  ${item.quantity} x ${(item.soldUnitPrice ?? item.unitPrice).toLocaleString("fr-FR")} F`;
+      const detail = ` ${item.quantity}x${(item.soldUnitPrice ?? item.unitPrice).toLocaleString("fr-FR")}F`;
       return `${name}\n${line(detail, total)}`;
     })
     .join("\n");
@@ -53,7 +60,7 @@ export function renderThermalReceipt(ctx: InvoiceRenderContext): string {
               minute: "2-digit",
             });
             return line(
-              `  ${getPaymentMethodLabel(p.paymentMethod)} ${d}`,
+              ` ${getPaymentMethodLabel(p.paymentMethod)} ${d}`,
               `+${p.amount.toLocaleString("fr-FR")} F`,
             );
           })
@@ -67,10 +74,10 @@ export function renderThermalReceipt(ctx: InvoiceRenderContext): string {
     cfg.showNineaRccm && cfg.rccm ? center(`RCCM: ${cfg.rccm}`) : null,
     sepDouble,
     "",
-    `Facture : ${ctx.num}`,
-    `Date    : ${ctx.dateShort}`,
-    `Client  : ${ctx.clientName}`,
-    ctx.clientPhone ? `Tel     : ${ctx.clientPhone}` : null,
+    `Facture: ${ctx.num}`,
+    `Date   : ${ctx.dateShort}`,
+    `Client : ${ctx.clientName}`,
+    ctx.clientPhone ? `Tel    : ${ctx.clientPhone}` : null,
     sep,
     "ARTICLES",
     sep,
@@ -79,7 +86,7 @@ export function renderThermalReceipt(ctx: InvoiceRenderContext): string {
     line("TOTAL", `${invoice.totalAmount.toLocaleString("fr-FR")} F`),
     line("PAYE", `${invoice.paidAmount.toLocaleString("fr-FR")} F`),
     invoice.remaining > 0
-      ? line("RESTE DU", `${invoice.remaining.toLocaleString("fr-FR")} F`)
+      ? line("RESTE", `${invoice.remaining.toLocaleString("fr-FR")} F`)
       : null,
     sep,
     center(statusText),
@@ -90,9 +97,9 @@ export function renderThermalReceipt(ctx: InvoiceRenderContext): string {
     cfg.showNotes && invoice.note ? sep : null,
     cfg.showNotes && invoice.note ? `Note: ${invoice.note}` : null,
     sep,
-    ctx.shopPhone ? `Tel : ${ctx.shopPhone}` : null,
-    cfg.footerText ? cfg.footerText : center("Merci pour votre confiance !"),
-    cfg.showJokkoWatermark ? center("Genere avec Jokko Business") : null,
+    ctx.shopPhone ? `Tel: ${ctx.shopPhone}` : null,
+    cfg.footerText ? cfg.footerText : center("Merci pour votre confiance"),
+    cfg.showJokkoWatermark ? center("Jokko Business") : null,
     sepDouble,
     "",
     "",
@@ -104,33 +111,33 @@ export function renderThermalReceipt(ctx: InvoiceRenderContext): string {
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<title>Ticket ${escapeHtml(ctx.num)}</title>
+<title>Ticket ${widthMm}mm ${escapeHtml(ctx.num)}</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     font-family: 'Courier New', Courier, monospace;
-    font-size: 12px;
-    line-height: 1.5;
+    font-size: ${fontSizePx};
+    line-height: 1.45;
     color: #000;
     background: #fff;
-    width: 72mm;
+    width: ${bodyWidthMm}mm;
     margin: 0 auto;
-    padding: 4mm 0;
+    padding: 3mm 0;
   }
   pre {
     white-space: pre-wrap;
     word-break: break-word;
     font-family: 'Courier New', Courier, monospace;
-    font-size: 12px;
-    line-height: 1.55;
+    font-size: ${fontSizePx};
+    line-height: 1.5;
   }
   @page {
-    size: 80mm auto;
+    size: ${widthMm}mm auto;
     margin: 0;
   }
   @media print {
     body {
-      width: 72mm;
+      width: ${bodyWidthMm}mm;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }

@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildInvoiceHtml, SAMPLE_PREVIEW_INVOICE } from "./index.ts";
+import {
+  buildInvoiceWhatsAppUrl,
+  normalizeWhatsAppPhone,
+} from "../printInvoice.ts";
 import type { InvoiceTemplate } from "../../types/invoiceBranding.ts";
 
 describe("invoiceTemplates modular renderer", () => {
@@ -88,5 +92,51 @@ describe("invoiceTemplates modular renderer", () => {
     );
     assert.doesNotMatch(html, /<script>/);
     assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  });
+
+  it("renders distinct 80mm and 58mm thermal receipts", () => {
+    const html80 = buildInvoiceHtml(SAMPLE_PREVIEW_INVOICE, proUser, "THERMAL");
+    const html58 = buildInvoiceHtml(
+      SAMPLE_PREVIEW_INVOICE,
+      proUser,
+      "THERMAL_58",
+    );
+
+    assert.match(html80, /size:\s*80mm auto/);
+    assert.match(html80, /width:\s*72mm/);
+
+    assert.match(html58, /size:\s*58mm auto/);
+    assert.match(html58, /width:\s*48mm/);
+    assert.notEqual(html80, html58);
+  });
+
+  it("normalizes WhatsApp phone numbers and builds share URL", () => {
+    assert.equal(normalizeWhatsAppPhone("77 123 45 67"), "221771234567");
+    assert.equal(normalizeWhatsAppPhone("+221 78 296 43 86"), "221782964386");
+    assert.equal(normalizeWhatsAppPhone("00221 76 555 44 33"), "221765554433");
+    assert.equal(normalizeWhatsAppPhone(""), "");
+
+    const urlWithPhone = buildInvoiceWhatsAppUrl(
+      {
+        ...SAMPLE_PREVIEW_INVOICE,
+        client: {
+          id: 1,
+          name: "Awa Diallo",
+          phone: "77 123 45 67",
+        } as unknown as typeof SAMPLE_PREVIEW_INVOICE.client,
+      },
+      "Teranga Cosmetics",
+    );
+    assert.ok(urlWithPhone.startsWith("https://wa.me/221771234567?text="));
+    const decoded = decodeURIComponent(urlWithPhone.split("?text=")[1]);
+    assert.match(decoded, /Teranga Cosmetics/);
+    assert.match(decoded, /FAC-/);
+    assert.match(decoded, /FCFA/);
+
+    const urlNoPhone = buildInvoiceWhatsAppUrl(
+      { ...SAMPLE_PREVIEW_INVOICE, client: undefined },
+      "Teranga Cosmetics",
+    );
+    assert.ok(urlNoPhone.startsWith("https://wa.me/?text="));
   });
 });

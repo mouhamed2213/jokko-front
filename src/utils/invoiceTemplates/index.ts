@@ -26,10 +26,12 @@ export const A4_TEMPLATE_RENDERERS: Record<
   ELEGANT: renderElegantA4,
 };
 
+export type InvoicePrintFormat = "A4" | "THERMAL" | "THERMAL_58";
+
 export function buildInvoiceHtml(
   invoice: Sale,
   user: Pick<AuthUser, "shopName" | "plan"> | null | undefined,
-  format: "A4" | "THERMAL" = "A4",
+  format: InvoicePrintFormat = "A4",
   logoUrl?: string,
   branding?: Partial<ShopInvoiceBranding>,
 ): string {
@@ -43,7 +45,10 @@ export function buildInvoiceHtml(
   );
 
   if (format === "THERMAL") {
-    return renderThermalReceipt(ctx);
+    return renderThermalReceipt(ctx, 80);
+  }
+  if (format === "THERMAL_58") {
+    return renderThermalReceipt(ctx, 58);
   }
 
   const renderer = A4_TEMPLATE_RENDERERS[ctx.cfg.template] ?? renderClassicA4;
