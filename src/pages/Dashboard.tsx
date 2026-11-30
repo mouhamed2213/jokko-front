@@ -169,10 +169,10 @@ export default function Dashboard() {
           </p>
           <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs text-slate-600">
             <span>Montants à encaisser</span>
-            <ArrowRight
-              size={14}
-              className="text-slate-500 transition-transform group-hover:translate-x-0.5"
-            />
+            <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-app-bg px-2 py-1 font-semibold text-slate-800 transition-colors group-hover:border-jokko/40 group-hover:bg-jokko/10 group-hover:text-jokko-deep">
+              Voir
+              <ArrowRight size={13} />
+            </span>
           </div>
         </Link>
 
@@ -200,10 +200,10 @@ export default function Dashboard() {
           </p>
           <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs text-slate-600">
             <span>Montants à régler</span>
-            <ArrowRight
-              size={14}
-              className="text-slate-500 transition-transform group-hover:translate-x-0.5"
-            />
+            <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-app-bg px-2 py-1 font-semibold text-slate-800 transition-colors group-hover:border-jokko/40 group-hover:bg-jokko/10 group-hover:text-jokko-deep">
+              Voir
+              <ArrowRight size={13} />
+            </span>
           </div>
         </Link>
       </div>
@@ -238,9 +238,9 @@ export default function Dashboard() {
             </div>
             <Link
               to="/cash"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-jokko-deep hover:text-jokko"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-app-bg px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-jokko/40 hover:bg-jokko/10 hover:text-jokko-deep"
             >
-              Caisse
+              Ouvrir Caisse
               <ArrowRight size={13} />
             </Link>
           </div>
@@ -343,9 +343,9 @@ export default function Dashboard() {
             </div>
             <Link
               to="/products"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-jokko-deep hover:text-jokko"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-app-bg px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-jokko/40 hover:bg-jokko/10 hover:text-jokko-deep"
             >
-              Produits
+              Voir produits
               <ArrowRight size={13} />
             </Link>
           </div>
@@ -436,9 +436,9 @@ export default function Dashboard() {
             </h2>
             <Link
               to="/analytics"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-jokko-deep hover:text-jokko"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-app-bg px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-jokko/40 hover:bg-jokko/10 hover:text-jokko-deep"
             >
-              Statistiques
+              Voir statistiques
               <ArrowRight size={13} />
             </Link>
           </div>
