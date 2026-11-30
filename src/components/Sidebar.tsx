@@ -10,8 +10,6 @@ import {
   FileText,
   Handshake,
   LayoutDashboard,
-  Mail,
-  Menu,
   Package,
   Plus,
   Settings,
@@ -240,10 +238,11 @@ function AddShopModal({
               </label>
               <input
                 type={type}
+                inputMode={type === "tel" ? "tel" : undefined}
                 required={key === "email"}
                 value={form[key]}
                 onChange={(e) => handleChange(key, e.target.value)}
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-emerald-500"
+                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
                 placeholder={placeholder}
               />
             </div>
@@ -440,26 +439,26 @@ function ShopSwitcher({
           setSelected(null);
           setPassword("");
         }}
-        className="w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium text-white/65 hover:bg-white/5 hover:text-white transition"
+        className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
       >
-        <div className="flex items-center gap-3">
-          <Store size={17} />
+        <div className="flex items-center gap-2.5">
+          <Store size={17} strokeWidth={1.75} className="text-white/75" />
           <span>Mes boutiques</span>
-          <span className="rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-bold text-white/80">
+          <span className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-white">
             {shops.length}
           </span>
         </div>
         <ChevronDown
           size={14}
-          className={`opacity-40 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`text-white/70 transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>
 
       {open && (
-        <div className="absolute bottom-full left-3 right-3 mb-2 rounded-xl bg-ink border border-white/20 overflow-hidden shadow-xl z-50">
+        <div className="absolute bottom-full left-3 right-3 z-50 mb-2 overflow-hidden rounded-xl border border-white/15 bg-ink shadow-xl">
           {!selected ? (
             <div>
-              <p className="px-4 py-2 text-[10px] font-semibold uppercase tracking-widest text-white/30">
+              <p className="border-b border-white/10 px-4 py-2.5 text-xs font-medium text-white/70">
                 Changer de boutique
               </p>
               <div className="max-h-52 overflow-y-auto">
@@ -471,45 +470,41 @@ function ShopSwitcher({
                       type="button"
                       disabled={isCurrent}
                       onClick={() => !isCurrent && handleSelectShop(shop)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 text-left transition
-                        ${
-                          isCurrent
-                            ? "opacity-50 cursor-default"
-                            : "hover:bg-white/10 cursor-pointer"
-                        }`}
+                      className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors ${
+                        isCurrent
+                          ? "cursor-default bg-white/5"
+                          : "cursor-pointer hover:bg-white/10"
+                      }`}
                     >
-                      <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0 overflow-hidden">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/10">
                         {shop.logoUrl ? (
                           <img
                             src={shop.logoUrl}
                             alt={shop.name}
-                            className="w-full h-full object-contain"
+                            className="h-full w-full object-contain"
                           />
                         ) : (
-                          <span className="text-xs font-bold text-sun">
+                          <span className="text-xs font-semibold text-sun">
                             {shop.name.charAt(0).toUpperCase()}
                           </span>
                         )}
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-white truncate">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-white">
                           {shop.name}
                         </p>
-                        <p className="text-xs text-white/40 truncate">
+                        <p className="truncate text-xs text-white/65">
                           {shop.currentShop === "PRIMARY"
                             ? "Boutique principale"
                             : "Boutique secondaire"}
                         </p>
                       </div>
                       {isCurrent ? (
-                        <Check
-                          size={14}
-                          className="text-sun shrink-0"
-                        />
+                        <Check size={15} className="shrink-0 text-sun" />
                       ) : (
                         <ChevronRight
                           size={14}
-                          className="text-white/30 shrink-0"
+                          className="shrink-0 text-white/60"
                         />
                       )}
                     </button>
@@ -660,21 +655,20 @@ function NavGroup({
   const open = manualOverride ?? isChildActive;
 
   if (collapsed) {
-    // En mode réduit, on garde uniquement le lien principal (pas de sous-menu affichable).
     return (
       <NavLink
         to={link.path}
         onClick={onClose}
         title={link.name}
         className={({ isActive }) =>
-          `group flex items-center justify-center rounded-xl px-3 py-2 text-sm font-semibold transition ${
-            isActive
-              ? "bg-white/10 text-white"
-              : "text-white/65 hover:bg-white/5 hover:text-white"
+          `group flex h-10 items-center justify-center rounded-lg text-sm font-medium transition-colors duration-150 ${
+            isActive || isChildActive
+              ? "bg-jokko text-white"
+              : "text-white/75 hover:bg-white/8 hover:text-white"
           }`
         }
       >
-        <Icon size={17} />
+        <Icon size={18} strokeWidth={1.75} />
       </NavLink>
     );
   }
@@ -682,10 +676,10 @@ function NavGroup({
   return (
     <div>
       <div
-        className={`group flex items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold transition ${
+        className={`group flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
           isParentActive
-            ? "bg-white/10 text-white"
-            : "text-white/65 hover:bg-white/5 hover:text-white"
+            ? "bg-jokko text-white"
+            : "text-white/75 hover:bg-white/8 hover:text-white"
         }`}
       >
         <NavLink
@@ -695,25 +689,26 @@ function NavGroup({
             onClose?.();
           }}
           aria-expanded={open}
-          className="flex flex-1 items-center gap-3"
+          className="flex flex-1 items-center gap-2.5"
         >
-          <Icon size={17} />
+          <Icon size={17} strokeWidth={1.75} />
           <span>{link.name}</span>
         </NavLink>
         <button
           type="button"
           onClick={() => setManualOverride(!open)}
-          className="rounded-md p-1 opacity-60 hover:opacity-100"
+          className="rounded p-1 text-white/70 hover:text-white"
           title={open ? "Réduire" : "Développer"}
+          aria-label={open ? `Réduire ${link.name}` : `Développer ${link.name}`}
         >
           <ChevronDown
             size={14}
-            className={`transition-transform ${open ? "rotate-180" : ""}`}
+            className={`transition-transform duration-150 ${open ? "rotate-180" : ""}`}
           />
         </button>
       </div>
       {open && (
-        <div className="mt-0.5 ml-4 space-y-0.5 border-l border-white/10 pl-3">
+        <div className="mt-1 ml-4 space-y-0.5 border-l border-white/15 pl-3">
           {visibleChildren.map((child) => {
             const active = isChildMatch(child.path);
             return (
@@ -721,10 +716,10 @@ function NavGroup({
                 key={child.path}
                 to={child.path}
                 onClick={onClose}
-                className={`block rounded-lg px-3 py-1.5 text-sm transition ${
+                className={`block rounded-md px-2.5 py-1.5 text-sm transition-colors duration-150 ${
                   active
-                    ? "bg-white/10 text-sun font-semibold"
-                    : "text-white/50 hover:bg-white/5 hover:text-white/80"
+                    ? "bg-white/12 font-medium text-sun"
+                    : "text-white/70 hover:bg-white/8 hover:text-white"
                 }`}
               >
                 {child.name}
@@ -819,21 +814,23 @@ function SidebarContent({
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-ink font-brand text-white">
-      <div className="shrink-0 border-b border-white/10 px-5 py-4">
-        <div className="flex items-center justify-between">
-          <div className={`flex items-center gap-3 ${collapsed ? "justify-center w-full" : ""}`}>
+    <div className="flex h-full w-full flex-col overflow-hidden bg-ink font-brand text-white">
+      <div className="shrink-0 border-b border-white/10 px-4 py-4">
+        <div className="flex items-center justify-between gap-2">
+          <div
+            className={`flex min-w-0 items-center gap-3 ${collapsed ? "w-full justify-center" : ""}`}
+          >
             <img
               src={shopLogo || logo}
               alt={shopName}
-              className="h-10 w-10 shrink-0 rounded-xl bg-white object-contain p-1"
+              className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain p-1"
             />
             {!collapsed && (
               <div className="min-w-0">
-                <h1 className="text-base font-bold truncate max-w-44">
+                <p className="truncate text-sm font-semibold text-white">
                   {shopName}
-                </h1>
-                <p className="text-xs text-white/50">Gestion commerciale</p>
+                </p>
+                <p className="text-xs text-white/65">Jokko Business</p>
               </div>
             )}
           </div>
@@ -841,9 +838,10 @@ function SidebarContent({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-2 text-white/80 hover:bg-white/10 md:hidden"
+              aria-label="Fermer le menu"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-white/80 transition-colors hover:bg-white/10 hover:text-white md:hidden"
             >
-              <X size={18} />
+              <X size={18} strokeWidth={1.75} />
             </button>
           )}
         </div>
@@ -852,15 +850,22 @@ function SidebarContent({
             type="button"
             onClick={onToggleCollapse}
             title={collapsed ? "Agrandir le menu" : "Réduire le menu"}
-            className="mt-3 hidden w-full items-center justify-center gap-2 rounded-lg py-1.5 text-xs font-medium text-white/50 hover:bg-white/10 hover:text-white/80 transition md:flex"
+            className="mt-3 hidden w-full items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white md:flex"
           >
-            {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+            {collapsed ? (
+              <ChevronRight size={14} />
+            ) : (
+              <ChevronLeft size={14} />
+            )}
             {!collapsed && <span>Réduire</span>}
           </button>
         )}
       </div>
 
-      <nav className="flex-1 min-h-0 space-y-0.5 overflow-y-auto px-3 py-3">
+      <nav
+        aria-label="Navigation principale"
+        className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-3"
+      >
         {links.map((link) => {
           const Icon = link.icon;
           const featureUnlocked = link.featureKey
@@ -878,24 +883,22 @@ function SidebarContent({
                   onUpgradeClick();
                 }}
                 title={collapsed ? link.name : undefined}
-                className={`group flex w-full items-center rounded-xl px-3 py-2 text-sm font-semibold transition text-sun/80 hover:bg-sun/10 hover:text-sun ${
+                className={`group flex w-full items-center rounded-lg px-3 py-2 text-sm font-medium text-sun/90 transition-colors hover:bg-sun/10 hover:text-sun ${
                   collapsed ? "justify-center" : "justify-between"
                 }`}
               >
-                <div
-                  className={`flex items-center gap-3 ${collapsed ? "gap-0" : ""}`}
-                >
-                  <Icon size={17} />
+                <div className="flex items-center gap-2.5">
+                  <Icon size={17} strokeWidth={1.75} />
                   {!collapsed && (
                     <>
                       <span>{link.name}</span>
-                      <span className="rounded-md bg-sun/20 px-1.5 py-0.5 text-[10px] font-bold text-sun uppercase tracking-wider">
+                      <span className="rounded bg-sun/20 px-1.5 py-0.5 text-[10px] font-semibold text-sun">
                         Pro
                       </span>
                     </>
                   )}
                 </div>
-                {!collapsed && <Crown size={13} className="opacity-60" />}
+                {!collapsed && <Crown size={13} className="text-sun/80" />}
               </button>
             );
           }
@@ -921,32 +924,24 @@ function SidebarContent({
               end={link.path === "/dashboard"}
               title={collapsed ? link.name : undefined}
               className={({ isActive }) =>
-                `group flex items-center rounded-xl px-3 py-2 text-sm font-semibold transition ${
-                  collapsed ? "justify-center" : "justify-between"
+                `group flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
+                  collapsed ? "h-10 justify-center" : "gap-2.5"
                 } ${
                   isActive
-                    ? "bg-white/10 text-white"
-                    : "text-white/65 hover:bg-white/5 hover:text-white"
+                    ? "bg-jokko text-white"
+                    : "text-white/75 hover:bg-white/8 hover:text-white"
                 }`
               }
             >
-              <div className="flex items-center gap-3">
-                <Icon size={17} />
-                {!collapsed && <span>{link.name}</span>}
-              </div>
-              {!collapsed && (
-                <ChevronRight
-                  size={14}
-                  className="opacity-30 group-hover:opacity-60"
-                />
-              )}
+              <Icon size={17} strokeWidth={1.75} />
+              {!collapsed && <span>{link.name}</span>}
             </NavLink>
           );
         })}
       </nav>
 
       {shopList.length > 0 && !collapsed && (
-        <div className="shrink-0 border-t border-white/10 pt-2">
+        <div className="shrink-0 border-t border-white/10 py-2">
           <ShopSwitcher
             shops={shopList}
             currentShopId={currentShopId}
@@ -958,23 +953,22 @@ function SidebarContent({
           />
         </div>
       )}
-
-      {!collapsed && (
-        <div className="shrink-0 border-t border-white/10 p-3">
-          <div className="rounded-xl bg-white/5 px-4 py-2.5">
-            <p className="text-xs font-semibold text-white/80">v1.0</p>
-            <p className="text-xs text-white/40">Jokko Business SaaS</p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
 
-
 // ── Export principal ─────────────────────────────────────────
-export default function Sidebar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+export default function Sidebar({
+  mobileOpen: controlledMobileOpen,
+  onMobileOpenChange,
+}: {
+  mobileOpen?: boolean;
+  onMobileOpenChange?: (open: boolean) => void;
+} = {}) {
+  const [internalMobileOpen, setInternalMobileOpen] = useState(false);
+  const mobileOpen = controlledMobileOpen ?? internalMobileOpen;
+  const setMobileOpen = onMobileOpenChange ?? setInternalMobileOpen;
+
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const [isAddShopModalOpen, setAddShopModalOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(
@@ -1001,17 +995,9 @@ export default function Sidebar() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setMobileOpen(true)}
-        className="fixed left-4 top-4 z-40 rounded-xl bg-ink p-3 text-white shadow-lg md:hidden"
-      >
-        <Menu size={20} />
-      </button>
-
       <aside
-        className={`sticky top-0 hidden h-screen shrink-0 overflow-hidden transition-all duration-200 md:flex ${
-          collapsed ? "w-20" : "w-68"
+        className={`sticky top-0 hidden h-screen shrink-0 overflow-hidden transition-[width] duration-200 md:flex ${
+          collapsed ? "w-[72px]" : "w-64"
         }`}
       >
         <SidebarContent
@@ -1027,10 +1013,10 @@ export default function Sidebar() {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div
-            className="absolute inset-0 bg-black/40"
+            className="absolute inset-0 bg-ink/50 backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="absolute left-0 top-0 h-screen w-68 overflow-hidden shadow-xl">
+          <div className="absolute left-0 top-0 h-dvh w-72 max-w-[85vw] overflow-hidden shadow-xl">
             <SidebarContent
               onClose={() => setMobileOpen(false)}
               onUpgradeClick={() => setIsUpgradeModalOpen(true)}

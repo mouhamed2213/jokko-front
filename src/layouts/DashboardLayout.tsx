@@ -1,24 +1,34 @@
+import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import Header from "../components/Header";
+import MobileBottomNav from "../components/MobileBottomNav";
 import Sidebar from "../components/Sidebar";
 import TermsConsentModal from "../components/TermsConsentModal";
 
 export default function DashboardLayout() {
-  return (
-    <div className="min-h-screen bg-slate-50">
-      <TermsConsentModal />
-      <div className="flex">
-        <Sidebar />
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
-        <main className="min-w-0 flex-1">
-          <div className="mx-auto max-w-7xl px-4 pb-8 pt-20 md:px-6 md:pt-6">
-            <Header />
-            <div className="mt-6">
-              <Outlet />
-            </div>
-          </div>
-        </main>
+  return (
+    <div className="min-h-screen bg-app-bg font-brand text-slate-900 antialiased">
+      <TermsConsentModal />
+      <div className="flex min-h-screen">
+        <Sidebar
+          mobileOpen={mobileDrawerOpen}
+          onMobileOpenChange={setMobileDrawerOpen}
+        />
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Header />
+          <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-5 md:px-6 md:pb-8 md:pt-6">
+            <Outlet />
+          </main>
+        </div>
       </div>
+
+      <MobileBottomNav
+        moreOpen={mobileDrawerOpen}
+        onOpenMore={() => setMobileDrawerOpen(true)}
+      />
     </div>
   );
 }
