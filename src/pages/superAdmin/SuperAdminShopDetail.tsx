@@ -14,6 +14,7 @@ import {
   Phone,
   ShoppingCart,
   Store,
+  Trash2,
   Truck,
   Users,
   Wallet,
@@ -204,6 +205,10 @@ export default function SuperAdminShopDetail() {
   const [confirmName, setConfirmName] = useState("");
   const [archiving, setArchiving] = useState(false);
 
+  // Permanent deletion modal state
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deleteConfirmName, setDeleteConfirmName] = useState("");
+
   const loadShop = () => {
     if (!id) return;
     return getShopDetail(Number(id))
@@ -330,25 +335,29 @@ export default function SuperAdminShopDetail() {
     }
   };
 
+  const openDeleteModal = () => {
+    setDeleteConfirmName("");
+    setDeleteModalOpen(true);
+  };
+
   const handlePurgeNow = async () => {
     if (!shop) return;
-    const typed = window.prompt(
-      `Purge définitive et irréversible de « ${shop.name} » (données commerciales + fichiers Storage ; les paiements d'abonnement sont conservés en comptabilité).\n\nTapez le nom exact de la boutique pour confirmer :`,
-    );
-    if (!typed || typed.trim() !== shop.name) {
-      if (typed !== null) toast.error("Le nom saisi ne correspond pas.");
+    if (deleteConfirmName.trim() !== shop.name) {
+      toast.error("Le nom saisi ne correspond pas.");
       return;
     }
     setPurging(true);
     try {
-      await purgeShopPermanently(shop.id);
+      await purgeShopPermanently(shop.id, deleteConfirmName.trim());
       toast.success(
-        "Boutique purgée définitivement (paiements d'abonnement conservés)",
+        "Boutique supprimée définitivement (paiements d'abonnement conservés)",
       );
+      setDeleteModalOpen(false);
       navigate("/admin/shops", { replace: true });
     } catch (error: any) {
       toast.error(
-        error?.response?.data?.message || "Erreur lors de la purge définitive",
+        error?.response?.data?.message ||
+          "Erreur lors de la suppression définitive",
       );
     } finally {
       setPurging(false);
@@ -453,6 +462,14 @@ export default function SuperAdminShopDetail() {
             {isArchived ? "Restaurer" : "Archiver"}
           </button>
         )}
+        <button
+          type="button"
+          onClick={openDeleteModal}
+          className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700"
+        >
+          <Trash2 size={14} />
+          Supprimer
+        </button>
       </div>
 
       {isPendingDeletion && (
@@ -493,11 +510,11 @@ export default function SuperAdminShopDetail() {
             </button>
             <button
               type="button"
-              onClick={handlePurgeNow}
+              onClick={openDeleteModal}
               disabled={purging || cancellingDeletion}
               className="rounded-full bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
             >
-              {purging ? "Purge..." : "Purger maintenant"}
+              {purging ? "Suppression..." : "Supprimer maintenant"}
             </button>
           </div>
         </div>
@@ -1131,6 +1148,77 @@ export default function SuperAdminShopDetail() {
                 canRenewCurrentPlan
                   ? "Enregistrer le renouvellement"
                   : "Confirmer"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {deleteModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-[1px]">
+          <div className="w-full max-w-md rounded-2xl border border-red-200 bg-white p-6 shadow-xl">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-700">
+                <Trash2 size={18} />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-slate-900">
+                  Supprimer définitivement « {shop.name} » ?
+                </h3>
+                <p className="mt-1 text-xs leading-5 text-slate-600">
+                  Cette action est <strong>irréversible</strong>.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 space-y-2 rounded-xl border border-red-100 bg-red-50/70 p-3.5 text-xs leading-5 text-red-900">
+              <p>
+                <strong>Sera supprimé définitivement :</strong> la boutique
+                {shop.currentShop === "PRIMARY"
+                  ? " (ainsi que toutes ses boutiques secondaires)"
+                  : ""}
+                , ses utilisateurs, produits, stocks, ventes, factures, clients,
+                fournisseurs, sessions de caisse et fichiers Storage (logos,
+                cachet, photos produits).
+              </p>
+              <p className="text-red-800">
+                <strong>Conservé en comptabilité (OHADA) :</strong> les
+                paiements d'abonnement déjà enregistrés restent préservés et
+                détachés.
+              </p>
+            </div>
+
+            <div className="mt-4">
+              <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                Tapez <strong className="text-slate-900">{shop.name}</strong>{" "}
+                pour confirmer :
+              </label>
+              <input
+                type="text"
+                value={deleteConfirmName}
+                onChange={(e) => setDeleteConfirmName(e.target.value)}
+                placeholder={shop.name}
+                autoFocus
+                className="h-11 w-full rounded-lg border border-slate-300 px-3.5 text-sm text-slate-900 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/20"
+              />
+            </div>
+
+            <div className="mt-5 flex gap-2.5">
+              <button
+                type="button"
+                onClick={() => setDeleteModalOpen(false)}
+                disabled={purging}
+                className="h-11 flex-1 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={handlePurgeNow}
+                disabled={purging || deleteConfirmName.trim() !== shop.name}
+                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-red-600 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                {purging && <Loader2 size={14} className="animate-spin" />}
+                Supprimer définitivement
               </button>
             </div>
           </div>
