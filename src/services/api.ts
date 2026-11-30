@@ -2,8 +2,8 @@ import axios from "axios";
 export const apiUrl =
   import.meta.env.VITE_API_URL ||
   (import.meta.env.DEV
-    ? "/api"
-    : "https://api.jokko-business.com/api");
+    ? "/api/v1"
+    : "https://api.jokko-business.com/api/v1");
 
 // ── Espace boutique ───────────────────────────────────────────
 // Utilise UNIQUEMENT le token boutique ("token"), jamais celui du Super Admin.
