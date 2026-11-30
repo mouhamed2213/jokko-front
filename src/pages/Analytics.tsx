@@ -261,48 +261,50 @@ export default function Analytics() {
           </p>
         </div>
         <form
-          className="flex flex-wrap items-end gap-2"
+          className="grid w-full grid-cols-1 gap-2.5 sm:flex sm:w-auto sm:flex-wrap sm:items-end"
           onSubmit={(event) => {
             event.preventDefault();
             setPage(1);
             void load({ ...params, page: 1 });
           }}
         >
-          <label className="text-xs font-medium text-slate-500">
+          <label className="w-full text-xs font-medium text-slate-600 sm:w-auto">
             Du
             <div className="mt-1 flex items-center gap-1">
-              <button type="button" title="Jour précédent" onClick={() => setStartDate(shiftDate(startDate, -1))} className="rounded-lg border border-slate-200 p-2 hover:bg-slate-100"><ChevronLeft size={15} /></button>
-              <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className="block rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm" />
-              <button type="button" title="Jour suivant" onClick={() => setStartDate(shiftDate(startDate, 1))} className="rounded-lg border border-slate-200 p-2 hover:bg-slate-100"><ChevronRight size={15} /></button>
+              <button type="button" title="Jour précédent" onClick={() => setStartDate(shiftDate(startDate, -1))} className="shrink-0 rounded-lg border border-slate-200 p-2 hover:bg-slate-100"><ChevronLeft size={15} /></button>
+              <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className="block min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm sm:flex-none" />
+              <button type="button" title="Jour suivant" onClick={() => setStartDate(shiftDate(startDate, 1))} className="shrink-0 rounded-lg border border-slate-200 p-2 hover:bg-slate-100"><ChevronRight size={15} /></button>
             </div>
           </label>
-          <label className="text-xs font-medium text-slate-500">
+          <label className="w-full text-xs font-medium text-slate-600 sm:w-auto">
             Au
             <div className="mt-1 flex items-center gap-1">
-              <button type="button" title="Jour précédent" onClick={() => setEndDate(shiftDate(endDate, -1))} className="rounded-lg border border-slate-200 p-2 hover:bg-slate-100"><ChevronLeft size={15} /></button>
-              <input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} className="block rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm" />
-              <button type="button" title="Jour suivant" onClick={() => setEndDate(shiftDate(endDate, 1))} className="rounded-lg border border-slate-200 p-2 hover:bg-slate-100"><ChevronRight size={15} /></button>
+              <button type="button" title="Jour précédent" onClick={() => setEndDate(shiftDate(endDate, -1))} className="shrink-0 rounded-lg border border-slate-200 p-2 hover:bg-slate-100"><ChevronLeft size={15} /></button>
+              <input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} className="block min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm sm:flex-none" />
+              <button type="button" title="Jour suivant" onClick={() => setEndDate(shiftDate(endDate, 1))} className="shrink-0 rounded-lg border border-slate-200 p-2 hover:bg-slate-100"><ChevronRight size={15} /></button>
             </div>
           </label>
-          <button type="button" onClick={() => { setStartDate(defaultStart); setEndDate(defaultEnd); setPage(1); void load({ startDate: defaultStart, endDate: defaultEnd, limit: 50, page: 1, pageSize: 20 }); }} title="Réinitialiser la période" className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"><RotateCcw size={18} /></button>
-          <button disabled={Boolean(dateError)} className="rounded-xl bg-jokko px-4 py-2 text-sm font-semibold text-white hover:bg-jokko-deep disabled:cursor-not-allowed disabled:opacity-50">Actualiser</button>
-          {section === "overview" &&
-            admin &&
-            subscription &&
-            hasFeature(subscription, "MULTI_STORE") &&
-            subscription.plan.code === "PREMIUM" && (
-              <button
-                type="button"
-                onClick={() => setMultiStoreMode((enabled) => !enabled)}
-                className={`rounded-xl border px-3 py-2 text-sm font-semibold ${
-                  multiStoreMode
-                    ? "border-emerald-600 bg-emerald-50 text-emerald-700"
-                    : "border-slate-200 text-slate-600"
-                }`}
-              >
-                {multiStoreMode ? "Vue boutique active" : "Vue consolidée"}
-              </button>
-            )}
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => { setStartDate(defaultStart); setEndDate(defaultEnd); setPage(1); void load({ startDate: defaultStart, endDate: defaultEnd, limit: 50, page: 1, pageSize: 20 }); }} title="Réinitialiser la période" className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"><RotateCcw size={18} /></button>
+            <button disabled={Boolean(dateError)} className="flex-1 rounded-xl bg-jokko px-4 py-2 text-sm font-semibold text-white hover:bg-jokko-deep disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none">Actualiser</button>
+            {section === "overview" &&
+              admin &&
+              subscription &&
+              hasFeature(subscription, "MULTI_STORE") &&
+              subscription.plan.code === "PREMIUM" && (
+                <button
+                  type="button"
+                  onClick={() => setMultiStoreMode((enabled) => !enabled)}
+                  className={`rounded-xl border px-3 py-2 text-sm font-semibold ${
+                    multiStoreMode
+                      ? "border-emerald-600 bg-emerald-50 text-emerald-700"
+                      : "border-slate-200 text-slate-600"
+                  }`}
+                >
+                  {multiStoreMode ? "Vue boutique active" : "Vue consolidée"}
+                </button>
+              )}
+          </div>
         </form>
       </div>
 
@@ -379,7 +381,7 @@ export default function Analytics() {
               </div>
             </div>
           )}
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Kpi title="CA de la période" value={formatMoney(activeKpis?.revenue ?? 0)} icon={<BarChart3 size={18} />} />
             <Kpi title="Ventes" value={activeKpis?.salesCount ?? 0} icon={<CreditCard size={18} />} />
             <Kpi title="Panier moyen" value={formatMoney(activeKpis?.averageBasket ?? 0)} icon={<Wallet size={18} />} />
@@ -664,7 +666,7 @@ export default function Analytics() {
                 <EmptyState message="Aucune donnée disponible." />
               )}
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Kpi title="Encaissé" value={formatMoney((multiStoreMode ? multiStoreData?.consolidated.collected : data?.kpis.collected) ?? 0)} icon={<Wallet size={18} />} />
               <Kpi title="Créances" value={formatMoney((multiStoreMode ? multiStoreData?.consolidated.receivables : data?.kpis.receivables) ?? 0)} icon={<AlertTriangle size={18} />} />
               <Kpi title="Valeur stock" value={formatMoney((multiStoreMode ? multiStoreData?.consolidated.stockValue : data?.kpis.stockValue) ?? 0)} icon={<Boxes size={18} />} />
@@ -683,7 +685,70 @@ export default function Analytics() {
                   </p>
                 </div>
               </div>
-              <div className="overflow-x-auto">
+              {/* Cartes empilées mobile (< 640px) */}
+              <div className="space-y-2.5 sm:hidden">
+                {[...multiStoreData.shops]
+                  .sort((a, b) => b.overview.kpis.revenue - a.overview.kpis.revenue)
+                  .map(({ shop, overview }) => {
+                    const kpis = overview.kpis;
+                    const share =
+                      multiStoreData.consolidated.revenue > 0
+                        ? Math.round(
+                            (kpis.revenue / multiStoreData.consolidated.revenue) * 100,
+                          )
+                        : 0;
+                    const stockAlerts =
+                      (kpis.outOfStockProducts ?? 0) + (kpis.lowStockProducts ?? 0);
+                    return (
+                      <div
+                        key={`ms-m-${shop.id}`}
+                        className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-semibold text-slate-900">{shop.name}</p>
+                          <span className="text-xs font-semibold tabular-nums text-emerald-700">
+                            {share}% du CA
+                          </span>
+                        </div>
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                          <div
+                            className="h-full rounded-full bg-emerald-500"
+                            style={{ width: `${share}%` }}
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          <div>
+                            <p className="text-slate-600">Chiffre d'affaires</p>
+                            <p className="font-semibold tabular-nums text-slate-900">
+                              {formatMoney(kpis.revenue)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-slate-600">Bénéfice brut</p>
+                            <p className="font-semibold tabular-nums text-emerald-700">
+                              {formatMoney(kpis.grossProfit ?? 0)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-slate-600">Encaissé / Créances</p>
+                            <p className="font-semibold tabular-nums text-slate-900">
+                              {formatMoney(kpis.collected ?? 0)} · {formatMoney(kpis.receivables ?? 0)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-slate-600">Ventes / Alertes</p>
+                            <p className="font-semibold tabular-nums text-slate-900">
+                              {kpis.salesCount ?? 0} ventes · {stockAlerts} alerte(s)
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+
+              {/* Tableau desktop (>= 640px) */}
+              <div className="hidden overflow-x-auto sm:block">
                 <table className="min-w-full text-left text-sm">
                   <thead className="border-b border-slate-100 text-xs uppercase text-slate-600">
                     <tr>

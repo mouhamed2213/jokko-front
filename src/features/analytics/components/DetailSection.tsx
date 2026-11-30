@@ -59,7 +59,7 @@ export function DetailSection({
   if (section === "stock") {
     return (
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
           <Kpi
             title="Valeur stock"
             value={formatMoney(detail.summary?.totalStockValue ?? 0)}
@@ -96,7 +96,7 @@ export function DetailSection({
     return (
       <div className="space-y-4">
         {canSeeProfit && (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
             <Kpi
               title="CA Produits"
               value={formatMoney(detail.summary.totalRevenue ?? 0)}
@@ -147,7 +147,7 @@ export function DetailSection({
   if (section === "customers") {
     return (
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
           <Kpi
             title="Nouveaux"
             value={detail.summary?.newCustomers ?? 0}
@@ -193,7 +193,7 @@ export function DetailSection({
     );
     return (
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
           <Kpi
             title="Entrées"
             value={formatMoney(detail.summary?.cashIn ?? 0)}
