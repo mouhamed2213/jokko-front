@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Link, useSearchParams } from "react-router-dom";
@@ -9,6 +10,8 @@ export default function ResetPassword() {
   const token = params.get("token") || "";
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
 
@@ -54,11 +57,47 @@ export default function ResetPassword() {
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <label className="block text-sm font-medium text-ink/75">
               Nouveau mot de passe
-              <input type="password" minLength={8} required autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-ink/20 px-4 py-3 outline-none focus:border-jokko/100" />
+              <div className="relative mt-2">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  minLength={8}
+                  required
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className="w-full rounded-xl border border-ink/20 py-3 pl-4 pr-11 outline-none focus:border-jokko/100"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
             </label>
             <label className="block text-sm font-medium text-ink/75">
               Confirmer le mot de passe
-              <input type="password" minLength={8} required autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} className="mt-2 w-full rounded-xl border border-ink/20 px-4 py-3 outline-none focus:border-jokko/100" />
+              <div className="relative mt-2">
+                <input
+                  type={showConfirmation ? "text" : "password"}
+                  minLength={8}
+                  required
+                  autoComplete="new-password"
+                  value={confirmation}
+                  onChange={(event) => setConfirmation(event.target.value)}
+                  className="w-full rounded-xl border border-ink/20 py-3 pl-4 pr-11 outline-none focus:border-jokko/100"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmation((v) => !v)}
+                  aria-label={showConfirmation ? "Masquer la confirmation" : "Afficher la confirmation"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                >
+                  {showConfirmation ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
             </label>
             <button disabled={loading || !token} className="w-full rounded-xl bg-jokko py-3 font-semibold text-white disabled:opacity-60">
               {loading ? "Modification..." : "Enregistrer le mot de passe"}
