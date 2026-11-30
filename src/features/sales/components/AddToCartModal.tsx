@@ -1,4 +1,4 @@
-import { Check, X } from "lucide-react";
+import { Check, Minus, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { getSuggestedPrice } from "../../products/api";
 import type { PackagingUnit, Product } from "../../../types/index";
@@ -42,8 +42,16 @@ export function AddToCartModal({
   const [modalTier, setModalTier] = useState<PriceTier>(initial.tier);
   const [modalSuggestion, setModalSuggestion] = useState(
     defaultUnit === "PIECE"
-      ? "Prix Détail (à la pièce)"
-      : `Prix standard par ${unitLabel(defaultUnit)}`,
+      ? "Tarif Détail (à la pièce)"
+      : `Tarif standard par ${unitLabel(defaultUnit)}`,
+  );
+
+  const maxQty = Math.max(
+    1,
+    Math.floor(
+      product.quantity /
+        (modalUnit === "PIECE" ? 1 : product.unitsPerPack || 1),
+    ),
   );
 
   const updatePriceSuggestion = (
@@ -54,17 +62,17 @@ export function AddToCartModal({
     const label = unitLabel(unit, true);
     if (tier === "wholesale" && tiers.wholesale) {
       setModalSuggestion(
-        `Prix Gros appliqué (≥${tiers.wholesale.minQty} ${label})`,
+        `Palier Gros appliqué (≥ ${tiers.wholesale.minQty} ${label})`,
       );
     } else if (tier === "semiWholesale" && tiers.semiWholesale) {
       setModalSuggestion(
-        `Prix Demi-gros appliqué (≥${tiers.semiWholesale.minQty} ${label})`,
+        `Palier Demi-gros appliqué (≥ ${tiers.semiWholesale.minQty} ${label})`,
       );
     } else {
       setModalSuggestion(
         unit === "PIECE"
-          ? "Prix Détail (à la pièce)"
-          : `Prix standard par ${unitLabel(unit)}`,
+          ? "Tarif Détail (à la pièce)"
+          : `Tarif standard par ${unitLabel(unit)}`,
       );
     }
   };
@@ -89,15 +97,16 @@ export function AddToCartModal({
     } else {
       setModalSuggestion(
         unit === "PIECE"
-          ? "Prix Détail (à la pièce)"
-          : `Prix standard par ${unitLabel(unit)}`,
+          ? "Tarif Détail (à la pièce)"
+          : `Tarif standard par ${unitLabel(unit)}`,
       );
     }
   };
 
   const handleQtyChange = async (qty: number) => {
-    setModalQty(qty);
-    await refreshModalPrice(qty, modalUnit);
+    const clamped = Math.max(1, Math.min(maxQty, qty));
+    setModalQty(clamped);
+    await refreshModalPrice(clamped, modalUnit);
   };
 
   const handleUnitChange = async (unit: PackagingUnit) => {
@@ -107,35 +116,42 @@ export function AddToCartModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold text-slate-900">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 p-0 sm:items-center sm:p-4">
+      <div className="w-full max-w-sm rounded-t-2xl border border-slate-200 bg-white p-5 shadow-xl sm:rounded-2xl sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-base font-semibold text-slate-900">
             Ajouter au panier
           </h3>
-          <button type="button" onClick={onClose}>
-            <X size={20} className="text-gray-400 hover:text-gray-600" />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+          >
+            <X size={18} />
           </button>
         </div>
 
-        <div className="mt-4 flex items-center gap-3">
-          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+        <div className="mt-4 flex items-center gap-3 rounded-xl border border-slate-200 bg-app-bg p-3">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white border border-slate-200">
             {product.imageUrl ? (
               <img
                 src={product.imageUrl}
                 alt={product.name}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain p-1"
               />
             ) : (
-              <div className="flex h-full items-center justify-center text-lg font-bold text-slate-300">
+              <span className="text-base font-semibold text-slate-600">
                 {product.name.charAt(0).toUpperCase()}
-              </div>
+              </span>
             )}
           </div>
-          <div>
-            <p className="font-semibold text-slate-900">{product.name}</p>
-            <p className="text-xs text-gray-400">
-              En stock :{" "}
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-slate-900">
+              {product.name}
+            </p>
+            <p className="mt-0.5 text-xs font-medium tabular-nums text-slate-600">
+              Disponible :{" "}
               {formatStockDisplay(
                 product.quantity,
                 product.unitType,
@@ -147,8 +163,8 @@ export function AddToCartModal({
 
         {product.unitType && product.unitType !== "PIECE" && (
           <div className="mt-4">
-            <label className="mb-1.5 block text-xs font-medium text-gray-600">
-              Vendre en :
+            <label className="mb-1.5 block text-xs font-medium text-slate-700">
+              Unité de vente
             </label>
             <div className="grid grid-cols-2 gap-2">
               {(
@@ -172,11 +188,11 @@ export function AddToCartModal({
                   type="button"
                   disabled={opt.disabled}
                   onClick={() => handleUnitChange(opt.unit)}
-                  className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                  className={`min-h-[42px] rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
                     modalUnit === opt.unit
-                      ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                      : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
-                  } disabled:opacity-40 disabled:cursor-not-allowed`}
+                      ? "border-jokko bg-jokko/10 text-jokko-deep"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  } disabled:cursor-not-allowed disabled:opacity-40`}
                 >
                   {opt.label}
                 </button>
@@ -185,41 +201,60 @@ export function AddToCartModal({
           </div>
         )}
 
-        <div className="mt-5 grid grid-cols-2 gap-3">
+        <div className="mt-4 grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1 block text-xs text-gray-600">
+            <label className="mb-1.5 block text-xs font-medium text-slate-700">
               Quantité ({unitLabel(modalUnit, true)})
             </label>
-            <input
-              type="number"
-              min={1}
-              max={Math.max(
-                1,
-                Math.floor(
-                  product.quantity /
-                    (modalUnit === "PIECE" ? 1 : product.unitsPerPack || 1),
-                ),
-              )}
-              value={modalQty}
-              onChange={(e) => handleQtyChange(Number(e.target.value))}
-              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-            />
+            <div className="flex h-11 items-center overflow-hidden rounded-lg border border-slate-300 bg-white">
+              <button
+                type="button"
+                onClick={() => handleQtyChange(modalQty - 1)}
+                disabled={modalQty <= 1}
+                aria-label="Diminuer la quantité"
+                className="flex h-full w-9 items-center justify-center text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+              >
+                <Minus size={14} />
+              </button>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={maxQty}
+                value={modalQty}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => handleQtyChange(Number(e.target.value) || 1)}
+                className="h-full w-full min-w-0 border-x border-slate-200 text-center text-sm font-semibold tabular-nums text-slate-900 outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => handleQtyChange(modalQty + 1)}
+                disabled={modalQty >= maxQty}
+                aria-label="Augmenter la quantité"
+                className="flex h-full w-9 items-center justify-center text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+              >
+                <Plus size={14} />
+              </button>
+            </div>
             {modalUnit !== "PIECE" && (
-              <p className="mt-1 text-[11px] font-medium text-emerald-700">
+              <p className="mt-1 text-[11px] font-medium tabular-nums text-jokko-deep">
                 = {modalQty * (product.unitsPerPack || 1)} pièces
               </p>
             )}
           </div>
+
           <div>
-            <label className="mb-1 block text-xs text-gray-600">
+            <label className="mb-1.5 block text-xs font-medium text-slate-700">
               Prix / {unitLabel(modalUnit)} (FCFA)
             </label>
             <input
               type="number"
+              inputMode="numeric"
               min={1}
               value={modalPrice}
               readOnly={!admin}
               disabled={!admin}
+              onFocus={(e) => admin && e.target.select()}
               title={
                 admin
                   ? "Prix unitaire modifiable"
@@ -228,14 +263,12 @@ export function AddToCartModal({
               onChange={(e) => {
                 if (admin) setModalPrice(Number(e.target.value));
               }}
-              className={`w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-emerald-500 ${
+              className={`h-11 w-full rounded-lg border px-3 text-right text-sm font-semibold tabular-nums outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 ${
                 !admin
-                  ? "border-gray-200 bg-gray-100 text-gray-600 cursor-not-allowed"
-                  : modalTier === "wholesale"
-                    ? "border-purple-400 bg-purple-50"
-                    : modalTier === "semiWholesale"
-                      ? "border-blue-400 bg-blue-50"
-                      : "border-gray-300"
+                  ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-700"
+                  : modalTier === "wholesale" || modalTier === "semiWholesale"
+                    ? "border-jokko bg-jokko/5 text-jokko-deep"
+                    : "border-slate-300 bg-white text-slate-900"
               }`}
             />
           </div>
@@ -243,40 +276,38 @@ export function AddToCartModal({
 
         {modalSuggestion && (
           <p
-            className={`mt-2 flex items-center gap-1.5 text-xs font-medium ${
-              modalTier === "wholesale"
-                ? "text-purple-600"
-                : modalTier === "semiWholesale"
-                  ? "text-blue-600"
-                  : "text-gray-400"
+            className={`mt-2.5 flex items-center gap-1.5 text-xs font-medium ${
+              modalTier === "wholesale" || modalTier === "semiWholesale"
+                ? "text-jokko-deep"
+                : "text-slate-600"
             }`}
           >
-            <Check size={13} className="shrink-0" />
+            <Check size={13} className="shrink-0 text-jokko" />
             {modalSuggestion}
           </p>
         )}
 
-        <p className="mt-4 text-right text-sm text-gray-500">
-          Sous-total :{" "}
-          <span className="font-bold text-emerald-700">
+        <div className="mt-4 flex items-baseline justify-between border-t border-slate-200 pt-3.5">
+          <span className="text-sm font-medium text-slate-700">Sous-total</span>
+          <span className="text-lg font-semibold tabular-nums text-slate-900">
             {formatMoney(modalQty * modalPrice)}
           </span>
-        </p>
+        </div>
 
-        <div className="mt-5 flex gap-3">
-          <button
-            type="button"
-            onClick={() => onConfirm(product, modalUnit, modalQty, modalPrice)}
-            className="flex-1 rounded-xl bg-emerald-600 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-700"
-          >
-            Ajouter au panier
-          </button>
+        <div className="mt-4 flex gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="h-11 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
           >
             Annuler
+          </button>
+          <button
+            type="button"
+            onClick={() => onConfirm(product, modalUnit, modalQty, modalPrice)}
+            className="h-11 flex-1 rounded-lg bg-jokko text-sm font-semibold text-white transition-colors hover:bg-jokko-deep active:scale-[0.98]"
+          >
+            Ajouter au panier
           </button>
         </div>
       </div>

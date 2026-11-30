@@ -175,8 +175,8 @@ export default function Cash() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl bg-white p-8 text-center text-gray-400">
-        Chargement...
+      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+        Chargement de la caisse...
       </div>
     );
   }
@@ -184,7 +184,7 @@ export default function Cash() {
   const cr = cashState.cashRegister;
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-5">
       {/* Rapport de clôture */}
       {closureSummary && (
         <ClosureSummaryCard
@@ -195,67 +195,69 @@ export default function Cash() {
 
       {/* Caisse fermée */}
       {!cashState.open ? (
-        <div className="rounded-2xl bg-white p-8 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
           <div className="flex flex-col items-center gap-4 text-center">
-            <div className="rounded-full bg-yellow-100 p-5">
-              <Wallet size={32} className="text-yellow-600" />
+            <div className="rounded-xl bg-amber-50 p-4 text-amber-700">
+              <Wallet size={28} strokeWidth={1.75} />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-slate-900">
+              <h2 className="text-lg font-semibold text-slate-900">
                 Caisse fermée
-              </h3>
-              <p className="mt-1 text-sm text-gray-500">
-                Ouvrez la caisse pour commencer les transactions du jour.
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Ouvrez la caisse pour commencer les ventes et encaissements du jour.
               </p>
             </div>
             <button
+              type="button"
               onClick={() => setShowOpenForm(true)}
-              className="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-medium text-white hover:bg-emerald-700 transition"
+              className="inline-flex h-11 items-center rounded-lg bg-jokko px-6 text-sm font-semibold text-white transition-colors hover:bg-jokko-deep active:scale-[0.98]"
             >
               Ouvrir la caisse
             </button>
           </div>
           {showOpenForm && (
-            <div className="mt-6 border-t pt-6 max-w-sm mx-auto">
+            <div className="mx-auto mt-6 max-w-sm border-t border-slate-200 pt-6">
               <form onSubmit={handleOpenCash} className="space-y-4">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
-                    Montant d'ouverture (FCFA)
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                    Fond de caisse d'ouverture (FCFA)
                   </label>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min="0"
                     value={openAmount}
                     onChange={(e) => setOpenAmount(e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500"
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-semibold tabular-nums text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
                     placeholder="Ex: 50000"
                     required
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">
                     Note (optionnel)
                   </label>
                   <input
                     type="text"
                     value={openNote}
                     onChange={(e) => setOpenNote(e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500"
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
                     placeholder="Ex: Fonds de caisse matin"
                   />
                 </div>
-                <div className="flex gap-3">
+                <div className="flex gap-2.5">
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex-1 rounded-xl bg-emerald-600 py-3 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+                    className="h-11 flex-1 rounded-lg bg-jokko text-sm font-semibold text-white transition-colors hover:bg-jokko-deep disabled:opacity-60"
                   >
                     {submitting ? "Ouverture..." : "Confirmer l'ouverture"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowOpenForm(false)}
-                    className="rounded-xl border border-gray-300 px-4 py-2 text-sm text-gray-700"
+                    className="h-11 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
                   >
                     Annuler
                   </button>
@@ -267,13 +269,13 @@ export default function Cash() {
       ) : (
         <>
           {/* Résumé caisse ouverte */}
-          <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-            <div className="rounded-2xl bg-slate-900 p-5 text-white">
-              <p className="text-xs text-white/60">Solde actuel</p>
-              <p className="mt-2 text-2xl font-bold">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            <div className="rounded-xl bg-ink p-4 text-white sm:p-5">
+              <p className="text-xs font-medium text-white/75">Solde actuel</p>
+              <p className="mt-2 text-xl font-semibold tabular-nums sm:text-2xl">
                 {formatMoney(cr?.currentBalance ?? 0)}
               </p>
-              <p className="mt-1 text-xs text-white/40">
+              <p className="mt-1 text-xs tabular-nums text-white/70">
                 Ouvert à{" "}
                 {new Date(cr?.openedAt ?? "").toLocaleTimeString("fr-FR", {
                   hour: "2-digit",
@@ -281,21 +283,27 @@ export default function Cash() {
                 })}
               </p>
             </div>
-            <div className="rounded-2xl bg-white p-5 shadow-sm">
-              <p className="text-xs text-gray-500">Montant d'ouverture</p>
-              <p className="mt-2 text-xl font-bold text-slate-900">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+              <p className="text-xs font-medium text-slate-600">
+                Montant d'ouverture
+              </p>
+              <p className="mt-2 text-lg font-semibold tabular-nums text-slate-900 sm:text-xl">
                 {formatMoney(cr?.openingAmount ?? 0)}
               </p>
             </div>
-            <div className="rounded-2xl bg-emerald-50 p-5">
-              <p className="text-xs text-emerald-700">Total encaissements</p>
-              <p className="mt-2 text-xl font-bold text-emerald-800">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5">
+              <p className="text-xs font-medium text-jokko-deep">
+                Total encaissements
+              </p>
+              <p className="mt-2 text-lg font-semibold tabular-nums text-jokko-deep sm:text-xl">
                 {formatMoney(cr?.totalIn ?? 0)}
               </p>
             </div>
-            <div className="rounded-2xl bg-red-50 p-5">
-              <p className="text-xs text-red-700">Total décaissements</p>
-              <p className="mt-2 text-xl font-bold text-red-800">
+            <div className="rounded-xl border border-red-200 bg-red-50/70 p-4 sm:p-5">
+              <p className="text-xs font-medium text-red-800">
+                Total décaissements
+              </p>
+              <p className="mt-2 text-lg font-semibold tabular-nums text-red-800 sm:text-xl">
                 {formatMoney(cr?.totalOut ?? 0)}
               </p>
             </div>
@@ -303,39 +311,43 @@ export default function Cash() {
 
           {/* Répartition par moyen de paiement */}
           {cr?.transactions?.length ? (
-            <div className="rounded-2xl bg-white p-6 shadow-sm">
-              <h3 className="mb-4 text-base font-bold text-slate-900">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+              <h2 className="mb-3.5 text-sm font-semibold text-slate-900 sm:text-base">
                 Encaissements par moyen de paiement
-              </h3>
+              </h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {getMethodBreakdown(cr.transactions)
                   .filter((m) => m.totalIn > 0)
                   .map((m) => (
                     <div
                       key={m.method}
-                      className={`flex items-center gap-4 rounded-2xl p-4 ${m.config.bg}`}
+                      className={`flex items-center gap-3.5 rounded-xl border border-slate-200/80 p-3.5 ${m.config.bg}`}
                     >
-                      <MethodIcon method={m.method} cls="h-12 w-12" />
+                      <MethodIcon method={m.method} cls="h-10 w-10" />
                       <div className="min-w-0">
-                        <p className={`font-semibold text-sm ${m.config.text}`}>
+                        <p className={`text-xs font-semibold ${m.config.text}`}>
                           {m.config.name}
                         </p>
-                        <p className={`font-bold text-xl ${m.config.text}`}>
+                        <p
+                          className={`text-lg font-semibold tabular-nums ${m.config.text}`}
+                        >
                           {formatMoney(m.net)}
                         </p>
                         {m.totalOut > 0 && (
-                          <p className="text-xs text-gray-400">
-                            +{formatMoney(m.totalIn)} entré • -
-                            {formatMoney(m.totalOut)} sorti
+                          <p className="text-xs tabular-nums text-slate-600">
+                            +{formatMoney(m.totalIn)} · -
+                            {formatMoney(m.totalOut)}
                           </p>
                         )}
                       </div>
                     </div>
                   ))}
               </div>
-              <div className="mt-4 flex items-center justify-between rounded-2xl bg-slate-900 px-5 py-4 text-white">
-                <span className="font-semibold">Total encaissé</span>
-                <span className="font-bold text-xl">
+              <div className="mt-3.5 flex items-center justify-between rounded-xl bg-ink px-4 py-3.5 text-white">
+                <span className="text-sm font-medium text-white/85">
+                  Total encaissé
+                </span>
+                <span className="text-lg font-semibold tabular-nums">
                   {formatMoney(cr.totalIn)}
                 </span>
               </div>
@@ -343,33 +355,39 @@ export default function Cash() {
           ) : null}
 
           {/* Actions */}
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2.5">
             <button
+              type="button"
               onClick={() => {
                 setTxType("IN");
                 setShowTxForm(true);
               }}
-              className="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 transition"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-jokko px-4 text-sm font-semibold text-white transition-colors hover:bg-jokko-deep"
             >
               <TrendingUp size={16} /> Encaissement manuel
             </button>
             <button
+              type="button"
               onClick={() => {
                 setTxType("OUT");
                 setShowTxForm(true);
               }}
-              className="flex items-center gap-2 rounded-xl bg-red-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-600 transition"
+              className="inline-flex h-11 items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 text-sm font-semibold text-red-800 transition-colors hover:bg-red-100"
             >
               <TrendingDown size={16} /> Décaissement manuel
             </button>
             <button
+              type="button"
               onClick={handleCloseCash}
-              className="flex items-center gap-2 rounded-xl border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
+              className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
             >
               <Lock size={15} /> Fermer la caisse
             </button>
             {cr && (
-              <button className="hidden items-center gap-2 rounded-xl border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+              <button
+                type="button"
+                className="hidden h-11 items-center gap-2 rounded-lg border border-slate-300 px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+              >
                 <Download size={15} /> Rapport PDF
               </button>
             )}
@@ -377,15 +395,20 @@ export default function Cash() {
 
           {/* Formulaire transaction manuelle */}
           {showTxForm && (
-            <div className="rounded-2xl bg-white p-6 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold text-slate-900">
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="text-base font-semibold text-slate-900">
                   {txType === "IN"
                     ? "Encaissement manuel"
                     : "Décaissement manuel"}
                 </h3>
-                <button onClick={() => setShowTxForm(false)}>
-                  <X size={20} className="text-gray-400" />
+                <button
+                  type="button"
+                  onClick={() => setShowTxForm(false)}
+                  aria-label="Fermer le formulaire"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
+                >
+                  <X size={18} />
                 </button>
               </div>
               <form
@@ -394,15 +417,16 @@ export default function Cash() {
               >
                 {!txSplitMode && (
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-700">
+                    <label className="mb-1.5 block text-xs font-medium text-slate-700">
                       Montant (FCFA)
                     </label>
                     <input
                       type="number"
+                      inputMode="numeric"
                       min="1"
                       value={txAmount}
                       onChange={(e) => setTxAmount(e.target.value)}
-                      className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500"
+                      className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-semibold tabular-nums text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
                       placeholder="Ex: 5000"
                       required
                     />
@@ -429,26 +453,26 @@ export default function Cash() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">
                     Libellé
                   </label>
                   <input
                     type="text"
                     value={txLabel}
                     onChange={(e) => setTxLabel(e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500"
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
                     placeholder="Ex: Achat fournitures..."
                     required
                   />
                 </div>
-                <div className="flex gap-3 sm:col-span-2">
+                <div className="flex gap-2.5 sm:col-span-2">
                   <button
                     type="submit"
                     disabled={submitting}
-                    className={`rounded-xl px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60 transition ${
+                    className={`h-11 rounded-lg px-5 text-sm font-semibold text-white transition-colors disabled:opacity-60 ${
                       txType === "IN"
-                        ? "bg-emerald-600 hover:bg-emerald-700"
-                        : "bg-red-500 hover:bg-red-600"
+                        ? "bg-jokko hover:bg-jokko-deep"
+                        : "bg-red-700 hover:bg-red-800"
                     }`}
                   >
                     {submitting ? "Enregistrement..." : "Confirmer"}
@@ -456,7 +480,7 @@ export default function Cash() {
                   <button
                     type="button"
                     onClick={() => setShowTxForm(false)}
-                    className="rounded-xl border border-gray-300 px-5 py-2.5 text-sm text-gray-700"
+                    className="h-11 rounded-lg border border-slate-300 bg-white px-5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                   >
                     Annuler
                   </button>
@@ -466,47 +490,46 @@ export default function Cash() {
           )}
 
           {/* Transactions du jour */}
-          <div className="rounded-2xl bg-white p-6 shadow-sm">
-            <h3 className="mb-4 text-base font-bold text-slate-900">
+          <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+            <h2 className="mb-3.5 text-sm font-semibold text-slate-900 sm:text-base">
               Transactions du jour
-            </h3>
+            </h2>
             {!cr?.transactions?.length ? (
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-slate-600">
                 Aucune transaction pour le moment.
               </p>
             ) : (
-              <div className="space-y-2 max-h-80 overflow-y-auto">
+              <div className="max-h-80 space-y-2 overflow-y-auto">
                 {cr.transactions.map((tx: CashTransaction) => {
                   const method = (tx as any).paymentMethod || "CASH";
                   const config = METHOD_CONFIG[method] || METHOD_CONFIG.OTHER;
                   return (
                     <div
                       key={tx.id}
-                      className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3"
+                      className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-app-bg/60 px-3.5 py-2.5"
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
                         <div
-                          className={`rounded-full p-1.5 ${
-                            tx.type === "IN" ? "bg-emerald-100" : "bg-red-100"
+                          className={`shrink-0 rounded-md p-1.5 ${
+                            tx.type === "IN"
+                              ? "bg-emerald-100 text-jokko-deep"
+                              : "bg-red-100 text-red-700"
                           }`}
                         >
                           {tx.type === "IN" ? (
-                            <TrendingUp
-                              size={13}
-                              className="text-emerald-600"
-                            />
+                            <TrendingUp size={14} />
                           ) : (
-                            <TrendingDown size={13} className="text-red-600" />
+                            <TrendingDown size={14} />
                           )}
                         </div>
-                        <div>
-                          <p className="text-sm font-medium text-slate-800">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-slate-900">
                             {tx.label}
                           </p>
-                          <div className="flex items-center gap-1.5 mt-0.5">
+                          <div className="mt-0.5 flex items-center gap-1.5">
                             <MethodIcon method={method} cls="h-4 w-4" />
-                            <p className="text-xs text-gray-400">
-                              {config.name} •{" "}
+                            <p className="text-xs tabular-nums text-slate-600">
+                              {config.name} ·{" "}
                               {new Date(tx.createdAt).toLocaleTimeString(
                                 "fr-FR",
                                 { hour: "2-digit", minute: "2-digit" },
@@ -516,8 +539,8 @@ export default function Cash() {
                         </div>
                       </div>
                       <span
-                        className={`text-sm font-bold ${
-                          tx.type === "IN" ? "text-emerald-600" : "text-red-600"
+                        className={`shrink-0 text-sm font-semibold tabular-nums ${
+                          tx.type === "IN" ? "text-jokko-deep" : "text-red-700"
                         }`}
                       >
                         {tx.type === "IN" ? "+" : "-"}

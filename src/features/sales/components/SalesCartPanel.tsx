@@ -216,24 +216,30 @@ export function SalesCartPanel({
     }
   };
 
+  const submitLabel = submitting
+    ? "Enregistrement..."
+    : effectivePaidAmount > 0
+      ? `Encaisser ${formatMoney(effectivePaidAmount)}`
+      : `Enregistrer à crédit (${formatMoney(cartTotal)})`;
+
   return (
-    <div className="h-fit space-y-4 lg:sticky lg:top-4">
+    <div id="sales-cart-panel" className="h-fit scroll-mt-20 space-y-4 lg:sticky lg:top-20">
       <form
         onSubmit={handleCreateSale}
-        className="space-y-4 rounded-2xl bg-white p-5 shadow-sm"
+        className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
       >
-        <div className="flex items-center justify-between">
-          <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-            <ShoppingCart size={18} className="text-emerald-600" />
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
+            <ShoppingCart size={18} strokeWidth={1.75} className="text-jokko" />
             Panier
-            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-              {cartQty} article(s)
+            <span className="rounded-md bg-jokko/10 px-2 py-0.5 text-xs font-semibold tabular-nums text-jokko-deep">
+              {cartQty} article{cartQty > 1 ? "s" : ""}
             </span>
-          </h3>
+          </h2>
           <button
             type="button"
             onClick={handleClear}
-            className="text-xs text-gray-400 hover:text-red-500"
+            className="text-xs font-medium text-slate-600 transition-colors hover:text-red-700"
             title="Vider le panier"
           >
             Vider
@@ -241,7 +247,7 @@ export function SalesCartPanel({
         </div>
 
         {/* Articles */}
-        <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+        <div className="max-h-72 space-y-2 overflow-y-auto pr-0.5">
           {cart.map((item) => {
             const lineKey = cartLineKey(item.productId, item.soldUnit);
             const mult =
@@ -254,29 +260,31 @@ export function SalesCartPanel({
             return (
               <div
                 key={lineKey}
-                className="rounded-xl border border-gray-200 p-2.5"
+                className="rounded-lg border border-slate-200 bg-app-bg/50 p-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-sm font-medium text-slate-800 leading-tight">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold leading-tight text-slate-900">
                       {item.productName}
                     </p>
-                    <p className="text-[11px] text-emerald-700 font-medium mt-0.5">
+                    <p className="mt-0.5 text-xs font-medium text-jokko-deep">
                       {item.soldUnit === "PIECE"
-                        ? "Vente à la pièce"
+                        ? "Pièce"
                         : `${unitLabel(item.soldUnit, item.quantity > 1)} (${item.quantity * mult} pcs)`}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onRemoveItem(item.productId, item.soldUnit)}
-                    className="shrink-0 text-red-400 hover:text-red-600"
+                    aria-label={`Retirer ${item.productName}`}
+                    className="shrink-0 rounded p-1 text-slate-600 transition-colors hover:bg-red-50 hover:text-red-700"
                   >
                     <Trash2 size={14} />
                   </button>
                 </div>
+
                 <div className="mt-2 flex items-center gap-2">
-                  <div className="flex items-center rounded-lg border border-gray-300">
+                  <div className="flex h-9 items-center overflow-hidden rounded-lg border border-slate-300 bg-white">
                     <button
                       type="button"
                       onClick={() =>
@@ -286,15 +294,18 @@ export function SalesCartPanel({
                           item.quantity - 1,
                         )
                       }
-                      className="px-2 py-1 text-gray-500 hover:text-slate-900"
+                      aria-label="Diminuer la quantité"
+                      className="flex h-full w-8 items-center justify-center text-slate-700 hover:bg-slate-100"
                     >
-                      <Minus size={12} />
+                      <Minus size={13} />
                     </button>
                     <input
                       type="number"
+                      inputMode="numeric"
                       min={1}
                       max={maxQty}
                       value={item.quantity}
+                      onFocus={(e) => e.target.select()}
                       onChange={(e) =>
                         onUpdateQty(
                           item.productId,
@@ -302,7 +313,7 @@ export function SalesCartPanel({
                           Number(e.target.value),
                         )
                       }
-                      className="w-10 border-x border-gray-300 py-1 text-center text-sm outline-none"
+                      className="h-full w-11 border-x border-slate-200 text-center text-sm font-semibold tabular-nums text-slate-900 outline-none"
                     />
                     <button
                       type="button"
@@ -314,17 +325,21 @@ export function SalesCartPanel({
                         )
                       }
                       disabled={item.quantity >= maxQty}
-                      className="px-2 py-1 text-gray-500 hover:text-slate-900 disabled:opacity-30"
+                      aria-label="Augmenter la quantité"
+                      className="flex h-full w-8 items-center justify-center text-slate-700 hover:bg-slate-100 disabled:opacity-35"
                     >
-                      <Plus size={12} />
+                      <Plus size={13} />
                     </button>
                   </div>
+
                   <input
                     type="number"
+                    inputMode="numeric"
                     min={1}
                     value={item.unitPrice}
                     readOnly={!admin}
                     disabled={!admin}
+                    onFocus={(e) => admin && e.target.select()}
                     title={
                       admin
                         ? "Prix unitaire modifiable"
@@ -337,37 +352,37 @@ export function SalesCartPanel({
                         Number(e.target.value),
                       )
                     }
-                    className={`w-full rounded-lg border border-gray-300 px-2 py-1 text-right text-sm outline-none focus:border-emerald-500 ${
+                    className={`h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-right text-sm font-medium tabular-nums text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 ${
                       !admin
-                        ? "bg-gray-100 text-gray-600 cursor-not-allowed"
+                        ? "cursor-not-allowed bg-slate-100 text-slate-700"
                         : ""
                     }`}
                   />
                 </div>
-                <p className="mt-1 text-right text-xs font-semibold text-slate-600">
-                  = {formatMoney(item.unitPrice * item.quantity)}
+                <p className="mt-1.5 text-right text-xs font-semibold tabular-nums text-slate-700">
+                  {formatMoney(item.unitPrice * item.quantity)}
                 </p>
               </div>
             );
           })}
         </div>
 
-        <div className="flex items-center justify-between border-t border-gray-100 pt-3">
+        <div className="flex items-baseline justify-between border-t border-slate-200 pt-3">
           <span className="text-sm font-semibold text-slate-700">
             Total panier
           </span>
-          <span className="text-lg font-bold text-emerald-700">
+          <span className="text-xl font-semibold tabular-nums text-slate-900">
             {formatMoney(cartTotal)}
           </span>
         </div>
 
         {/* Paiement */}
-        <div className="space-y-3 border-t border-gray-100 pt-3">
+        <div className="space-y-3 border-t border-slate-200 pt-3">
           {!splitMode && (
             <div>
-              <div className="mb-1 flex items-center justify-between">
-                <label className="block text-xs font-medium text-gray-700">
-                  Montant payé
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="block text-xs font-medium text-slate-700">
+                  Montant reçu (FCFA)
                 </label>
                 {paidAmountTouched && paidAmount !== cartTotal && (
                   <button
@@ -376,7 +391,7 @@ export function SalesCartPanel({
                       setPaidAmountTouched(false);
                       setPaidAmount(cartTotal);
                     }}
-                    className="text-xs text-emerald-700 hover:underline"
+                    className="text-xs font-semibold text-jokko-deep hover:underline"
                   >
                     Payer la totalité
                   </button>
@@ -384,14 +399,16 @@ export function SalesCartPanel({
               </div>
               <input
                 type="number"
+                inputMode="numeric"
                 min={0}
                 max={cartTotal}
                 value={paidAmount}
+                onFocus={(e) => e.target.select()}
                 onChange={(e) => {
                   setPaidAmountTouched(true);
                   setPaidAmount(Number(e.target.value));
                 }}
-                className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-right text-base font-semibold tabular-nums text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
               />
             </div>
           )}
@@ -413,18 +430,16 @@ export function SalesCartPanel({
             singleAmount={paidAmount}
           />
 
-          <p className="text-xs text-gray-400">
+          <p className="text-xs font-medium">
             {effectivePaidAmount >= cartTotal ? (
-              <span className="text-emerald-600 font-medium">
-                Vente payée intégralement
-              </span>
+              <span className="text-jokko-deep">Vente payée intégralement</span>
             ) : effectivePaidAmount > 0 ? (
-              <span className="text-yellow-600 font-medium">
+              <span className="tabular-nums text-amber-800">
                 Paiement partiel — reste{" "}
                 {formatMoney(cartTotal - effectivePaidAmount)}
               </span>
             ) : (
-              <span className="text-red-500 font-medium">
+              <span className="text-red-700">
                 Vente à crédit — rien n'est encaissé maintenant
               </span>
             )}
@@ -432,9 +447,9 @@ export function SalesCartPanel({
         </div>
 
         {/* Client / note */}
-        <div className="space-y-3 border-t border-gray-100 pt-3">
+        <div className="space-y-3 border-t border-slate-200 pt-3">
           {effectivePaidAmount < cartTotal && !clientId && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
               <span>
                 Vente à crédit : sélectionnez ou créez une fiche client.
               </span>
@@ -442,7 +457,7 @@ export function SalesCartPanel({
                 <button
                   type="button"
                   onClick={() => openQuickClientForm()}
-                  className="shrink-0 font-semibold text-emerald-700 hover:underline"
+                  className="shrink-0 font-semibold text-jokko-deep hover:underline"
                 >
                   + Créer
                 </button>
@@ -451,8 +466,8 @@ export function SalesCartPanel({
           )}
 
           <div>
-            <div className="mb-1 flex items-center justify-between">
-              <label className="block text-xs font-medium text-gray-700">
+            <div className="mb-1.5 flex items-center justify-between">
+              <label className="block text-xs font-medium text-slate-700">
                 Client enregistré {effectivePaidAmount < cartTotal ? "*" : ""}
               </label>
               <button
@@ -462,7 +477,7 @@ export function SalesCartPanel({
                     ? setShowQuickClientForm(false)
                     : openQuickClientForm()
                 }
-                className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-jokko-deep hover:text-jokko"
               >
                 <UserPlus size={13} />
                 {showQuickClientForm ? "Fermer" : "Nouveau client"}
@@ -470,8 +485,8 @@ export function SalesCartPanel({
             </div>
 
             {showQuickClientForm ? (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 space-y-2">
-                <p className="text-xs font-semibold text-emerald-900">
+              <div className="space-y-2 rounded-xl border border-jokko/25 bg-jokko/[0.04] p-3">
+                <p className="text-xs font-semibold text-jokko-deep">
                   Création rapide de client
                 </p>
                 <input
@@ -479,35 +494,36 @@ export function SalesCartPanel({
                   value={quickClientName}
                   onChange={(e) => setQuickClientName(e.target.value)}
                   placeholder="Nom complet *"
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                  className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
                 />
                 <input
                   type="tel"
+                  inputMode="tel"
                   value={quickClientPhone}
                   onChange={(e) => setQuickClientPhone(e.target.value)}
                   placeholder="Téléphone *"
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                  className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
                 />
                 <input
                   type="text"
                   value={quickClientAddress}
                   onChange={(e) => setQuickClientAddress(e.target.value)}
                   placeholder="Adresse (optionnel)"
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                  className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
                 />
                 <div className="flex gap-2 pt-1">
                   <button
                     type="button"
                     disabled={creatingClient}
                     onClick={handleQuickCreateClient}
-                    className="flex-1 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    className="h-9 flex-1 rounded-lg bg-jokko px-3 text-xs font-semibold text-white transition-colors hover:bg-jokko-deep disabled:opacity-50"
                   >
                     {creatingClient ? "Création..." : "Créer et sélectionner"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowQuickClientForm(false)}
-                    className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs text-gray-600 hover:bg-gray-50"
+                    className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
                   >
                     Annuler
                   </button>
@@ -531,11 +547,11 @@ export function SalesCartPanel({
                     setCustomerName("");
                     setClientSearch(event.target.value);
                   }}
-                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-                  placeholder="Rechercher par nom, téléphone ou email..."
+                  className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
+                  placeholder="Nom ou téléphone du client..."
                 />
                 {!clientId && clientSearch.trim() && (
-                  <div className="mt-2 max-h-40 overflow-y-auto rounded-xl border border-gray-200 bg-white">
+                  <div className="mt-1.5 max-h-40 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-sm">
                     {clients.length ? (
                       clients.map((client) => (
                         <button
@@ -547,23 +563,25 @@ export function SalesCartPanel({
                             setClientSearch("");
                             setCustomerName("");
                           }}
-                          className="block w-full border-b border-gray-100 px-3 py-2 text-left text-sm hover:bg-emerald-50"
+                          className="block w-full border-b border-slate-100 px-3 py-2 text-left text-sm last:border-0 hover:bg-jokko/5"
                         >
-                          <span className="font-medium">{client.name}</span>
-                          <span className="ml-2 text-gray-500">
+                          <span className="font-medium text-slate-900">
+                            {client.name}
+                          </span>
+                          <span className="ml-2 text-slate-600">
                             {client.phone}
                           </span>
                         </button>
                       ))
                     ) : (
-                      <div className="px-3 py-2.5 space-y-2">
-                        <p className="text-xs text-gray-400">
+                      <div className="space-y-2 px-3 py-2.5">
+                        <p className="text-xs text-slate-600">
                           Aucun client trouvé pour « {clientSearch.trim()} »
                         </p>
                         <button
                           type="button"
                           onClick={() => openQuickClientForm(clientSearch)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                          className="inline-flex items-center gap-1.5 rounded-md bg-jokko/10 px-2.5 py-1.5 text-xs font-semibold text-jokko-deep hover:bg-jokko/15"
                         >
                           <UserPlus size={13} />
                           Créer « {clientSearch.trim()} » maintenant
@@ -579,7 +597,7 @@ export function SalesCartPanel({
                       setClientId("");
                       setSelectedClient(null);
                     }}
-                    className="mt-1 text-xs text-emerald-700 hover:underline"
+                    className="mt-1.5 text-xs font-semibold text-jokko-deep hover:underline"
                   >
                     Changer de client
                   </button>
@@ -589,8 +607,8 @@ export function SalesCartPanel({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">
-              Ou Client Passager...
+            <label className="mb-1.5 block text-xs font-medium text-slate-700">
+              Ou client de passage
             </label>
             <input
               type="text"
@@ -602,26 +620,26 @@ export function SalesCartPanel({
                   setSelectedClient(null);
                 }
               }}
-              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600"
               placeholder={
                 effectivePaidAmount < cartTotal
                   ? "Indisponible pour une vente à crédit"
-                  : "Nom du client..."
+                  : "Ex: Client comptoir"
               }
               disabled={!!clientId || effectivePaidAmount < cartTotal}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-700">
-              Note
+            <label className="mb-1.5 block text-xs font-medium text-slate-700">
+              Note (optionnel)
             </label>
             <input
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-              placeholder="Optionnel..."
+              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
+              placeholder="Livraison, remise..."
             />
           </div>
         </div>
@@ -629,9 +647,9 @@ export function SalesCartPanel({
         <button
           type="submit"
           disabled={submitting || !cart.length}
-          className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+          className="h-12 w-full rounded-lg bg-jokko px-4 text-sm font-semibold tabular-nums text-white transition-colors duration-150 hover:bg-jokko-deep active:scale-[0.99] disabled:opacity-55"
         >
-          {submitting ? "Enregistrement..." : "Valider la vente"}
+          {submitLabel}
         </button>
       </form>
     </div>

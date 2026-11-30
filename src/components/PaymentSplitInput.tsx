@@ -103,9 +103,9 @@ export function PaymentSplitInput({
           <button
             type="button"
             onClick={handleEnableSplit}
-            className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-jokko-deep hover:underline"
           >
-            <Split size={12} /> Paiement mixte (plusieurs moyens)
+            <Split size={13} /> Paiement mixte (Espèces + Wave / OM)
           </button>
         </div>
       );
@@ -113,14 +113,14 @@ export function PaymentSplitInput({
 
     return (
       <div>
-        <div className="mb-1 flex items-center justify-between gap-2">
-          <label className="block text-xs font-medium text-gray-700">
-            Méthode de paiement
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <label className="block text-xs font-medium text-slate-700">
+            Moyen de paiement
           </label>
           <button
             type="button"
             onClick={handleEnableSplit}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-jokko-deep hover:text-jokko"
           >
             <Split size={12} /> Paiement mixte
           </button>
@@ -135,16 +135,16 @@ export function PaymentSplitInput({
   }
 
   return (
-    <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 space-y-2.5">
+    <div className="space-y-2.5 rounded-xl border border-jokko/25 bg-jokko/[0.04] p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900">
-          <Split size={13} className="text-emerald-600" />
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-jokko-deep">
+          <Split size={13} className="text-jokko" />
           Paiement mixte
         </span>
         <button
           type="button"
           onClick={handleDisableSplit}
-          className="text-xs text-gray-500 hover:text-slate-800 underline"
+          className="text-xs font-medium text-slate-600 underline hover:text-slate-900"
         >
           Mode simple
         </button>
@@ -160,6 +160,7 @@ export function PaymentSplitInput({
             />
             <input
               type="number"
+              inputMode="numeric"
               min={0}
               max={targetAmount}
               value={row.amount}
@@ -167,42 +168,43 @@ export function PaymentSplitInput({
               onChange={(e) =>
                 updateRow(idx, { amount: Math.max(0, Number(e.target.value)) })
               }
-              className="w-28 rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-right text-sm font-medium outline-none focus:border-emerald-500"
+              className="h-10 w-28 rounded-lg border border-slate-300 bg-white px-2.5 text-right text-sm font-semibold tabular-nums text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
               placeholder="Montant"
             />
             <button
               type="button"
               onClick={() => removeRow(idx)}
-              className="rounded-lg p-1.5 text-red-400 hover:bg-red-50 hover:text-red-600"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-red-50 hover:text-red-700"
               title="Retirer ce moyen"
+              aria-label="Retirer ce moyen de paiement"
             >
-              <Trash2 size={14} />
+              <Trash2 size={15} />
             </button>
           </div>
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-emerald-200/70">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-jokko/15 pt-2">
         <button
           type="button"
           onClick={addRow}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-jokko-deep hover:text-jokko"
         >
           <Plus size={13} /> Ajouter un moyen
         </button>
-        <div className="text-right text-xs">
-          <span className="text-slate-600">Total encaissé : </span>
+        <div className="text-right text-xs tabular-nums">
+          <span className="text-slate-700">Total encaissé : </span>
           <strong
             className={
               targetAmount !== undefined && splitsTotal > targetAmount
-                ? "text-red-600"
-                : "text-emerald-700"
+                ? "text-red-700"
+                : "text-jokko-deep"
             }
           >
             {formatMoney(splitsTotal)}
           </strong>
           {targetAmount !== undefined && remaining > 0 && (
-            <span className="ml-1.5 text-amber-700">
+            <span className="ml-1.5 font-medium text-amber-800">
               (reste {formatMoney(remaining)})
             </span>
           )}

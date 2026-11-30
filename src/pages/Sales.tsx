@@ -1,4 +1,12 @@
-import { AlertTriangle, Ban, History, Lock, Search } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowDown,
+  Ban,
+  History,
+  Lock,
+  Search,
+  ShoppingCart,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { showModal } from "../components/upgradeModal";
@@ -21,6 +29,7 @@ import type {
   Product,
   Sale,
 } from "../types/index";
+import { formatMoney } from "../utils/format";
 import {
   computeUnitPrice,
   formatStockDisplay,
@@ -30,20 +39,17 @@ import {
 export default function Sales() {
   const { user, isAdmin: admin } = useAuth();
 
-  // Données de référence
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [productSearch, setProductSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<number | "">("");
 
-  // Etat caisse / abonnement
   const [cashOpen, setCashOpen] = useState<boolean | null>(null);
   const { subscription } = useSubscription();
   const [salesCount, setSalesCount] = useState<number>(0);
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
 
-  // Panier & modals
   const [cart, setCart] = useState<CartItem[]>([]);
   const [modalProduct, setModalProduct] = useState<Product | null>(null);
   const [recentSales, setRecentSales] = useState<Sale[]>([]);
@@ -114,6 +120,12 @@ export default function Sales() {
         (p.reference?.toLowerCase().includes(q) ?? false)
       );
     });
+
+  const cartTotal = cart.reduce(
+    (sum, item) => sum + item.unitPrice * item.quantity,
+    0,
+  );
+  const cartQty = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const piecesInCartForProduct = (productId: number, excludeKey?: string) =>
     cart.reduce((sum, item) => {
@@ -263,76 +275,81 @@ export default function Sales() {
     );
   };
 
+  const scrollToCart = () => {
+    document
+      .getElementById("sales-cart-panel")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   if (!user) {
     toast.error("User not found");
     return null;
   }
 
   return (
-    <section className="space-y-6">
+    <section className={`space-y-4 ${cart.length > 0 ? "pb-20 lg:pb-0" : ""}`}>
       {/* Alerte caisse fermée */}
       {cashOpen === false && (
-        <div className="rounded-2xl bg-red-50 border border-red-200 px-5 py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600">
-              <Lock size={20} />
+        <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-700">
+              <Lock size={18} />
             </div>
             <div>
-              <p className="font-semibold text-red-800">
-                Caisse fermée — Ventes bloquées
+              <p className="text-sm font-semibold text-red-900">
+                Caisse fermée — ventes bloquées
               </p>
-              <p className="text-sm text-red-600 mt-0.5">
-                Vous devez ouvrir la caisse avant d'enregistrer une vente.
+              <p className="mt-0.5 text-xs text-red-800">
+                Ouvrez la caisse journalière avant d'enregistrer une vente.
               </p>
             </div>
           </div>
           <a
             href="/cash"
-            className="shrink-0 rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 transition"
+            className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-red-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-red-800"
           >
-            Ouvrir la caisse →
+            Ouvrir la caisse
           </a>
         </div>
       )}
 
       {isLimitReachedApproche && !isLimitReached && (
-        <div className="rounded-2xl bg-yellow-50 border border-yellow-200 px-5 py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-yellow-100 text-yellow-700">
-              <AlertTriangle size={20} />
+        <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-800">
+              <AlertTriangle size={18} />
             </div>
             <div>
-              <p className="font-semibold text-yellow-800">
+              <p className="text-sm font-semibold text-amber-950">
                 Plus que {(maxLimit as number) - salesCount} ventes disponibles
                 ce mois
               </p>
-              <p className="text-sm text-yellow-700 mt-0.5">
-                Vous approchez de la limite de votre abonnement ({maxLimit}{" "}
-                ventes/mois).
+              <p className="mt-0.5 text-xs text-amber-900">
+                Limite actuelle : {maxLimit} ventes/mois.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setIsUpgradeModalOpen(true)}
-            className="shrink-0 rounded-xl bg-yellow-500 px-4 py-2 text-sm font-medium text-white hover:bg-yellow-600 transition"
+            className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-amber-900 px-4 text-xs font-semibold text-white transition-colors hover:bg-amber-800"
           >
-            Changer de forfait →
+            Changer de forfait
           </button>
         </div>
       )}
 
       {isLimitReached && (
-        <div className="rounded-2xl bg-red-50 border border-red-200 px-5 py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600">
-              <Ban size={20} />
+        <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-700">
+              <Ban size={18} />
             </div>
             <div>
-              <p className="font-semibold text-red-800">
-                Limite mensuelle atteinte — Ventes bloquées
+              <p className="text-sm font-semibold text-red-900">
+                Limite mensuelle atteinte — ventes bloquées
               </p>
-              <p className="text-sm text-red-600 mt-0.5">
+              <p className="mt-0.5 text-xs text-red-800">
                 Vous avez utilisé vos {maxLimit} ventes ce mois.
                 Réinitialisation le 1er du mois prochain.
               </p>
@@ -341,79 +358,75 @@ export default function Sales() {
           <button
             type="button"
             onClick={() => setIsUpgradeModalOpen(true)}
-            className="shrink-0 rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 transition"
+            className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-red-700 px-4 text-xs font-semibold text-white transition-colors hover:bg-red-800"
           >
-            Changer de forfait →
+            Changer de forfait
           </button>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">Nouvelle vente</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
-            Sélectionnez des produits pour les ajouter au panier.
-          </p>
+      {/* Barre de recherche, catégorie et historique */}
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <Search
+            size={16}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600"
+          />
+          <input
+            type="search"
+            placeholder="Rechercher un produit ou une référence..."
+            value={productSearch}
+            onChange={(e) => setProductSearch(e.target.value)}
+            className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 outline-none placeholder:text-slate-500 focus:border-jokko focus:ring-2 focus:ring-jokko/20"
+          />
         </div>
-        <button
-          type="button"
-          onClick={() => setShowRecentModal(true)}
-          className="flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-gray-50"
-        >
-          <History size={16} />
-          Voir les dernières ventes
-        </button>
+
+        <div className="flex items-center gap-2">
+          <select
+            value={categoryFilter}
+            onChange={(e) =>
+              setCategoryFilter(e.target.value ? Number(e.target.value) : "")
+            }
+            aria-label="Filtrer par catégorie"
+            className="h-11 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 sm:w-48 sm:flex-none"
+          >
+            <option value="">Toutes catégories</option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={() => setShowRecentModal(true)}
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
+          >
+            <History size={16} strokeWidth={1.75} />
+            <span className="hidden sm:inline">Dernières ventes</span>
+          </button>
+        </div>
       </div>
 
       {/* Contenu principal : produits + panier */}
       <div
-        className={`grid grid-cols-1 gap-6 ${
+        className={`grid grid-cols-1 gap-5 ${
           cart.length ? "lg:grid-cols-[1fr_380px]" : ""
         }`}
       >
-        {/* Colonne produits */}
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 min-w-45">
-              <Search
-                size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-              />
-              <input
-                type="text"
-                placeholder="Rechercher un produit..."
-                value={productSearch}
-                onChange={(e) => setProductSearch(e.target.value)}
-                className="w-full rounded-xl border border-gray-300 py-2.5 pl-9 pr-4 text-sm outline-none focus:border-emerald-500"
-              />
-            </div>
-            <select
-              value={categoryFilter}
-              onChange={(e) =>
-                setCategoryFilter(e.target.value ? Number(e.target.value) : "")
-              }
-              className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500"
-            >
-              <option value="">Toutes les catégories</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
+        <div>
           {loadingProducts ? (
-            <div className="rounded-2xl bg-white p-8 text-center text-gray-400">
+            <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
               Chargement des produits...
             </div>
           ) : !filteredProducts.length ? (
-            <div className="rounded-2xl bg-white p-8 text-center text-gray-400">
-              Aucun produit trouvé.
+            <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+              Aucun produit disponible pour cette recherche.
             </div>
           ) : (
             <div
-              className={`grid grid-cols-2 gap-4 ${
+              className={`grid grid-cols-2 gap-3 sm:gap-4 ${
                 cart.length
                   ? "sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4"
                   : "sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5"
@@ -453,6 +466,28 @@ export default function Sales() {
           />
         )}
       </div>
+
+      {/* Sticky CTA mobile : ancré au-dessus de la Bottom Navigation Bar */}
+      {cart.length > 0 && (
+        <div className="fixed inset-x-0 bottom-[56px] z-30 border-t border-slate-200 bg-white/95 px-4 py-2.5 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] backdrop-blur-md md:bottom-0 lg:hidden">
+          <button
+            type="button"
+            onClick={scrollToCart}
+            className="flex h-12 w-full items-center justify-between rounded-lg bg-jokko px-4 text-sm font-semibold text-white transition-colors hover:bg-jokko-deep active:scale-[0.99]"
+          >
+            <span className="inline-flex items-center gap-2">
+              <ShoppingCart size={17} strokeWidth={2} />
+              <span>
+                {cartQty} article{cartQty > 1 ? "s" : ""}
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 tabular-nums">
+              Encaisser {formatMoney(cartTotal)}
+              <ArrowDown size={15} strokeWidth={2} />
+            </span>
+          </button>
+        </div>
+      )}
 
       {/* Modal Ajouter au panier */}
       {modalProduct && (
