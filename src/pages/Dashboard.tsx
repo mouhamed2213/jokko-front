@@ -2,9 +2,11 @@ import {
   AlertTriangle,
   ArrowRight,
   Ban,
+  BarChart3,
   Boxes,
   CreditCard,
   ShoppingCart,
+  TrendingUp,
   Truck,
   Users,
   Wallet,
@@ -97,9 +99,14 @@ export default function Dashboard() {
         {/* Chiffre d'affaires du mois */}
         <div className="rounded-xl bg-ink p-5 text-white">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-white/75">
-              Chiffre d'affaires du mois
-            </p>
+            <div className="flex items-center gap-2">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-sun">
+                <BarChart3 size={16} strokeWidth={2} />
+              </span>
+              <p className="text-xs font-medium text-white/80">
+                Chiffre d'affaires du mois
+              </p>
+            </div>
             <span className="rounded bg-white/10 px-2 py-0.5 text-[11px] font-medium text-white/80">
               CA brut
             </span>
@@ -119,9 +126,14 @@ export default function Dashboard() {
         {hasProfit && (
           <div className="rounded-xl border-2 border-jokko/30 bg-white p-5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-jokko-deep">
-                Bénéfice net du mois
-              </p>
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-jokko-deep">
+                  <Wallet size={16} strokeWidth={2} />
+                </span>
+                <p className="text-xs font-semibold text-jokko-deep">
+                  Bénéfice net du mois
+                </p>
+              </div>
               {stats?.currentMonthMarginRate !== null &&
                 stats?.currentMonthMarginRate !== undefined && (
                   <span className="rounded bg-jokko/10 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-jokko-deep">
@@ -154,11 +166,9 @@ export default function Dashboard() {
             <p className="text-xs font-medium text-slate-600">
               Créances clients
             </p>
-            <CreditCard
-              size={16}
-              strokeWidth={1.75}
-              className={clientDebt > 0 ? "text-amber-700" : "text-slate-500"}
-            />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-800">
+              <CreditCard size={16} strokeWidth={2} />
+            </span>
           </div>
           <p
             className={`mt-2.5 text-2xl font-semibold tabular-nums tracking-tight ${
@@ -185,11 +195,9 @@ export default function Dashboard() {
             <p className="text-xs font-medium text-slate-600">
               Dettes fournisseurs
             </p>
-            <Truck
-              size={16}
-              strokeWidth={1.75}
-              className={supplierDebt > 0 ? "text-red-700" : "text-slate-500"}
-            />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-700">
+              <Truck size={16} strokeWidth={2} />
+            </span>
           </div>
           <p
             className={`mt-2.5 text-2xl font-semibold tabular-nums tracking-tight ${
@@ -359,11 +367,10 @@ export default function Dashboard() {
                   : "border-slate-200 bg-app-bg/60 hover:bg-app-bg"
               }`}
             >
-              <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
-                <Ban
-                  size={14}
-                  className={outOfStock > 0 ? "text-red-700" : "text-slate-500"}
-                />
+              <div className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-red-100 text-red-700">
+                  <Ban size={13} />
+                </span>
                 <span>Ruptures</span>
               </div>
               <p
@@ -386,11 +393,10 @@ export default function Dashboard() {
                   : "border-slate-200 bg-app-bg/60 hover:bg-app-bg"
               }`}
             >
-              <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
-                <AlertTriangle
-                  size={14}
-                  className={lowStock > 0 ? "text-amber-700" : "text-slate-500"}
-                />
+              <div className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-100 text-amber-800">
+                  <AlertTriangle size={13} />
+                </span>
                 <span>Stock faible</span>
               </div>
               <p
@@ -408,8 +414,10 @@ export default function Dashboard() {
 
           <div className="mt-3 divide-y divide-slate-100 rounded-lg border border-slate-200 bg-app-bg/40 px-3.5">
             <div className="flex items-center justify-between py-2.5 text-sm">
-              <span className="flex items-center gap-2 text-slate-600">
-                <Boxes size={15} className="text-slate-500" />
+              <span className="flex items-center gap-2 text-slate-700">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-100 text-jokko-deep">
+                  <Boxes size={13} />
+                </span>
                 Produits actifs
               </span>
               <span className="font-semibold tabular-nums text-slate-900">
@@ -479,8 +487,10 @@ export default function Dashboard() {
           </h2>
           <dl className="mt-2 divide-y divide-slate-100">
             <div className="flex items-center justify-between py-3 text-sm">
-              <dt className="flex items-center gap-2 text-slate-600">
-                <ShoppingCart size={15} className="text-slate-500" />
+              <dt className="flex items-center gap-2.5 text-slate-700">
+                <span className="flex h-7 w-7 items-center justify-center rounded-md bg-emerald-100 text-jokko-deep">
+                  <TrendingUp size={14} />
+                </span>
                 Chiffre d'affaires global
               </dt>
               <dd className="font-semibold tabular-nums text-slate-900">
@@ -488,8 +498,10 @@ export default function Dashboard() {
               </dd>
             </div>
             <div className="flex items-center justify-between py-3 text-sm">
-              <dt className="flex items-center gap-2 text-slate-600">
-                <ShoppingCart size={15} className="text-slate-500" />
+              <dt className="flex items-center gap-2.5 text-slate-700">
+                <span className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-100 text-blue-700">
+                  <ShoppingCart size={14} />
+                </span>
                 Total ventes enregistrées
               </dt>
               <dd className="font-semibold tabular-nums text-slate-900">
@@ -497,8 +509,10 @@ export default function Dashboard() {
               </dd>
             </div>
             <div className="flex items-center justify-between py-3 text-sm">
-              <dt className="flex items-center gap-2 text-slate-600">
-                <Users size={15} className="text-slate-500" />
+              <dt className="flex items-center gap-2.5 text-slate-700">
+                <span className="flex h-7 w-7 items-center justify-center rounded-md bg-amber-100 text-amber-800">
+                  <Users size={14} />
+                </span>
                 Clients enregistrés
               </dt>
               <dd className="font-semibold tabular-nums text-slate-900">
@@ -506,8 +520,10 @@ export default function Dashboard() {
               </dd>
             </div>
             <div className="flex items-center justify-between py-3 text-sm">
-              <dt className="flex items-center gap-2 text-slate-600">
-                <Truck size={15} className="text-slate-500" />
+              <dt className="flex items-center gap-2.5 text-slate-700">
+                <span className="flex h-7 w-7 items-center justify-center rounded-md bg-slate-100 text-slate-700">
+                  <Truck size={14} />
+                </span>
                 Fournisseurs
               </dt>
               <dd className="font-semibold tabular-nums text-slate-900">
