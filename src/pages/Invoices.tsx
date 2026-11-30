@@ -1,11 +1,8 @@
 import {
   CreditCard,
-  Download,
-  FileText,
   Filter,
   Loader2,
   Lock,
-  MessageCircle,
   Pencil,
   Printer,
   Search,
@@ -30,10 +27,8 @@ import type { Client, Product, Sale } from "../types/index";
 import { formatMoney } from "../utils/format";
 import { PAYMENT_METHOD_OPTIONS } from "../utils/paymentMethods";
 import {
-  downloadInvoicePdf,
   printInvoice as doPrint,
   shareInvoicePdf,
-  shareInvoiceWhatsApp,
 } from "../utils/printInvoice";
 import { api } from "../services/api";
 import type { ShopInvoiceBranding } from "../types/invoiceBranding";
@@ -69,7 +64,6 @@ export default function Invoices() {
   const [products, setProducts] = useState<Product[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [printMenuFor, setPrintMenuFor] = useState<number | null>(null);
-  const [shareMenuFor, setShareMenuFor] = useState<number | null>(null);
   const [sharingInvoiceId, setSharingInvoiceId] = useState<number | null>(null);
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
 
@@ -176,14 +170,9 @@ export default function Invoices() {
     doPrint(invoice, user, "THERMAL", undefined, shopBranding);
   const printThermal58 = (invoice: Sale) =>
     doPrint(invoice, user, "THERMAL_58", undefined, shopBranding);
-  const handleShareWhatsApp = (invoice: Sale) =>
-    shareInvoiceWhatsApp(
-      invoice,
-      shopBranding?.shopName || user.shopName || "Jokko Business",
-    );
 
   const handleSharePdf = async (invoice: Sale) => {
-    setShareMenuFor(null);
+    setPrintMenuFor(null);
     setSharingInvoiceId(invoice.id);
     try {
       const result = await shareInvoicePdf(
@@ -194,22 +183,9 @@ export default function Invoices() {
       );
       if (result === "downloaded") {
         toast.success(
-          "PDF téléchargé — vous pouvez le joindre sur WhatsApp ou par e-mail.",
+          "Facture PDF téléchargée — vous pouvez la partager sur WhatsApp ou par e-mail.",
         );
       }
-    } catch {
-      toast.error("Impossible de générer le PDF de la facture.");
-    } finally {
-      setSharingInvoiceId(null);
-    }
-  };
-
-  const handleDownloadPdf = async (invoice: Sale) => {
-    setShareMenuFor(null);
-    setSharingInvoiceId(invoice.id);
-    try {
-      await downloadInvoicePdf(invoice, user, resolvedLogoUrl, shopBranding);
-      toast.success("Facture PDF téléchargée.");
     } catch {
       toast.error("Impossible de générer le PDF de la facture.");
     } finally {
@@ -420,8 +396,6 @@ export default function Invoices() {
           onPrintThermal={printThermal}
           onPrintThermal58={printThermal58}
           onSharePdf={handleSharePdf}
-          onDownloadPdf={handleDownloadPdf}
-          onShareWhatsApp={handleShareWhatsApp}
           onEdit={(inv) => {
             setDetailInvoice(null);
             openEdit(inv);
@@ -503,12 +477,11 @@ export default function Invoices() {
                   >
                     <div className="relative">
                       <button
-                        onClick={() => {
-                          setShareMenuFor(null);
+                        onClick={() =>
                           setPrintMenuFor(
                             printMenuFor === invoice.id ? null : invoice.id,
-                          );
-                        }}
+                          )
+                        }
                         className="flex items-center gap-1.5 rounded-xl border border-gray-300 px-3 py-2 text-xs text-gray-700 hover:bg-gray-50"
                       >
                         <Printer size={13} /> Imprimer ▾
@@ -567,78 +540,23 @@ export default function Invoices() {
                         </div>
                       )}
                     </div>
-                    <div className="relative">
-                      <button
-                        type="button"
-                        disabled={sharingInvoiceId === invoice.id}
-                        onClick={() => {
-                          setPrintMenuFor(null);
-                          setShareMenuFor(
-                            shareMenuFor === invoice.id ? null : invoice.id,
-                          );
-                        }}
-                        title="Partager la facture (PDF, WhatsApp, email...)"
-                        className="flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-jokko-deep transition hover:bg-emerald-100 disabled:opacity-60"
-                      >
-                        {sharingInvoiceId === invoice.id ? (
-                          <>
-                            <Loader2 size={13} className="animate-spin" /> PDF…
-                          </>
-                        ) : (
-                          <>
-                            <Share2 size={13} /> Partager ▾
-                          </>
-                        )}
-                      </button>
-                      {shareMenuFor === invoice.id && (
-                        <div className="absolute right-0 top-9 z-20 w-56 rounded-xl bg-white shadow-lg border border-gray-200 overflow-hidden">
-                          <button
-                            type="button"
-                            onClick={() => handleSharePdf(invoice)}
-                            className="flex w-full items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-slate-50 transition"
-                          >
-                            <FileText size={14} className="shrink-0 text-jokko" />
-                            <div className="text-left">
-                              <p className="font-medium">Partager en PDF</p>
-                              <p className="text-xs text-slate-600">
-                                WhatsApp, e-mail, autres apps
-                              </p>
-                            </div>
-                          </button>
-                          <div className="border-t border-gray-100" />
-                          <button
-                            type="button"
-                            onClick={() => handleDownloadPdf(invoice)}
-                            className="flex w-full items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-slate-50 transition"
-                          >
-                            <Download size={14} className="shrink-0 text-slate-700" />
-                            <div className="text-left">
-                              <p className="font-medium">Télécharger PDF</p>
-                              <p className="text-xs text-slate-600">
-                                Fichier facture A4 (.pdf)
-                              </p>
-                            </div>
-                          </button>
-                          <div className="border-t border-gray-100" />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              handleShareWhatsApp(invoice);
-                              setShareMenuFor(null);
-                            }}
-                            className="flex w-full items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-slate-50 transition"
-                          >
-                            <MessageCircle size={14} className="shrink-0 text-emerald-600" />
-                            <div className="text-left">
-                              <p className="font-medium">Message WhatsApp</p>
-                              <p className="text-xs text-slate-600">
-                                Récapitulatif texte rapide
-                              </p>
-                            </div>
-                          </button>
-                        </div>
+                    <button
+                      type="button"
+                      disabled={sharingInvoiceId === invoice.id}
+                      onClick={() => handleSharePdf(invoice)}
+                      title="Partager la facture en PDF"
+                      className="flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-jokko-deep transition hover:bg-emerald-100 disabled:opacity-60"
+                    >
+                      {sharingInvoiceId === invoice.id ? (
+                        <>
+                          <Loader2 size={13} className="animate-spin" /> PDF…
+                        </>
+                      ) : (
+                        <>
+                          <Share2 size={13} /> Partager PDF
+                        </>
                       )}
-                    </div>
+                    </button>
                     {canEdit(invoice) && (
                       <button
                         onClick={() => openEdit(invoice)}
