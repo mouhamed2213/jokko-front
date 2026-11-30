@@ -2,12 +2,18 @@ import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
+import {
+  notifyAuthUserUpdated,
+  useAuth,
+} from "../contexts/AuthContext";
+import { invalidateSubscriptionCache } from "../hooks/useSubscription";
 import { api } from "../services/api";
 import { login } from "../services/index";
 import AuthShell from "../components/public/AuthShell";
 
 export default function Login() {
   const navigate = useNavigate();
+  const { refreshUser } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -26,6 +32,9 @@ export default function Login() {
       localStorage.setItem("token", res.token);
       localStorage.setItem("user", JSON.stringify(res.user));
       localStorage.setItem("shopName", res.user.shopName || "Jokko Business");
+      invalidateSubscriptionCache();
+      refreshUser();
+      notifyAuthUserUpdated();
 
       // Charger le logo de la boutique après connexion
       try {
