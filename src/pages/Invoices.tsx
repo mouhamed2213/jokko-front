@@ -18,6 +18,8 @@ import type { Client, Product, Sale } from "../types/index";
 import { formatMoney } from "../utils/format";
 import { PAYMENT_METHOD_OPTIONS } from "../utils/paymentMethods";
 import { printInvoice as doPrint } from "../utils/printInvoice";
+import { api } from "../services/api";
+import type { ShopInvoiceBranding } from "../types/invoiceBranding";
 
 export default function Invoices() {
   const [invoices, setInvoices] = useState<Sale[]>([]);
@@ -109,14 +111,53 @@ export default function Invoices() {
     }
   };
 
+  const [shopBranding, setShopBranding] = useState<
+    Partial<ShopInvoiceBranding> | undefined
+  >(undefined);
+
+  useEffect(() => {
+    api
+      .get("/shop/settings")
+      .then((res) => {
+        const d = res.data;
+        setShopBranding({
+          shopName: d.name,
+          phone: d.phone,
+          address: d.address,
+          ninea: d.ninea,
+          rccm: d.rccm,
+          logoUrl: d.logoUrl,
+          invoiceTemplate: d.invoiceTemplate,
+          invoicePrimaryColor: d.invoicePrimaryColor,
+          invoiceFooterText: d.invoiceFooterText,
+          invoiceShowLogo: d.invoiceShowLogo,
+          invoiceShowNineaRccm: d.invoiceShowNineaRccm,
+          invoiceShowCashier: d.invoiceShowCashier,
+          invoiceShowNotes: d.invoiceShowNotes,
+          invoiceShowSignatureBox: d.invoiceShowSignatureBox,
+          invoiceStampUrl: d.invoiceStampUrl,
+          effectivePlanCode:
+            d.effectivePlanCode ?? d.subscriptions?.[0]?.plan?.code ?? "FREE",
+        });
+      })
+      .catch(() => undefined);
+  }, []);
+
   if (!user) {
     toast.error("User not found");
     return null;
   }
 
   const printA4 = (invoice: Sale) =>
-    doPrint(invoice, user, "A4", localStorage.getItem("shopLogo") || undefined);
-  const printThermal = (invoice: Sale) => doPrint(invoice, user, "THERMAL");
+    doPrint(
+      invoice,
+      user,
+      "A4",
+      shopBranding?.logoUrl || localStorage.getItem("shopLogo") || undefined,
+      shopBranding,
+    );
+  const printThermal = (invoice: Sale) =>
+    doPrint(invoice, user, "THERMAL", undefined, shopBranding);
 
   return (
     <section className="space-y-6">
