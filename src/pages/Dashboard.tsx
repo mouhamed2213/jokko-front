@@ -1,331 +1,520 @@
 import {
   AlertTriangle,
+  ArrowRight,
   Ban,
-  BarChart3,
   Boxes,
   CreditCard,
   ShoppingCart,
-  TrendingUp,
   Truck,
   Users,
   Wallet,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getDashboardStats } from "../services/index";
+import { Link } from "react-router-dom";
+import { getMethodBreakdown, MethodIcon } from "../features/cash/constants";
+import { getCurrentCash, getDashboardStats } from "../services/index";
 import { useAuth } from "../contexts/AuthContext";
-import { useSubscription } from "../hooks/useSubscription";
-import type { DashboardStats } from "../types/index";
+import type { CashRegister, DashboardStats } from "../types/index";
 import { formatMoney } from "../utils/format";
-
-function StatCard({
-  title,
-  value,
-  subtitle,
-  icon,
-  color = "slate",
-}: {
-  title: string;
-  value: any;
-  subtitle: string;
-  icon: React.ReactNode;
-  color?: "slate" | "emerald" | "yellow" | "red" | "blue" | "orange";
-}) {
-  const colors = {
-    slate: "bg-slate-100 text-slate-700",
-    emerald: "bg-emerald-100 text-emerald-700",
-    yellow: "bg-yellow-100 text-yellow-700",
-    red: "bg-red-100 text-red-700",
-    blue: "bg-blue-100 text-blue-700",
-    orange: "bg-orange-100 text-orange-700",
-  };
-
-  return (
-    <div className="relative overflow-hidden rounded-2xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-      <div className="flex items-start justify-between gap-4">
-        {/* card title */}
-        <div className="flex-1">
-          <p className="text-sm font-medium text-gray-500">{title}</p>
-
-          {/* card value:  Hide supplier  value for FREE and BASIC users */}
-          <div className="mt-2 text-2xl font-bold text-slate-900">{value}</div>
-
-          <p className="mt-1 text-xs text-gray-400">{subtitle}</p>
-        </div>
-
-        {/* Icône — toujours visible */}
-        <div
-          className={`rounded-xl p-3 shrink-0 ${colors[color]}}`}
-        >
-          {icon}
-        </div>
-      </div>
-
-    </div>
-  );
-}
 
 export default function Dashboard() {
   const { user } = useAuth();
-
   const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [cashRegister, setCashRegister] = useState<CashRegister | null>(null);
   const [loading, setLoading] = useState(true);
-  const { subscription } = useSubscription();
 
   useEffect(() => {
-    getDashboardStats()
-      .then(setStats)
+    Promise.all([
+      getDashboardStats(),
+      getCurrentCash().catch(() => ({ open: false, cashRegister: null })),
+    ])
+      .then(([dashData, cashData]) => {
+        setStats(dashData);
+        setCashRegister(cashData.open ? cashData.cashRegister : null);
+      })
       .catch(console.error)
-
       .finally(() => setLoading(false));
   }, []);
-  if (!subscription) {
-    return;
-  }
 
-  const currentMonthCA = stats?.currentMonthSalesAmount ?? 0;
-  // const shopPlan = subscription?.plan.code;
+  if (!user) return null;
+
   if (loading) {
     return (
-      <div className="rounded-2xl bg-white p-8 shadow-sm text-center text-gray-400">
+      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
         Chargement du tableau de bord...
       </div>
     );
   }
 
-  if (!user) {
-    return null;
-  }
+  const isAdmin = user.role === "ADMIN";
+  const currentMonthCA = stats?.currentMonthSalesAmount ?? 0;
+  const hasProfit = isAdmin && stats?.currentMonthGrossProfit !== undefined;
+  const netProfit =
+    stats?.currentMonthNetProfit ?? stats?.currentMonthGrossProfit ?? 0;
+  const grossProfit = stats?.currentMonthGrossProfit ?? 0;
+
+  const clientDebt = stats?.totalClientDebt ?? 0;
+  const supplierDebt = stats?.totalSupplierDebt ?? 0;
+  const outOfStock = stats?.outOfStockProducts ?? 0;
+  const lowStock = stats?.lowStockProducts ?? 0;
+
+  const paymentBreakdown = cashRegister?.transactions?.length
+    ? getMethodBreakdown(cashRegister.transactions).filter((m) => m.totalIn > 0)
+    : [];
+  const totalCashIn = cashRegister?.totalIn ?? 0;
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-5">
       {/* Alerte caisse fermée */}
       {!stats?.cashOpen && (
-        <div className="flex items-center gap-2.5 rounded-2xl bg-yellow-50 border border-yellow-200 px-5 py-4 text-sm text-yellow-800">
-          <AlertTriangle size={18} className="shrink-0 text-yellow-600" />
-          <span>
-            La caisse n'est pas encore ouverte. Rendez-vous dans{" "}
-            <a href="/cash" className="font-semibold underline">
-              Caisse
-            </a>{" "}
-            pour l'ouvrir avant toute transaction.
-          </span>
+        <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle
+              size={18}
+              strokeWidth={1.75}
+              className="mt-0.5 shrink-0 text-amber-700"
+            />
+            <p className="text-xs leading-5 sm:text-sm">
+              <strong className="font-semibold">Caisse fermée.</strong> Ouvrez
+              la caisse journalière avant d'enregistrer vos ventes.
+            </p>
+          </div>
+          <Link
+            to="/cash"
+            className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-amber-900 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-amber-800"
+          >
+            Ouvrir la caisse
+          </Link>
         </div>
       )}
 
-      {/* Stats produits & stock */}
-      <div>
-        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-400">
-          Produits & Stock
-        </h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            title="Total produits"
-            value={stats?.totalProducts ?? 0}
-            subtitle="Produits actifs"
-            icon={<Boxes size={20} />}
-            color="slate"
-          />
-          <StatCard
-            title="Stock faible"
-            value={stats?.lowStockProducts ?? 0}
-            subtitle="Sous le seuil d'alerte"
-            icon={<AlertTriangle size={20} />}
-            color="yellow"
-          />
-          <StatCard
-            title="Rupture de stock"
-            value={stats?.outOfStockProducts ?? 0}
-            subtitle="Produits épuisés"
-            icon={<Ban size={20} />}
-            color="red"
-          />
-          <StatCard
-            title="Valeur du stock"
-            value={formatMoney(stats?.stockValue ?? 0)}
-            subtitle="Prix d'achat total"
-            icon={<Wallet size={20} />}
-            color="emerald"
-          />
-        </div>
-      </div>
-
-      {/* Stats ventes */}
-      <div>
-        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-400">
-          Ventes &amp; Finances
-        </h3>
-        <div
-          className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${
-            user.role === "ADMIN" && stats?.currentMonthGrossProfit !== undefined
-              ? "xl:grid-cols-3"
-              : "xl:grid-cols-5"
-          }`}
-        >
-          <StatCard
-            title="Total ventes"
-            value={stats?.totalSales ?? 0}
-            subtitle="Ventes enregistrées"
-            icon={<ShoppingCart size={20} />}
-            color="blue"
-          />
-
-          {/* 1. CHIFFRE D'AFFAIRES MENSUEL */}
-          <StatCard
-            title="CA du mois"
-            value={formatMoney(currentMonthCA)}
-            subtitle="Chiffre d'affaires du mois en cours"
-            icon={<BarChart3 size={20} />}
-            color="yellow"
-          />
-
-          {/* BÉNÉFICE DU MOIS (ADMIN UNIQUEMENT) */}
-          {user.role === "ADMIN" && stats?.currentMonthGrossProfit !== undefined && (
-            <StatCard
-              title="Bénéfice brut du mois"
-              value={formatMoney(stats.currentMonthGrossProfit)}
-              subtitle={
-                stats.currentMonthMarginRate !== null &&
-                stats.currentMonthMarginRate !== undefined
-                  ? `Marge ${stats.currentMonthMarginRate}% · Résultat net : ${formatMoney(stats.currentMonthNetProfit ?? stats.currentMonthGrossProfit)}`
-                  : `Résultat net : ${formatMoney(stats.currentMonthNetProfit ?? stats.currentMonthGrossProfit)}`
-              }
-              icon={<Wallet size={20} />}
-              color="emerald"
-            />
-          )}
-
-          {/* 2. CHIFFRE D'AFFAIRES HISTORIQUE / GLOBAL */}
-          <StatCard
-            title="CA Global"
-            value={formatMoney(stats?.totalSalesAmount ?? 0)}
-            subtitle="Montant total facturé"
-            icon={<TrendingUp size={20} />}
-            color="emerald"
-          />
-
-          <StatCard
-            title="Créances clients"
-            value={formatMoney(stats?.totalClientDebt ?? 0)}
-            subtitle="Montants non encaissés"
-            icon={<CreditCard size={20} />}
-            color="orange"
-          />
-          <StatCard
-            title="Dettes fournisseurs"
-            value={formatMoney(stats?.totalSupplierDebt ?? 0)}
-            subtitle="Montants à payer"
-            icon={<TrendingUp size={20} />}
-            color="red"
-          />
-        </div>
-        {user.role === "ADMIN" &&
-          (stats?.currentMonthItemsWithoutCost ?? 0) > 0 && (
-            <p className="mt-3 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
-              <AlertTriangle size={14} className="shrink-0 text-amber-600" />
-              <span>
-                {stats?.currentMonthItemsWithoutCost} ligne(s) vendue(s) ce mois-ci avaient un prix d'achat à 0 FCFA. Complétez vos prix d'achat pour un bénéfice exact.
-              </span>
+      {/* 1. INDICATEURS FINANCIERS VITAUX : CA vs Bénéfice net + Créances & Dettes */}
+      <div
+        className={`grid grid-cols-1 gap-3.5 sm:grid-cols-2 ${
+          hasProfit ? "xl:grid-cols-4" : "xl:grid-cols-3"
+        }`}
+      >
+        {/* Chiffre d'affaires du mois */}
+        <div className="rounded-xl bg-ink p-5 text-white">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-white/75">
+              Chiffre d'affaires du mois
             </p>
-          )}
-      </div>
-
-      {/* Stats clients & fournisseurs */}
-      <div>
-        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-400">
-          Clients & Fournisseurs
-        </h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <StatCard
-            title="Total clients"
-            value={stats?.totalClients ?? 0}
-            subtitle="Clients enregistrés"
-            icon={<Users size={20} />}
-            color="blue"
-          />
-          <StatCard
-            title="Total fournisseurs"
-            value={stats?.totalSuppliers ?? 0}
-            subtitle="Fournisseurs enregistrés"
-            icon={<Truck size={20} />}
-            color="slate"
-          />
-        </div>
-      </div>
-
-      {/* Détails financiers + top produits */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        {/* Situation financière */}
-        <div className="rounded-2xl bg-white p-6 shadow-sm">
-          <h3 className="mb-4 text-lg font-bold text-slate-900">
-            Situation financière
-          </h3>
-          <div className="space-y-3">
-            <div className="rounded-xl bg-slate-900 p-4 text-white">
-              <p className="text-xs text-white/60">Valeur du stock</p>
-              <p className="mt-1 text-xl font-bold">
-                {formatMoney(stats?.stockValue ?? 0)}
-              </p>
-            </div>
-            <div className="rounded-xl bg-emerald-50 p-4">
-              <p className="text-xs text-emerald-700">
-                Chiffre d'affaires total
-              </p>
-              <p className="mt-1 text-xl font-bold text-emerald-800 flex items-center gap-1.5">
-                {formatMoney(stats?.totalSalesAmount ?? 0)}
-              </p>
-            </div>
-            {stats?.cashOpen && stats.currentBalance !== null && (
-              <div className="rounded-xl bg-blue-50 p-4">
-                <p className="text-xs text-blue-700">Solde caisse actuel</p>
-                <p className="mt-1 text-xl font-bold text-blue-800">
-                  {formatMoney(stats.currentBalance ?? 0)}
-                </p>
-              </div>
-            )}
-            <div className="rounded-xl bg-orange-50 p-4">
-              <p className="text-xs text-orange-700">
-                Ventes des 7 derniers jours
-              </p>
-              <p className="mt-1 text-xl font-bold text-orange-800">
-                {formatMoney(stats?.recentSalesAmount ?? 0)}
-              </p>
-            </div>
+            <span className="rounded bg-white/10 px-2 py-0.5 text-[11px] font-medium text-white/80">
+              CA brut
+            </span>
+          </div>
+          <p className="mt-2.5 text-2xl font-semibold tabular-nums tracking-tight sm:text-[26px]">
+            {formatMoney(currentMonthCA)}
+          </p>
+          <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-xs text-white/75">
+            <span>7 derniers jours</span>
+            <span className="font-medium tabular-nums text-white">
+              {formatMoney(stats?.recentSalesAmount ?? 0)}
+            </span>
           </div>
         </div>
 
-        {/* Top produits */}
-        <div className="relative overflow-hidden rounded-2xl bg-white p-6 shadow-sm">
-          <div>
-            <h3 className="mb-4 text-lg font-bold text-slate-900">
-              Top 5 produits vendus
-            </h3>
-            {!stats?.topProducts?.length ? (
-              <p className="text-sm text-gray-400">
-                Aucune vente enregistrée pour le moment.
+        {/* Bénéfice net du mois (Admin) — distinction nette avec le CA */}
+        {hasProfit && (
+          <div className="rounded-xl border-2 border-jokko/30 bg-white p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-jokko-deep">
+                Bénéfice net du mois
               </p>
-            ) : (
-              <div className="space-y-3">
-                {stats.topProducts.map((p, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700">
-                        {i + 1}
-                      </span>
-                      <span className="text-sm font-medium text-slate-800">
-                        {p.productName}
-                      </span>
-                    </div>
-                    <span className="text-sm font-semibold text-slate-700">
-                      {p.totalQuantity ?? 0} unités
+              {stats?.currentMonthMarginRate !== null &&
+                stats?.currentMonthMarginRate !== undefined && (
+                  <span className="rounded bg-jokko/10 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-jokko-deep">
+                    Marge {stats.currentMonthMarginRate}%
+                  </span>
+                )}
+            </div>
+            <p
+              className={`mt-2.5 text-2xl font-semibold tabular-nums tracking-tight sm:text-[26px] ${
+                netProfit < 0 ? "text-red-700" : "text-jokko-deep"
+              }`}
+            >
+              {formatMoney(netProfit)}
+            </p>
+            <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs text-slate-600">
+              <span>Bénéfice brut</span>
+              <span className="font-semibold tabular-nums text-slate-900">
+                {formatMoney(grossProfit)}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Créances clients */}
+        <Link
+          to="/clients"
+          className="group rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-slate-600">
+              Créances clients
+            </p>
+            <CreditCard
+              size={16}
+              strokeWidth={1.75}
+              className={clientDebt > 0 ? "text-amber-700" : "text-slate-500"}
+            />
+          </div>
+          <p
+            className={`mt-2.5 text-2xl font-semibold tabular-nums tracking-tight ${
+              clientDebt > 0 ? "text-amber-800" : "text-slate-900"
+            }`}
+          >
+            {formatMoney(clientDebt)}
+          </p>
+          <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs text-slate-600">
+            <span>Montants à encaisser</span>
+            <ArrowRight
+              size={14}
+              className="text-slate-500 transition-transform group-hover:translate-x-0.5"
+            />
+          </div>
+        </Link>
+
+        {/* Dettes fournisseurs */}
+        <Link
+          to="/suppliers"
+          className="group rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-slate-600">
+              Dettes fournisseurs
+            </p>
+            <Truck
+              size={16}
+              strokeWidth={1.75}
+              className={supplierDebt > 0 ? "text-red-700" : "text-slate-500"}
+            />
+          </div>
+          <p
+            className={`mt-2.5 text-2xl font-semibold tabular-nums tracking-tight ${
+              supplierDebt > 0 ? "text-red-700" : "text-slate-900"
+            }`}
+          >
+            {formatMoney(supplierDebt)}
+          </p>
+          <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs text-slate-600">
+            <span>Montants à régler</span>
+            <ArrowRight
+              size={14}
+              className="text-slate-500 transition-transform group-hover:translate-x-0.5"
+            />
+          </div>
+        </Link>
+      </div>
+
+      {/* Avertissement prix d'achat manquants */}
+      {isAdmin && (stats?.currentMonthItemsWithoutCost ?? 0) > 0 && (
+        <p className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+          <AlertTriangle size={14} className="shrink-0 text-amber-700" />
+          <span>
+            {stats?.currentMonthItemsWithoutCost} ligne(s) vendue(s) ce mois-ci
+            avaient un prix d'achat à 0 FCFA. Complétez vos prix d'achat dans{" "}
+            <Link to="/products" className="font-semibold underline">
+              Produits
+            </Link>{" "}
+            pour un bénéfice net exact.
+          </span>
+        </p>
+      )}
+
+      {/* 2. BLOC CENTRAL : Encaissements du jour (Cash / Wave / OM) + Alertes stock */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_0.8fr]">
+        {/* Répartition des encaissements du jour */}
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900 sm:text-base">
+                Encaissements de la caisse du jour
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-600">
+                Répartition Espèces, Wave, Orange Money et autres moyens
+              </p>
+            </div>
+            <Link
+              to="/cash"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-jokko-deep hover:text-jokko"
+            >
+              Caisse
+              <ArrowRight size={13} />
+            </Link>
+          </div>
+
+          {!stats?.cashOpen ? (
+            <div className="flex flex-col items-start justify-between gap-3 py-6 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-app-subtle text-slate-700">
+                  <Wallet size={18} strokeWidth={1.75} />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">
+                    Aucune session de caisse ouverte
+                  </p>
+                  <p className="text-xs text-slate-600">
+                    Les encaissements par moyen de paiement s'afficheront ici dès l'ouverture.
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/cash"
+                className="inline-flex h-9 items-center rounded-lg bg-jokko px-3.5 text-xs font-semibold text-white hover:bg-jokko-deep"
+              >
+                Ouvrir la caisse
+              </Link>
+            </div>
+          ) : (
+            <div className="mt-4 space-y-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg bg-app-bg px-4 py-3">
+                <div>
+                  <p className="text-xs font-medium text-slate-600">
+                    Solde caisse actuel
+                  </p>
+                  <p className="mt-0.5 text-xl font-semibold tabular-nums text-slate-900">
+                    {formatMoney(stats.currentBalance ?? 0)}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs font-medium text-slate-600">
+                    Total encaissé
+                  </p>
+                  <p className="mt-0.5 text-base font-semibold tabular-nums text-jokko-deep">
+                    {formatMoney(totalCashIn)}
+                  </p>
+                </div>
+              </div>
+
+              {paymentBreakdown.length === 0 ? (
+                <p className="py-3 text-sm text-slate-600">
+                  Aucun encaissement enregistré sur cette session pour le moment.
+                </p>
+              ) : (
+                <ul className="space-y-3">
+                  {paymentBreakdown.map((m) => {
+                    const ratio =
+                      totalCashIn > 0
+                        ? Math.min(100, Math.round((m.totalIn / totalCashIn) * 100))
+                        : 0;
+                    return (
+                      <li key={m.method} className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-3 text-sm">
+                          <div className="flex items-center gap-2">
+                            <MethodIcon method={m.method} cls="h-5 w-5" />
+                            <span className="font-medium text-slate-900">
+                              {m.config.name}
+                            </span>
+                            <span className="text-xs tabular-nums text-slate-600">
+                              {ratio}%
+                            </span>
+                          </div>
+                          <span className="font-semibold tabular-nums text-slate-900">
+                            {formatMoney(m.net)}
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                          <div
+                            className="h-full rounded-full bg-jokko"
+                            style={{ width: `${ratio}%` }}
+                          />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Alertes de stock & Santé catalogue */}
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900 sm:text-base">
+                État du stock
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-600">
+                Alertes et valeur d'inventaire
+              </p>
+            </div>
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-jokko-deep hover:text-jokko"
+            >
+              Produits
+              <ArrowRight size={13} />
+            </Link>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <Link
+              to="/products"
+              className={`rounded-lg border p-3.5 transition-colors ${
+                outOfStock > 0
+                  ? "border-red-200 bg-red-50/70 hover:bg-red-50"
+                  : "border-slate-200 bg-app-bg/60 hover:bg-app-bg"
+              }`}
+            >
+              <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                <Ban
+                  size={14}
+                  className={outOfStock > 0 ? "text-red-700" : "text-slate-500"}
+                />
+                <span>Ruptures</span>
+              </div>
+              <p
+                className={`mt-2 text-2xl font-semibold tabular-nums ${
+                  outOfStock > 0 ? "text-red-700" : "text-slate-900"
+                }`}
+              >
+                {outOfStock}
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-600">
+                Produits épuisés
+              </p>
+            </Link>
+
+            <Link
+              to="/products"
+              className={`rounded-lg border p-3.5 transition-colors ${
+                lowStock > 0
+                  ? "border-amber-200 bg-amber-50/70 hover:bg-amber-50"
+                  : "border-slate-200 bg-app-bg/60 hover:bg-app-bg"
+              }`}
+            >
+              <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                <AlertTriangle
+                  size={14}
+                  className={lowStock > 0 ? "text-amber-700" : "text-slate-500"}
+                />
+                <span>Stock faible</span>
+              </div>
+              <p
+                className={`mt-2 text-2xl font-semibold tabular-nums ${
+                  lowStock > 0 ? "text-amber-800" : "text-slate-900"
+                }`}
+              >
+                {lowStock}
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-600">
+                Sous le seuil d'alerte
+              </p>
+            </Link>
+          </div>
+
+          <div className="mt-3 divide-y divide-slate-100 rounded-lg border border-slate-200 bg-app-bg/40 px-3.5">
+            <div className="flex items-center justify-between py-2.5 text-sm">
+              <span className="flex items-center gap-2 text-slate-600">
+                <Boxes size={15} className="text-slate-500" />
+                Produits actifs
+              </span>
+              <span className="font-semibold tabular-nums text-slate-900">
+                {stats?.totalProducts ?? 0}
+              </span>
+            </div>
+            <div className="flex items-center justify-between py-2.5 text-sm">
+              <span className="text-slate-600">Valeur du stock (achat)</span>
+              <span className="font-semibold tabular-nums text-slate-900">
+                {formatMoney(stats?.stockValue ?? 0)}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. TOP 5 PRODUITS + REPÈRES ACTIVITÉ */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_0.8fr]">
+        {/* Top 5 produits vendus */}
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+            <h2 className="text-sm font-semibold text-slate-900 sm:text-base">
+              Top 5 produits vendus
+            </h2>
+            <Link
+              to="/analytics"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-jokko-deep hover:text-jokko"
+            >
+              Statistiques
+              <ArrowRight size={13} />
+            </Link>
+          </div>
+
+          {!stats?.topProducts?.length ? (
+            <p className="py-6 text-sm text-slate-600">
+              Aucune vente enregistrée pour le moment.
+            </p>
+          ) : (
+            <ol className="mt-2 divide-y divide-slate-100">
+              {stats.topProducts.map((p, i) => (
+                <li
+                  key={`${p.productName}-${i}`}
+                  className="flex items-center justify-between gap-3 py-3"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="w-6 shrink-0 font-mono text-xs font-semibold tabular-nums text-jokko-deep">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="truncate text-sm font-medium text-slate-900">
+                      {p.productName}
                     </span>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
+                  <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-700">
+                    {p.totalQuantity ?? 0} unité
+                    {(p.totalQuantity ?? 0) > 1 ? "s" : ""}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+
+        {/* Repères d'activité cumulés */}
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <h2 className="border-b border-slate-100 pb-3.5 text-sm font-semibold text-slate-900 sm:text-base">
+            Repères cumulés
+          </h2>
+          <dl className="mt-2 divide-y divide-slate-100">
+            <div className="flex items-center justify-between py-3 text-sm">
+              <dt className="flex items-center gap-2 text-slate-600">
+                <ShoppingCart size={15} className="text-slate-500" />
+                Chiffre d'affaires global
+              </dt>
+              <dd className="font-semibold tabular-nums text-slate-900">
+                {formatMoney(stats?.totalSalesAmount ?? 0)}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between py-3 text-sm">
+              <dt className="flex items-center gap-2 text-slate-600">
+                <ShoppingCart size={15} className="text-slate-500" />
+                Total ventes enregistrées
+              </dt>
+              <dd className="font-semibold tabular-nums text-slate-900">
+                {stats?.totalSales ?? 0}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between py-3 text-sm">
+              <dt className="flex items-center gap-2 text-slate-600">
+                <Users size={15} className="text-slate-500" />
+                Clients enregistrés
+              </dt>
+              <dd className="font-semibold tabular-nums text-slate-900">
+                {stats?.totalClients ?? 0}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between py-3 text-sm">
+              <dt className="flex items-center gap-2 text-slate-600">
+                <Truck size={15} className="text-slate-500" />
+                Fournisseurs
+              </dt>
+              <dd className="font-semibold tabular-nums text-slate-900">
+                {stats?.totalSuppliers ?? 0}
+              </dd>
+            </div>
+          </dl>
         </div>
       </div>
     </section>
