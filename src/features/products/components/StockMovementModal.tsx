@@ -235,6 +235,7 @@ export function StockMovementModal({
             </label>
             <input
               type="number"
+              inputMode="numeric"
               min={1}
               max={
                 mode === "OUT"
@@ -249,7 +250,7 @@ export function StockMovementModal({
               onFocus={(e) => e.target.select()}
               value={stockQty}
               onChange={(e) => setStockQty(Number(e.target.value))}
-              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500"
+              className="h-11 w-full rounded-lg border border-slate-300 px-3.5 text-sm font-semibold tabular-nums text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
               required
             />
             {stockUnit !== "PIECE" && (
