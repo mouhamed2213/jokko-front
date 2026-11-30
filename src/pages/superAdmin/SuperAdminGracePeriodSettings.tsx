@@ -50,32 +50,32 @@ export default function SuperAdminGracePeriodSettings() {
   };
 
   if (loading) {
-    return <div className="flex h-64 items-center justify-center text-sm text-ink/45">Chargement des paramètres...</div>;
+    return <div className="flex h-64 items-center justify-center text-sm text-slate-600">Chargement des paramètres...</div>;
   }
 
   return (
     <section className="mx-auto max-w-3xl space-y-6">
       <div>
-        <p className="mt-1 text-sm text-ink/60">
+        <p className="mt-1 text-sm text-slate-600">
           Définissez le délai pendant lequel une boutique conserve toutes les fonctionnalités de son forfait après expiration.
         </p>
       </div>
 
-      <div className="rounded-3xl border border-ink/10 bg-paper p-6 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex items-start gap-3">
           <div className="rounded-xl bg-sun/20 p-3 text-ink">
             <Clock size={22} />
           </div>
           <div>
             <h2 className="font-semibold text-ink">Durée supplémentaire</h2>
-            <p className="mt-1 text-sm leading-6 text-ink/60">
+            <p className="mt-1 text-sm leading-6 text-slate-600">
               À l'expiration d'un abonnement payant ou d'une période d'essai, le propriétaire et les responsables des boutiques secondaires conservent les droits du forfait pendant cette durée. À son terme, la boutique principale passe au forfait gratuit. Une durée déjà attribuée à une période de grâce en cours reste inchangée ; ce réglage s'applique aux prochaines expirations.
             </p>
           </div>
         </div>
 
         <div className="mt-6 max-w-sm">
-          <label htmlFor="grace-days" className="mb-2 block text-sm font-medium text-ink/75">
+          <label htmlFor="grace-days" className="mb-2 block text-sm font-medium text-slate-700">
             Nombre de jours de grâce
           </label>
           <div className="flex items-center gap-3">
@@ -87,11 +87,11 @@ export default function SuperAdminGracePeriodSettings() {
               step={1}
               value={days}
               onChange={(event) => setDays(event.target.value)}
-              className="w-32 rounded-xl border border-ink/20 px-4 py-3 text-lg font-semibold text-ink outline-none focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15"
+              className="w-32 rounded-xl border border-slate-300 px-4 py-3 text-lg font-semibold text-ink outline-none focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15"
             />
-            <span className="text-sm text-ink/60">jour(s)</span>
+            <span className="text-sm text-slate-600">jour(s)</span>
           </div>
-          <p className="mt-2 text-xs text-ink/60">
+          <p className="mt-2 text-xs text-slate-600">
             Valeur par défaut : {defaultDays} jours si aucun paramètre n'est encore enregistré. Maximum : {maxDays} jours.
           </p>
           {Number(days) === 0 && (
@@ -101,7 +101,7 @@ export default function SuperAdminGracePeriodSettings() {
           )}
         </div>
 
-        <div className="mt-6 flex justify-end border-t border-ink/10 pt-5">
+        <div className="mt-6 flex justify-end border-t border-slate-200 pt-5">
           <button
             type="button"
             onClick={handleSave}

@@ -6,7 +6,7 @@ import Logo from "../../components/public/Logo";
 import { loginSuperAdmin } from "../../services/index";
 
 const field =
-  "w-full rounded-xl border border-ink/20 bg-paper px-4 py-3 text-sm outline-none transition placeholder:text-ink/40 focus:border-jokko focus:ring-2 focus:ring-jokko/20";
+  "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-600 focus:border-jokko focus:ring-2 focus:ring-jokko/20";
 
 export default function SuperAdminLogin() {
   const navigate = useNavigate();
@@ -37,17 +37,17 @@ export default function SuperAdminLogin() {
 
       <header className="relative mx-auto flex w-full max-w-5xl items-center justify-between py-8">
         <Logo variant="sur-encre" className="h-12 w-auto" />
-        <p className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.2em] text-sun">
+        <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-sun">
           <span className="h-2 w-2 rounded-full bg-sun" /> Super admin
         </p>
       </header>
 
       <main className="relative flex flex-1 items-center justify-center pb-16">
-        <div className="w-full max-w-md rounded-[2rem] bg-cream p-8 shadow-2xl sm:p-10">
-          <h1 className="text-3xl font-extrabold tracking-[-0.03em]">
+        <div className="w-full max-w-md rounded-[2rem] bg-app-bg p-8 shadow-2xl sm:p-10">
+          <h1 className="text-3xl font-semibold tracking-[-0.03em]">
             Super administration<span className="-ml-[0.04em] text-sun">.</span>
           </h1>
-          <p className="mt-2 text-sm text-ink/65">Accès réservé à l'administrateur de la plateforme.</p>
+          <p className="mt-2 text-sm text-slate-600">Accès réservé à l'administrateur de la plateforme.</p>
 
           <form onSubmit={handleLogin} className="mt-8 space-y-4">
             <div>
@@ -58,14 +58,14 @@ export default function SuperAdminLogin() {
               <label htmlFor="sa-password" className="mb-1.5 block text-sm font-bold">Mot de passe</label>
               <input id="sa-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} className={field} placeholder="••••••••" required autoComplete="current-password" />
             </div>
-            <button type="submit" disabled={loginLoading} className="w-full rounded-full bg-jokko py-3.5 text-sm font-extrabold text-white transition hover:bg-jokko-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-jokko focus-visible:ring-offset-2 focus-visible:ring-offset-cream disabled:opacity-60">
+            <button type="submit" disabled={loginLoading} className="w-full rounded-lg bg-jokko py-3.5 text-sm font-semibold text-white transition hover:bg-jokko-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-jokko focus-visible:ring-offset-2 focus-visible:ring-offset-cream disabled:opacity-60">
               {loginLoading ? "Connexion..." : "Accéder au panneau"}
             </button>
           </form>
 
           <div className="mt-6 flex items-center justify-between text-sm">
             <Link to="/forgot-password" className="font-bold text-jokko hover:underline">Mot de passe oublié ?</Link>
-            <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold text-ink/60 hover:text-ink">
+            <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold text-slate-600 hover:text-ink">
               <ArrowLeft size={14} /> Connexion boutique
             </Link>
           </div>

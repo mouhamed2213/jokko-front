@@ -1,7 +1,19 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Building2,
+  Clock,
+  CreditCard,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import { Link } from "react-router-dom";
-import { getPlatformStats, getSubscriptionOverviewStats, type SubscriptionOverviewStats } from "../../services";
+import {
+  getPlatformStats,
+  getSubscriptionOverviewStats,
+  type SubscriptionOverviewStats,
+} from "../../services";
 
 interface PlatformStats {
   totalShops: number;
@@ -27,12 +39,18 @@ interface PlatformStats {
   }[];
 }
 
-const planLabels: Record<string, string> = { FREE: "Gratuit", BASIC: "Starter", PRO: "Pro", PREMIUM: "Premium" };
+const planLabels: Record<string, string> = {
+  FREE: "Gratuit",
+  BASIC: "Starter",
+  PRO: "Pro",
+  PREMIUM: "Signature",
+};
+
 const planColors: Record<string, string> = {
-  FREE: "bg-ink/25",
+  FREE: "bg-slate-400",
   BASIC: "bg-jokko",
   PRO: "bg-jokko-deep",
-  PREMIUM: "bg-sun",
+  PREMIUM: "bg-amber-500",
 };
 
 const subscriptionStatusLabels: Record<string, string> = {
@@ -42,41 +60,33 @@ const subscriptionStatusLabels: Record<string, string> = {
   EXPIRED: "Expiré",
   TRIAL_EXPIRED: "Essai terminé",
   SUSPENDED: "Suspendu",
+  ARCHIVED: "Archivée",
+  PENDING_DELETION: "Suppression prévue",
 };
 
 const statusTone = (status: string) =>
   status === "TRIAL"
-    ? "bg-sun/25 text-ink"
-    : status === "GRACE_PERIOD"
-      ? "bg-sun/40 text-ink"
-      : status === "EXPIRED" || status === "TRIAL_EXPIRED"
+    ? "bg-blue-50 text-blue-800"
+    : status === "GRACE_PERIOD" || status === "PENDING_DELETION"
+      ? "bg-amber-100 text-amber-900"
+      : status === "EXPIRED" || status === "TRIAL_EXPIRED" || status === "ARCHIVED"
         ? "bg-red-100 text-red-800"
         : status === "SUSPENDED"
-          ? "bg-ink/10 text-ink/70"
-          : "bg-jokko/10 text-jokko-deep";
+          ? "bg-slate-100 text-slate-700"
+          : "bg-emerald-50 text-jokko-deep";
 
-const Pill = ({ tone, children }: { tone: string; children: string }) => (
-  <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${tone}`}>{children}</span>
-);
-
-const Panel = ({ title, aside, children, className = "" }: { title: string; aside?: string; children: React.ReactNode; className?: string }) => (
-  <section className={`min-w-0 rounded-3xl border border-ink/10 bg-paper p-6 ${className}`}>
-    <div className="mb-5 flex items-baseline justify-between gap-4">
-      <h2 className="text-base font-extrabold tracking-tight">{title}</h2>
-      {aside && <span className="text-xs font-semibold text-ink/50">{aside}</span>}
-    </div>
-    {children}
-  </section>
-);
-
-const th = "pb-3 text-left text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink/45";
+const fmtFcfa = (value: number) =>
+  value.toLocaleString("fr-FR").replace(/\u202f/g, " ");
 
 export default function SuperAdminDashboard() {
   const [stats, setStats] = useState<PlatformStats | null>(null);
-  const [subscriptionOverview, setSubscriptionOverview] = useState<SubscriptionOverviewStats | null>(null);
+  const [subscriptionOverview, setSubscriptionOverview] =
+    useState<SubscriptionOverviewStats | null>(null);
 
   useEffect(() => {
-    getPlatformStats().then(setStats).catch(() => setStats(null));
+    getPlatformStats()
+      .then(setStats)
+      .catch(() => setStats(null));
     getSubscriptionOverviewStats()
       .then(setSubscriptionOverview)
       .catch(() => setSubscriptionOverview(null));
@@ -84,174 +94,431 @@ export default function SuperAdminDashboard() {
 
   if (!stats) {
     return (
-      <div className="flex h-64 items-center justify-center text-sm text-ink/45">
+      <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-600">
         Chargement des statistiques...
       </div>
     );
   }
 
   const totalShops = stats.totalShops;
-  const subscriptionsByPlan = subscriptionOverview?.subscriptionsByPlan ?? stats.subscriptionsByPlan;
+  const subscriptionsByPlan =
+    subscriptionOverview?.subscriptionsByPlan ?? stats.subscriptionsByPlan;
   const freeCount = subscriptionsByPlan.FREE ?? 0;
-  const billingShops = Object.values(subscriptionsByPlan).reduce((total, count) => total + count, 0);
-  const payingShops = subscriptionOverview?.activePaidCount ?? Math.max(0, billingShops - freeCount);
+  const billingShops = Object.values(subscriptionsByPlan).reduce(
+    (total, count) => total + count,
+    0,
+  );
+  const payingShops =
+    subscriptionOverview?.activePaidCount ??
+    Math.max(0, billingShops - freeCount);
   const mrr = subscriptionOverview?.mrr ?? stats.mrr;
   const arpu = payingShops > 0 ? Math.round(mrr / payingShops) : 0;
-  const trialCount = subscriptionOverview?.subscriptionsByStatus.TRIAL ?? stats.subscriptionsByStatus.TRIAL ?? 0;
-  const activeCount = subscriptionOverview?.subscriptionsByStatus.ACTIVE ?? stats.subscriptionsByStatus.ACTIVE ?? 0;
-  const gracePeriodCount = subscriptionOverview?.gracePeriodCount ?? stats.subscriptionsByStatus.GRACE_PERIOD ?? 0;
+  const trialCount =
+    subscriptionOverview?.subscriptionsByStatus.TRIAL ??
+    stats.subscriptionsByStatus.TRIAL ??
+    0;
+  const activeCount =
+    subscriptionOverview?.subscriptionsByStatus.ACTIVE ??
+    stats.subscriptionsByStatus.ACTIVE ??
+    0;
+  const gracePeriodCount =
+    subscriptionOverview?.gracePeriodCount ??
+    stats.subscriptionsByStatus.GRACE_PERIOD ??
+    0;
   const expiredCount = subscriptionOverview?.expiredCount ?? 0;
-  const pendingPaymentsCount = subscriptionOverview?.pendingSubscriptionPayments ?? 0;
-  const trialShare = billingShops > 0 ? Math.round((trialCount / billingShops) * 100) : 0;
+  const pendingPaymentsCount =
+    subscriptionOverview?.pendingSubscriptionPayments ?? 0;
+  const trialShare =
+    billingShops > 0 ? Math.round((trialCount / billingShops) * 100) : 0;
 
-  const now = new Date();
-  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
   const newThisWeek = stats.recentShops.filter(
     (s) => new Date(s.createdAt) >= sevenDaysAgo,
   ).length;
 
-  const recentSubscriptions = subscriptionOverview?.recentSubscriptions ?? stats.recentSubscriptions;
+  const recentSubscriptions =
+    subscriptionOverview?.recentSubscriptions ?? stats.recentSubscriptions;
   const planEntries = Object.entries(subscriptionsByPlan);
   const maxPlanCount = Math.max(...planEntries.map(([, c]) => c), 1);
 
   const todo = [
-    { label: "Paiements en attente", hint: "Demandes de renouvellement à traiter", count: pendingPaymentsCount },
-    { label: "En période de grâce", hint: `Délai configuré : ${subscriptionOverview?.gracePeriodDays ?? 5} jour(s)`, count: gracePeriodCount },
-    { label: "Abonnements expirés", hint: "Passés au forfait gratuit", count: expiredCount },
+    {
+      label: "Paiements en attente",
+      hint: "Demandes de renouvellement à confirmer",
+      count: pendingPaymentsCount,
+      icon: CreditCard,
+      iconCls: "bg-amber-100 text-amber-800",
+    },
+    {
+      label: "En période de grâce",
+      hint: `Délai configuré : ${subscriptionOverview?.gracePeriodDays ?? 5} jour(s)`,
+      count: gracePeriodCount,
+      icon: Clock,
+      iconCls: "bg-blue-100 text-blue-700",
+    },
+    {
+      label: "Abonnements expirés",
+      hint: "Passés au forfait gratuit",
+      count: expiredCount,
+      icon: AlertTriangle,
+      iconCls: "bg-red-100 text-red-700",
+    },
   ];
+
   const figures = [
-    { label: "Boutiques", value: String(totalShops), hint: `+${newThisWeek} cette semaine` },
-    { label: "Abonnements actifs", value: String(activeCount), hint: `${payingShops} boutique(s) payante(s)` },
-    { label: "En essai", value: String(trialCount), hint: `${trialShare} % de la base` },
-    { label: "ARPU", value: `${arpu.toLocaleString("fr-FR").replace(/\u202f/g, " ")}`, hint: "FCFA par boutique payante" },
+    {
+      label: "Boutiques",
+      value: String(totalShops),
+      hint: `+${newThisWeek} cette semaine`,
+      icon: Building2,
+      iconCls: "bg-emerald-100 text-jokko-deep",
+    },
+    {
+      label: "Abonnements actifs",
+      value: String(activeCount),
+      hint: `${payingShops} boutique(s) payante(s)`,
+      icon: CreditCard,
+      iconCls: "bg-blue-100 text-blue-700",
+    },
+    {
+      label: "En essai",
+      value: String(trialCount),
+      hint: `${trialShare} % de la base`,
+      icon: Clock,
+      iconCls: "bg-amber-100 text-amber-800",
+    },
+    {
+      label: "ARPU moyen",
+      value: `${fmtFcfa(arpu)} FCFA`,
+      hint: "Par boutique payante",
+      icon: TrendingUp,
+      iconCls: "bg-slate-100 text-slate-700",
+    },
   ];
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
-        {/* Revenu récurrent */}
-        <section className="relative overflow-hidden rounded-3xl bg-jokko p-8 text-white sm:p-10">
-          <svg aria-hidden viewBox="0 0 200 200" className="pointer-events-none absolute -bottom-16 -right-10 h-80 w-80 overflow-visible text-white/10">
-            <path d="M120 10V120A70 70 0 0 1 50 190H40" fill="none" stroke="currentColor" strokeWidth="46" strokeLinecap="round" />
-          </svg>
-          <p className="relative inline-flex items-center gap-2.5 text-xs font-extrabold uppercase tracking-[0.2em] text-sun">
-            <span className="h-2.5 w-2.5 rounded-full bg-sun" /> Revenu mensuel récurrent
+    <div className="space-y-5">
+      {/* MRR + À traiter */}
+      <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr]">
+        <section className="flex flex-col justify-between rounded-xl bg-ink p-6 text-white">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-sun">
+                <Wallet size={16} strokeWidth={2} />
+              </span>
+              <p className="text-xs font-medium text-white/80">
+                Revenu mensuel récurrent (MRR)
+              </p>
+            </div>
+            <span className="rounded bg-white/10 px-2 py-0.5 text-[11px] font-medium text-white/80">
+              Plateforme
+            </span>
+          </div>
+
+          <p className="mt-5 text-3xl font-semibold tabular-nums tracking-tight sm:text-5xl">
+            {fmtFcfa(mrr)}{" "}
+            <span className="text-lg font-medium text-white/75 sm:text-2xl">
+              FCFA
+            </span>
           </p>
-          <p className="relative mt-5 text-5xl font-extrabold leading-none tracking-[-0.045em] sm:text-7xl">
-            {mrr.toLocaleString("fr-FR").replace(/\u202f/g, " ")} <span className="text-2xl font-bold tracking-tight text-white/80 sm:text-3xl">FCFA</span>
-          </p>
-          <p className="relative mt-5 max-w-md text-sm leading-7 text-white/80">
+
+          <p className="mt-4 border-t border-white/10 pt-3.5 text-xs leading-5 text-white/75 sm:text-sm">
             {payingShops > 0
-              ? `Porté par ${payingShops} boutique(s) payante(s), soit ${arpu.toLocaleString("fr-FR").replace(/\u202f/g, " ")} FCFA en moyenne par boutique.`
-              : "Aucune boutique payante pour le moment."}
+              ? `Porté par ${payingShops} boutique(s) payante(s), soit ${fmtFcfa(arpu)} FCFA en moyenne par boutique.`
+              : "Aucune boutique payante active pour le moment."}
           </p>
         </section>
 
-        {/* À traiter */}
-        <Panel title="À traiter" aside="Abonnements">
-          <ul className="divide-y divide-ink/10">
-            {todo.map(({ label, hint, count }) => (
+        <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <h2 className="text-sm font-semibold text-slate-900 sm:text-base">
+              À traiter
+            </h2>
+            <Link
+              to="/admin/subscriptions"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-app-bg px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-jokko/40 hover:bg-jokko/10 hover:text-jokko-deep"
+            >
+              Abonnements
+              <ArrowRight size={13} />
+            </Link>
+          </div>
+          <ul className="divide-y divide-slate-100">
+            {todo.map(({ label, hint, count, icon: Icon, iconCls }) => (
               <li key={label}>
-                <Link to="/admin/subscriptions" className="group flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
-                  <div>
-                    <p className="text-sm font-extrabold">{label}</p>
-                    <p className="mt-0.5 text-xs text-ink/55">{hint}</p>
+                <Link
+                  to="/admin/subscriptions"
+                  className="group flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${iconCls}`}
+                    >
+                      <Icon size={15} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-900 group-hover:text-jokko-deep">
+                        {label}
+                      </p>
+                      <p className="truncate text-xs text-slate-600">{hint}</p>
+                    </div>
                   </div>
-                  <span className="flex items-center gap-2">
-                    <span className={`text-3xl font-extrabold tabular-nums tracking-tight ${count > 0 ? "" : "text-ink/30"}`}>{count}</span>
-                    <ArrowUpRight size={16} className="text-ink/30 transition group-hover:text-jokko" />
+                  <span
+                    className={`shrink-0 text-xl font-semibold tabular-nums ${
+                      count > 0 ? "text-slate-900" : "text-slate-500"
+                    }`}
+                  >
+                    {count}
                   </span>
                 </Link>
               </li>
             ))}
           </ul>
-        </Panel>
+        </section>
       </div>
 
-      {/* Chiffres clés à plat */}
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-ink/10 bg-ink/10 lg:grid-cols-4">
-        {figures.map(({ label, value, hint }) => (
-          <div key={label} className="bg-paper p-6">
-            <dt className="text-xs font-extrabold uppercase tracking-[0.14em] text-ink/50">{label}</dt>
-            <dd className="mt-2 text-4xl font-extrabold tabular-nums tracking-[-0.04em]">{value}</dd>
-            <p className="mt-1 text-xs text-ink/55">{hint}</p>
+      {/* Chiffres clés */}
+      <dl className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+        {figures.map(({ label, value, hint, icon: Icon, iconCls }) => (
+          <div
+            key={label}
+            className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <dt className="text-xs font-medium text-slate-600">{label}</dt>
+              <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${iconCls}`}
+              >
+                <Icon size={14} />
+              </span>
+            </div>
+            <dd className="mt-2.5 text-xl font-semibold tabular-nums tracking-tight text-slate-900 sm:text-2xl">
+              {value}
+            </dd>
+            <p className="mt-1 text-xs text-slate-600">{hint}</p>
           </div>
         ))}
       </dl>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Panel title="Répartition par formule">
-          <ul className="flex flex-col gap-4">
+      {/* Répartition + Nouvelles boutiques */}
+      <div className="grid gap-5 lg:grid-cols-[0.85fr_1.15fr]">
+        <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <h2 className="border-b border-slate-100 pb-3 text-sm font-semibold text-slate-900 sm:text-base">
+            Répartition par formule
+          </h2>
+          <ul className="mt-4 space-y-3.5">
             {planEntries.map(([plan, count]) => (
               <li key={plan}>
                 <div className="mb-1.5 flex items-center justify-between text-sm">
-                  <span className="font-bold">{planLabels[plan] ?? plan}</span>
-                  <span className="font-extrabold tabular-nums">{count}</span>
+                  <span className="font-medium text-slate-800">
+                    {planLabels[plan] ?? plan}
+                  </span>
+                  <span className="font-semibold tabular-nums text-slate-900">
+                    {count}
+                  </span>
                 </div>
-                <div className="h-2.5 w-full rounded-full bg-ink/10">
-                  <div className={`h-2.5 rounded-full ${planColors[plan] ?? "bg-ink/40"}`} style={{ width: `${Math.max((count / maxPlanCount) * 100, count > 0 ? 4 : 0)}%` }} />
+                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className={`h-full rounded-full ${planColors[plan] ?? "bg-slate-500"}`}
+                    style={{
+                      width: `${Math.max((count / maxPlanCount) * 100, count > 0 ? 4 : 0)}%`,
+                    }}
+                  />
                 </div>
               </li>
             ))}
           </ul>
-        </Panel>
+        </section>
 
-        <Panel title="Nouvelles boutiques" aside={`${stats.recentShops.length} récente(s)`} className="lg:col-span-2">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+        <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900 sm:text-base">
+                Nouvelles boutiques
+              </h2>
+              <p className="text-xs text-slate-600">
+                {stats.recentShops.length} récente(s)
+              </p>
+            </div>
+            <Link
+              to="/admin/shops"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-app-bg px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-jokko/40 hover:bg-jokko/10 hover:text-jokko-deep"
+            >
+              Toutes
+              <ArrowRight size={13} />
+            </Link>
+          </div>
+
+          {/* Desktop table */}
+          <div className="hidden overflow-x-auto sm:block">
+            <table className="w-full text-left text-sm">
               <thead>
-                <tr>
-                  <th className={th}>Boutique</th>
-                  <th className={th}>E-mail</th>
-                  <th className={th}>Statut</th>
-                  <th className={th}>Créée le</th>
+                <tr className="border-b border-slate-200 text-xs font-semibold text-slate-600">
+                  <th className="pb-2.5 pr-3">Boutique</th>
+                  <th className="pb-2.5 pr-3">E-mail</th>
+                  <th className="pb-2.5 pr-3">Statut</th>
+                  <th className="pb-2.5 text-right">Créée le</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-100">
                 {stats.recentShops.slice(0, 6).map((shop) => (
-                  <tr key={shop.id} className="border-t border-ink/10">
-                    <td className="py-3 pr-4 font-bold">
-                      <Link to={`/admin/shops/${shop.id}`} className="hover:text-jokko hover:underline">{shop.name}</Link>
+                  <tr key={shop.id} className="hover:bg-app-bg/60">
+                    <td className="py-2.5 pr-3 font-semibold text-slate-900">
+                      <Link
+                        to={`/admin/shops/${shop.id}`}
+                        className="hover:text-jokko-deep hover:underline"
+                      >
+                        {shop.name}
+                      </Link>
                     </td>
-                    <td className="py-3 pr-4 text-ink/60">{shop.email}</td>
-                    <td className="py-3 pr-4"><Pill tone={statusTone(shop.status)}>{subscriptionStatusLabels[shop.status] ?? shop.status}</Pill></td>
-                    <td className="py-3 tabular-nums text-ink/55">{new Date(shop.createdAt).toLocaleDateString("fr-FR")}</td>
+                    <td className="py-2.5 pr-3 text-slate-600">{shop.email}</td>
+                    <td className="py-2.5 pr-3">
+                      <span
+                        className={`inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ${statusTone(shop.status)}`}
+                      >
+                        {subscriptionStatusLabels[shop.status] ?? shop.status}
+                      </span>
+                    </td>
+                    <td className="py-2.5 text-right text-xs tabular-nums text-slate-600">
+                      {new Date(shop.createdAt).toLocaleDateString("fr-FR")}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </Panel>
+
+          {/* Mobile stacked cards */}
+          <div className="space-y-2 sm:hidden">
+            {stats.recentShops.slice(0, 6).map((shop) => (
+              <Link
+                key={shop.id}
+                to={`/admin/shops/${shop.id}`}
+                className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-slate-900">
+                    {shop.name}
+                  </p>
+                  <p className="truncate text-xs text-slate-600">
+                    {shop.email}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <span
+                    className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold ${statusTone(shop.status)}`}
+                  >
+                    {subscriptionStatusLabels[shop.status] ?? shop.status}
+                  </span>
+                  <p className="mt-1 text-[11px] tabular-nums text-slate-600">
+                    {new Date(shop.createdAt).toLocaleDateString("fr-FR")}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
 
-      <Panel title="Abonnements récents" aside="Du plus récent au plus ancien">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+      {/* Abonnements récents */}
+      <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-900 sm:text-base">
+              Abonnements récents
+            </h2>
+            <p className="text-xs text-slate-600">
+              Du plus récent au plus ancien
+            </p>
+          </div>
+          <Link
+            to="/admin/subscriptions"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-app-bg px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-jokko/40 hover:bg-jokko/10 hover:text-jokko-deep"
+          >
+            Voir tout
+            <ArrowRight size={13} />
+          </Link>
+        </div>
+
+        {/* Desktop */}
+        <div className="hidden overflow-x-auto sm:block">
+          <table className="w-full text-left text-sm">
             <thead>
-              <tr>
-                <th className={th}>Boutique</th>
-                <th className={th}>Formule</th>
-                <th className={th}>Statut</th>
-                <th className={th}>Prix</th>
-                <th className={th}>Fin</th>
+              <tr className="border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <th className="pb-2.5 pr-3">Boutique</th>
+                <th className="pb-2.5 pr-3">Formule</th>
+                <th className="pb-2.5 pr-3">Statut</th>
+                <th className="pb-2.5 pr-3 text-right">Prix</th>
+                <th className="pb-2.5 text-right">Fin</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-slate-100">
               {recentSubscriptions.slice(0, 8).map((sub) => (
-                <tr key={sub.id} className="border-t border-ink/10">
-                  <td className="py-3 pr-4 font-bold">
-                    <Link to={`/admin/shops/${sub.shop.id}`} className="hover:text-jokko hover:underline">{sub.shop.name}</Link>
+                <tr key={sub.id} className="hover:bg-app-bg/60">
+                  <td className="py-2.5 pr-3 font-semibold text-slate-900">
+                    <Link
+                      to={`/admin/shops/${sub.shop.id}`}
+                      className="hover:text-jokko-deep hover:underline"
+                    >
+                      {sub.shop.name}
+                    </Link>
                   </td>
-                  <td className="py-3 pr-4 text-ink/60">{sub.plan.name}</td>
-                  <td className="py-3 pr-4"><Pill tone={statusTone(sub.status)}>{subscriptionStatusLabels[sub.status] ?? sub.status}</Pill></td>
-                  <td className="py-3 pr-4 tabular-nums text-ink/60">{sub.plan.price.toLocaleString("fr-FR").replace(/\u202f/g, " ")} FCFA</td>
-                  <td className="py-3 tabular-nums text-ink/55">{sub.endDate ? new Date(sub.endDate).toLocaleDateString("fr-FR") : "—"}</td>
+                  <td className="py-2.5 pr-3 text-slate-700">
+                    {sub.plan.name}
+                  </td>
+                  <td className="py-2.5 pr-3">
+                    <span
+                      className={`inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ${statusTone(sub.status)}`}
+                    >
+                      {subscriptionStatusLabels[sub.status] ?? sub.status}
+                    </span>
+                  </td>
+                  <td className="py-2.5 pr-3 text-right font-medium tabular-nums text-slate-900">
+                    {fmtFcfa(sub.plan.price)} FCFA
+                  </td>
+                  <td className="py-2.5 text-right text-xs tabular-nums text-slate-600">
+                    {sub.endDate
+                      ? new Date(sub.endDate).toLocaleDateString("fr-FR")
+                      : "—"}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </Panel>
+
+        {/* Mobile */}
+        <div className="space-y-2 sm:hidden">
+          {recentSubscriptions.slice(0, 8).map((sub) => (
+            <Link
+              key={sub.id}
+              to={`/admin/shops/${sub.shop.id}`}
+              className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-slate-900">
+                  {sub.shop.name}
+                </p>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  {sub.plan.name} · Fin{" "}
+                  {sub.endDate
+                    ? new Date(sub.endDate).toLocaleDateString("fr-FR")
+                    : "—"}
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="text-sm font-semibold tabular-nums text-slate-900">
+                  {fmtFcfa(sub.plan.price)} F
+                </p>
+                <span
+                  className={`mt-1 inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold ${statusTone(sub.status)}`}
+                >
+                  {subscriptionStatusLabels[sub.status] ?? sub.status}
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

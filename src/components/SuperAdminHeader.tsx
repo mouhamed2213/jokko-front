@@ -12,19 +12,56 @@ import { logoutSuperAdmin } from "../utils/superAdminAuth";
 
 type PageInfo = { title: string; description: string };
 
-// Chemins alignés sur les vraies routes de App.tsx
 const pages: { path: string; end?: boolean; info: PageInfo }[] = [
-  { path: "/admin/subscriptions", end: true, info: { title: "Abonnements", description: "Suivi des abonnements des boutiques principales." } },
-  { path: "/admin/settings", end: true, info: { title: "Paramètres", description: "Configuration de la plateforme Jokko Business." } },
-  { path: "/admin/settings/maintenance", info: { title: "Mode maintenance", description: "Rendre la plateforme temporairement inaccessible." } },
-  { path: "/admin/settings/subscription-grace-period", info: { title: "Période de grâce", description: "Délai de conservation du forfait après expiration." } },
-  { path: "/admin/settings/users", info: { title: "Utilisateurs", description: "Accès à l'administration de la plateforme." } },
-  { path: "/admin/security", info: { title: "Sécurité du compte", description: "Mot de passe et vérification de votre compte." } },
+  {
+    path: "/admin/subscriptions",
+    end: true,
+    info: {
+      title: "Abonnements",
+      description: "Suivi des abonnements des boutiques principales",
+    },
+  },
+  {
+    path: "/admin/settings",
+    end: true,
+    info: {
+      title: "Paramètres",
+      description: "Configuration de la plateforme Jokko Business",
+    },
+  },
+  {
+    path: "/admin/settings/maintenance",
+    info: {
+      title: "Mode maintenance",
+      description: "Rendre la plateforme temporairement inaccessible",
+    },
+  },
+  {
+    path: "/admin/settings/subscription-grace-period",
+    info: {
+      title: "Période de grâce",
+      description: "Délai de conservation du forfait après expiration",
+    },
+  },
+  {
+    path: "/admin/settings/users",
+    info: {
+      title: "Utilisateurs",
+      description: "Accès à l'administration de la plateforme",
+    },
+  },
+  {
+    path: "/admin/security",
+    info: {
+      title: "Sécurité du compte",
+      description: "Mot de passe et vérification de votre compte",
+    },
+  },
   {
     path: "/admin/dash",
     info: {
       title: "Tableau de bord",
-      description: "Vue d'ensemble de votre plateforme.",
+      description: "Vue d'ensemble de la plateforme",
     },
   },
   {
@@ -32,7 +69,7 @@ const pages: { path: string; end?: boolean; info: PageInfo }[] = [
     end: true,
     info: {
       title: "Boutiques",
-      description: "Gérez toutes les boutiques de votre plateforme.",
+      description: "Gestion des boutiques enregistrées",
     },
   },
   {
@@ -40,22 +77,21 @@ const pages: { path: string; end?: boolean; info: PageInfo }[] = [
     end: true,
     info: {
       title: "Propriétaires",
-      description: "Retrouvez chaque propriétaire et son réseau de boutiques.",
+      description: "Propriétaires et réseaux multi-boutiques",
     },
   },
   {
     path: "/admin/owners/:id",
     info: {
       title: "Réseau du propriétaire",
-      description:
-        "Vue globale de la boutique principale et de ses boutiques secondaires.",
+      description: "Boutique principale et boutiques secondaires",
     },
   },
   {
     path: "/admin/shops/:id",
     info: {
       title: "Détail boutique",
-      description: "Consultez les informations détaillées d'une boutique.",
+      description: "Informations, abonnement et gestion de la boutique",
     },
   },
 ];
@@ -82,7 +118,8 @@ export default function SuperAdminHeader() {
       toast.success(result.message);
     } catch (error: any) {
       toast.error(
-        error?.response?.data?.message || "Impossible d'envoyer le lien pour le moment.",
+        error?.response?.data?.message ||
+          "Impossible d'envoyer le lien pour le moment.",
       );
     } finally {
       setResendingVerification(false);
@@ -92,69 +129,86 @@ export default function SuperAdminHeader() {
   const currentPage: PageInfo = pages.find((p) =>
     matchPath({ path: p.path, end: p.end ?? true }, location.pathname),
   )?.info || {
-    title: "Jokko Business Super Admin",
-    description: "Gestion de plateforme.",
+    title: "Super Admin",
+    description: "Administration de la plateforme",
   };
-
-  const currentDate = new Date().toLocaleDateString("fr-FR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
 
   const logout = () => logoutSuperAdmin(navigate);
 
   return (
-    <header className="flex flex-col gap-5">
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-ink/55 first-letter:uppercase">{currentDate}</p>
-          <h1 className="mt-2 text-3xl font-extrabold leading-tight tracking-[-0.03em] sm:text-4xl">
-            {currentPage.title}
-            <span className="-ml-[0.04em] text-sun">.</span>
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-ink/65">{currentPage.description}</p>
-        </div>
+    <>
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 md:h-16 md:px-6">
+          <div className="min-w-0">
+            <h1 className="truncate text-base font-semibold text-slate-900 md:text-lg">
+              {currentPage.title}
+            </h1>
+            <p className="hidden truncate text-xs text-slate-600 sm:block">
+              {currentPage.description}
+            </p>
+            <p className="truncate text-[11px] font-medium text-slate-600 sm:hidden">
+              Super Admin · Jokko
+            </p>
+          </div>
 
-        <div className="flex items-center gap-3 self-start lg:self-auto">
-          <div className="hidden text-right sm:block">
-            <p className="text-sm font-extrabold">{user?.name}</p>
-            <p className="text-xs text-ink/55">Super admin · Plateforme</p>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <div className="hidden text-right lg:block">
+              <p className="text-sm font-medium leading-tight text-slate-900">
+                {user?.name}
+              </p>
+              <p className="text-xs text-slate-600">Super Admin · Plateforme</p>
+            </div>
+
+            <div
+              title={user?.name || "Super Admin"}
+              className="hidden h-9 w-9 items-center justify-center rounded-lg bg-jokko text-xs font-semibold text-white sm:flex"
+            >
+              {user?.name?.charAt(0).toUpperCase() || "A"}
+            </div>
+
+            <button
+              type="button"
+              onClick={logout}
+              aria-label="Se déconnecter"
+              title="Se déconnecter"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-sm font-medium text-slate-700 transition-colors duration-150 hover:border-red-200 hover:bg-red-50 hover:text-red-700 sm:px-3"
+            >
+              <LogOut size={16} strokeWidth={1.75} />
+              <span className="hidden sm:inline">Déconnexion</span>
+            </button>
           </div>
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-jokko text-sm font-extrabold text-white">
-            {user?.name?.charAt(0).toUpperCase() || "A"}
-          </div>
-          <button
-            type="button"
-            onClick={logout}
-            className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-4 py-2 text-sm font-bold transition hover:border-ink hover:bg-ink hover:text-white"
-          >
-            <LogOut size={15} />
-            <span className="hidden sm:inline">Déconnexion</span>
-          </button>
         </div>
-      </div>
+      </header>
 
       {emailStatus && !emailStatus.emailVerifiedAt && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-sun/60 bg-sun/15 px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <Mail size={19} className="mt-0.5 shrink-0" />
-            <div>
-              <p className="font-extrabold">L'adresse e-mail du Super Admin n'est pas vérifiée.</p>
-              <p className="mt-1 text-ink/75">Confirmez {emailStatus.email} pour sécuriser ce compte.</p>
+        <div className="mx-auto max-w-7xl px-4 pt-4 md:px-6">
+          <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2.5">
+              <Mail
+                size={18}
+                strokeWidth={1.75}
+                className="mt-0.5 shrink-0 text-amber-700"
+              />
+              <div>
+                <p className="font-semibold">
+                  L'adresse e-mail du Super Admin n'est pas vérifiée.
+                </p>
+                <p className="mt-0.5 text-xs text-amber-900">
+                  Confirmez {emailStatus.email} pour sécuriser ce compte.
+                </p>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={handleResendVerification}
+              disabled={resendingVerification}
+              className="shrink-0 rounded-lg bg-amber-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-amber-800 disabled:opacity-60"
+            >
+              {resendingVerification ? "Envoi..." : "Renvoyer le lien"}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={handleResendVerification}
-            disabled={resendingVerification}
-            className="shrink-0 rounded-full bg-ink px-5 py-2 font-bold text-white transition hover:bg-jokko-deep disabled:opacity-60"
-          >
-            {resendingVerification ? "Envoi..." : "Renvoyer le lien"}
-          </button>
         </div>
       )}
-    </header>
+    </>
   );
 }

@@ -1,4 +1,17 @@
-import { BarChart3, Building2, ChevronDown, Clock, CreditCard, KeyRound, LogOut, Menu, Settings, UserRound, X, Users, Wrench } from "lucide-react";
+import {
+  BarChart3,
+  Building2,
+  ChevronDown,
+  Clock,
+  CreditCard,
+  KeyRound,
+  LogOut,
+  Settings,
+  UserRound,
+  Users,
+  Wrench,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import Logo from "./public/Logo";
@@ -14,7 +27,11 @@ const superAdminLinks = [
 const settingsLinks = [
   { name: "Vue générale", path: "/admin/settings" },
   { name: "Maintenance", path: "/admin/settings/maintenance", icon: Wrench },
-  { name: "Période de grâce", path: "/admin/settings/subscription-grace-period", icon: Clock },
+  {
+    name: "Période de grâce",
+    path: "/admin/settings/subscription-grace-period",
+    icon: Clock,
+  },
   { name: "Utilisateurs", path: "/admin/settings/users", icon: Users },
   { name: "Sécurité du compte", path: "/admin/security", icon: KeyRound },
 ];
@@ -22,30 +39,43 @@ const settingsLinks = [
 function SidebarContent({ onClose }: { onClose?: () => void }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const [manualSettingsOpen, setManualSettingsOpen] = useState<boolean | null>(null);
-  const childIsActive = settingsLinks.some(
-    (item) => item.path !== "/admin/settings" && (location.pathname === item.path || location.pathname.startsWith(`${item.path}/`)),
+  const [manualSettingsOpen, setManualSettingsOpen] = useState<boolean | null>(
+    null,
   );
-  const settingsOpen = manualSettingsOpen ?? (childIsActive || location.pathname === "/admin/settings");
+  const childIsActive = settingsLinks.some(
+    (item) =>
+      item.path !== "/admin/settings" &&
+      (location.pathname === item.path ||
+        location.pathname.startsWith(`${item.path}/`)),
+  );
+  const settingsOpen =
+    manualSettingsOpen ??
+    (childIsActive || location.pathname === "/admin/settings");
   const logout = () => logoutSuperAdmin(navigate);
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-ink text-white">
-      <div className="shrink-0 flex items-start justify-between gap-3 border-b border-white/10 px-5 pb-5 pt-6">
+    <div className="flex h-full w-full flex-col overflow-hidden bg-ink font-brand text-white">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-4">
         <div>
-          <Logo variant="sur-encre" className="h-11 w-auto" />
-          <p className="mt-3 inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.2em] text-sun">
-            <span className="h-2 w-2 rounded-full bg-sun" /> Super admin
-          </p>
+          <Logo variant="sur-encre" className="h-9 w-auto" />
+          <p className="mt-1.5 text-xs font-medium text-sun">Super Admin</p>
         </div>
         {onClose && (
-          <button type="button" onClick={onClose} aria-label="Fermer le menu" className="rounded-lg p-2 text-white/80 hover:bg-white/10 md:hidden">
-            <X size={18} />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer le menu"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-white/80 transition-colors hover:bg-white/10 hover:text-white md:hidden"
+          >
+            <X size={18} strokeWidth={1.75} />
           </button>
         )}
       </div>
 
-      <nav className="flex-1 min-h-0 space-y-0.5 overflow-y-auto px-3 py-3">
+      <nav
+        aria-label="Navigation Super Admin"
+        className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-3"
+      >
         {superAdminLinks.map((link) => {
           const Icon = link.icon;
           return (
@@ -55,19 +85,27 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
               onClick={onClose}
               end={link.path === "/admin/dash"}
               className={({ isActive }) =>
-                `group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition ${
-                  isActive ? "bg-white/10 text-white" : "text-white/65 hover:bg-white/5 hover:text-white"
+                `group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
+                  isActive
+                    ? "bg-jokko text-white"
+                    : "text-white/75 hover:bg-white/8 hover:text-white"
                 }`
               }
             >
-              <Icon size={17} />
+              <Icon size={17} strokeWidth={1.75} />
               <span>{link.name}</span>
             </NavLink>
           );
         })}
 
         <div className="pt-1">
-          <div className="flex items-center rounded-xl transition">
+          <div
+            className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
+              location.pathname === "/admin/settings"
+                ? "bg-jokko text-white"
+                : "text-white/75 hover:bg-white/8 hover:text-white"
+            }`}
+          >
             <NavLink
               to="/admin/settings"
               onClick={() => {
@@ -75,34 +113,29 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
                 onClose?.();
               }}
               aria-expanded={settingsOpen}
-              className={({ isActive }) =>
-                `group flex flex-1 items-center gap-3 rounded-l-xl px-3 py-2 text-sm font-medium transition ${
-                  isActive || childIsActive
-                    ? "bg-white/10 text-white"
-                    : "text-white/65 hover:bg-white/5 hover:text-white"
-                }`
-              }
+              className="flex flex-1 items-center gap-2.5"
             >
-              <Settings size={17} />
+              <Settings size={17} strokeWidth={1.75} />
               <span>Paramètres</span>
             </NavLink>
             <button
               type="button"
               onClick={() => setManualSettingsOpen(!settingsOpen)}
-              aria-label={settingsOpen ? "Fermer les paramètres" : "Ouvrir les paramètres"}
+              aria-label={
+                settingsOpen ? "Fermer les paramètres" : "Ouvrir les paramètres"
+              }
               aria-expanded={settingsOpen}
-              className={`rounded-r-xl px-3 py-2 transition ${
-                childIsActive || location.pathname === "/admin/settings"
-                  ? "bg-white/10 text-white"
-                  : "text-white/65 hover:bg-white/5 hover:text-white"
-              }`}
+              className="rounded p-1 text-white/70 hover:text-white"
             >
-              <ChevronDown size={15} className={`transition-transform ${settingsOpen ? "rotate-180" : ""}`} />
+              <ChevronDown
+                size={14}
+                className={`transition-transform duration-150 ${settingsOpen ? "rotate-180" : ""}`}
+              />
             </button>
           </div>
 
           {settingsOpen && (
-            <div className="ml-5 mt-1 space-y-0.5 border-l border-white/15 pl-3">
+            <div className="ml-4 mt-1 space-y-0.5 border-l border-white/15 pl-3">
               {settingsLinks.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -112,12 +145,14 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
                     end={item.path === "/admin/settings"}
                     onClick={onClose}
                     className={({ isActive }) =>
-                      `flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition ${
-                        isActive ? "bg-white/10 text-sun" : "text-white/55 hover:bg-white/5 hover:text-white"
+                      `flex items-center gap-2 rounded-md px-2.5 py-1.5 text-sm transition-colors duration-150 ${
+                        isActive
+                          ? "bg-white/12 font-medium text-sun"
+                          : "text-white/70 hover:bg-white/8 hover:text-white"
                       }`
                     }
                   >
-                    {Icon && <Icon size={14} />}
+                    {Icon && <Icon size={14} strokeWidth={1.75} />}
                     <span>{item.name}</span>
                   </NavLink>
                 );
@@ -128,8 +163,12 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
       </nav>
 
       <div className="shrink-0 border-t border-white/10 p-3">
-        <button type="button" onClick={logout} className="flex w-full items-center gap-3 rounded-xl border border-white/20 px-3 py-2.5 text-sm font-semibold text-white/85 transition hover:border-white/40 hover:bg-white/10 hover:text-white">
-          <LogOut size={16} />
+        <button
+          type="button"
+          onClick={logout}
+          className="flex w-full items-center gap-2.5 rounded-lg border border-white/15 px-3 py-2 text-sm font-medium text-white/85 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
+        >
+          <LogOut size={16} strokeWidth={1.75} />
           <span>Déconnexion</span>
         </button>
       </div>
@@ -137,23 +176,30 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
   );
 }
 
-export default function SuperAdminSidebar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+export default function SuperAdminSidebar({
+  mobileOpen: controlledMobileOpen,
+  onMobileOpenChange,
+}: {
+  mobileOpen?: boolean;
+  onMobileOpenChange?: (open: boolean) => void;
+} = {}) {
+  const [internalMobileOpen, setInternalMobileOpen] = useState(false);
+  const mobileOpen = controlledMobileOpen ?? internalMobileOpen;
+  const setMobileOpen = onMobileOpenChange ?? setInternalMobileOpen;
 
   return (
     <>
-      <button type="button" aria-label="Ouvrir le menu" onClick={() => setMobileOpen(true)} className="fixed left-4 top-4 z-40 rounded-xl bg-ink p-3 text-white shadow-lg md:hidden">
-        <Menu size={20} />
-      </button>
-
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-hidden md:flex">
         <SidebarContent />
       </aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <div className="absolute left-0 top-0 h-screen w-64 overflow-hidden shadow-xl">
+          <div
+            className="absolute inset-0 bg-ink/50 backdrop-blur-[1px]"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="absolute left-0 top-0 h-dvh w-72 max-w-[85vw] overflow-hidden shadow-xl">
             <SidebarContent onClose={() => setMobileOpen(false)} />
           </div>
         </div>

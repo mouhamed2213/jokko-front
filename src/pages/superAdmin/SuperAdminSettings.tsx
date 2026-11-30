@@ -37,16 +37,16 @@ export default function SuperAdminSettings() {
           <Link
             key={path}
             to={path}
-            className="group flex items-start gap-4 rounded-3xl border border-ink/10 bg-paper p-5 shadow-sm transition hover:border-ink/20 hover:shadow-md"
+            className="group flex items-start gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300 hover:shadow-md"
           >
-            <div className="rounded-xl bg-ink/5 p-3 text-ink/75">
+            <div className="rounded-xl bg-ink/5 p-3 text-slate-700">
               <Icon size={21} />
             </div>
             <div className="min-w-0 flex-1">
               <h2 className="font-semibold text-ink">{title}</h2>
-              <p className="mt-1 text-sm leading-5 text-ink/60">{description}</p>
+              <p className="mt-1 text-sm leading-5 text-slate-600">{description}</p>
             </div>
-            <ChevronRight size={18} className="mt-1 shrink-0 text-ink/45 transition group-hover:translate-x-1" />
+            <ChevronRight size={18} className="mt-1 shrink-0 text-slate-600 transition group-hover:translate-x-1" />
           </Link>
         ))}
       </div>
