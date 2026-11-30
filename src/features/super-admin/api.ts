@@ -11,6 +11,10 @@ export const loginSuperAdmin = async (data: {
   return res.data;
 };
 
+export const logoutSuperAdminSession = async () => {
+  await adminApi.post("/auth/super-admin/logout");
+};
+
 export const getSuperAdminMe = async (): Promise<{
   id: number;
   name: string;

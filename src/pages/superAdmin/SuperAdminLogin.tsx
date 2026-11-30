@@ -19,8 +19,8 @@ export default function SuperAdminLogin() {
     e.preventDefault();
     setLoginLoading(true);
     try {
-      const res = await loginSuperAdmin({ email, password });
-      localStorage.setItem("sa_user", res.token);
+      await loginSuperAdmin({ email, password });
+      localStorage.removeItem("sa_user");
       toast.success("Connexion Super Admin réussie");
       navigate("/admin/dash");
     } catch (error: any) {

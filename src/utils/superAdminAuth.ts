@@ -1,11 +1,17 @@
 import type { NavigateFunction } from "react-router-dom";
+import { logoutSuperAdminSession } from "../features/super-admin/api";
 
 /**
  * Déconnexion unique du Super Admin.
- * Ne supprime QUE la session Super Admin ("sa_user") : une session boutique
- * ouverte dans le même navigateur ("token" / "user") n'est jamais touchée.
+ * Efface uniquement le cookie HttpOnly Super Admin ("jokko_sa_token") :
+ * une session boutique ouverte dans le même navigateur n'est jamais touchée.
  */
-export const logoutSuperAdmin = (navigate: NavigateFunction) => {
+export const logoutSuperAdmin = async (navigate: NavigateFunction) => {
+  try {
+    await logoutSuperAdminSession();
+  } catch {
+    // On redirige toujours même si le serveur est injoignable
+  }
   localStorage.removeItem("sa_user");
   navigate("/super-admin/login", { replace: true });
 };

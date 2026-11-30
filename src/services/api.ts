@@ -6,15 +6,10 @@ export const apiUrl =
     : "https://api.jokko-business.com/api/v1");
 
 // ── Espace boutique ───────────────────────────────────────────
-// Utilise UNIQUEMENT le token boutique ("token"), jamais celui du Super Admin.
+// L'authentification repose sur le cookie HttpOnly "jokko_token" envoyé automatiquement.
 export const api = axios.create({
   baseURL: apiUrl,
-});
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
+  withCredentials: true,
 });
 
 api.interceptors.response.use(
@@ -33,31 +28,34 @@ api.interceptors.response.use(
       window.location.href = "/";
     }
 
-    // Ignore login request errors to avoid redirect loops
-    const isLoginRequest = error.config?.url?.includes("/auth/login");
+    // Ne pas rediriger en boucle sur les endpoints de connexion / vérification de session
+    const url = error.config?.url || "";
+    const isAuthProbe =
+      url.includes("/auth/login") ||
+      url.includes("/auth/session") ||
+      url.includes("/auth/logout");
 
     if (
-      (!isLoginRequest && status === 401) ||
+      (!isAuthProbe && status === 401) ||
       (status === 403 && code === "ACCOUNT_DISABLED")
     ) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
-      window.location.href = "/login";
+      localStorage.removeItem("shopLogo");
+      localStorage.removeItem("shopName");
+      if (window.location.pathname !== "/login") {
+        window.location.href = "/login";
+      }
     }
     return Promise.reject(error);
   },
 );
 
 // ── Espace Super Admin ────────────────────────────────────────
-// Utilise UNIQUEMENT le token Super Admin ("sa_user"), jamais celui d'une boutique.
+// L'authentification repose sur le cookie HttpOnly séparé "jokko_sa_token".
 export const adminApi = axios.create({
   baseURL: apiUrl,
-});
-
-adminApi.interceptors.request.use((config) => {
-  const token = localStorage.getItem("sa_user");
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
+  withCredentials: true,
 });
 
 adminApi.interceptors.response.use(
@@ -65,14 +63,17 @@ adminApi.interceptors.response.use(
   (error) => {
     const status = error.response?.status;
 
-    // Un mauvais mot de passe au login ne doit pas recharger la page
-    const isLoginRequest = error.config?.url?.includes(
-      "/auth/super-admin/login",
-    );
+    const url = error.config?.url || "";
+    const isAuthProbe =
+      url.includes("/auth/super-admin/login") ||
+      url.includes("/auth/super-admin/logout") ||
+      url.includes("/super-admin/me");
 
-    if (!isLoginRequest && status === 401) {
+    if (!isAuthProbe && status === 401) {
       localStorage.removeItem("sa_user");
-      window.location.href = "/super-admin/login";
+      if (window.location.pathname !== "/super-admin/login") {
+        window.location.href = "/super-admin/login";
+      }
     }
     return Promise.reject(error);
   },

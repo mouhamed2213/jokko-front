@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAuth } from "../contexts/AuthContext";
 import { apiUrl } from "../services/api";
 import { getProducts } from "../services/index";
 
@@ -19,6 +20,7 @@ type NotificationState = {
 const API_URL = import.meta.env.VITE_API_URL || `${apiUrl}`;
 
 export function useNotifications() {
+  const { user } = useAuth();
   const [alerts, setAlerts] = useState<NotificationState>({
     lowStock: [],
     outOfStock: [],
@@ -59,15 +61,14 @@ export function useNotifications() {
   }, []);
 
   const connect = useCallback(() => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
+    if (!user) return;
 
     if (eventSourceRef.current) {
       eventSourceRef.current.close();
     }
 
     const url = `${API_URL}/notifications/stream`;
-    const es = new EventSource(`${url}?token=${token}`);
+    const es = new EventSource(url, { withCredentials: true });
     eventSourceRef.current = es;
 
     es.addEventListener("connected", () => {
@@ -91,7 +92,7 @@ export function useNotifications() {
         connect();
       }, 5000);
     };
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     loadInitialAlerts();

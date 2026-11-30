@@ -6,6 +6,7 @@ import {
   notifyAuthUserUpdated,
   useAuth,
 } from "../contexts/AuthContext";
+import { getShopSession } from "../features/auth/api";
 import { invalidateSubscriptionCache } from "../hooks/useSubscription";
 import { api } from "../services/api";
 import { login } from "../services/index";
@@ -13,27 +14,33 @@ import AuthShell from "../components/public/AuthShell";
 
 export default function Login() {
   const navigate = useNavigate();
-  const { refreshUser } = useAuth();
+  const { setAuthUser } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-
   useEffect(() => {
-    if (localStorage.getItem("token")) navigate("/dashboard", { replace: true });
-  }, [navigate]);
+    let active = true;
+    getShopSession()
+      .then((sessionUser) => {
+        if (!active) return;
+        setAuthUser(sessionUser);
+        navigate("/dashboard", { replace: true });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [navigate, setAuthUser]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
       const res = await login({ email, password });
-      localStorage.setItem("token", res.token);
-      localStorage.setItem("user", JSON.stringify(res.user));
-      localStorage.setItem("shopName", res.user.shopName || "Jokko Business");
       invalidateSubscriptionCache();
-      refreshUser();
+      setAuthUser(res.user);
       notifyAuthUserUpdated();
 
       // Charger le logo de la boutique après connexion

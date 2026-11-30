@@ -773,18 +773,17 @@ function SidebarContent({
     try {
       const res = await switchShop({ targetShopId, password });
       invalidateSubscriptionCache();
-      const tokenPayload = JSON.parse(atob(res.token.split(".")[1]));
+      localStorage.removeItem("token");
 
-      localStorage.setItem("token", res.token);
       const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
-      localStorage.setItem(
-        "user",
-        JSON.stringify({
-          ...currentUser,
-          shopId: tokenPayload.shopId,
-          role: tokenPayload.role,
-        }),
-      );
+      const nextUser = {
+        ...currentUser,
+        ...(res.user || {}),
+      };
+      localStorage.setItem("user", JSON.stringify(nextUser));
+      if (nextUser.shopName) {
+        localStorage.setItem("shopName", nextUser.shopName);
+      }
 
       try {
         const shopRes = await api.get("/shop/settings");

@@ -2,46 +2,98 @@ import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 
 import { Navigate } from "react-router-dom";
-import { SuperAdminContext, type SuperAdminProfile } from "../hooks/useSuperAdmin";
+import { useAuth } from "../contexts/AuthContext";
+import { getShopSession } from "../features/auth/api";
+import {
+  SuperAdminContext,
+  type SuperAdminProfile,
+} from "../hooks/useSuperAdmin";
 import { getSuperAdminMe } from "../services";
-import { getStoredUser } from "../types/auth";
 type Props = {
   children: React.ReactNode;
 };
+
+type SessionState = "checking" | "valid" | "invalid" | "error";
 
 export default function ProtectedRoute({
   children,
 }: {
   children: ReactElement;
 }) {
-  const token = localStorage.getItem("token");
+  const { user, setAuthUser } = useAuth();
+  const [state, setState] = useState<SessionState>(user ? "valid" : "checking");
+  const [attempt, setAttempt] = useState(0);
 
-  if (!token) {
-    return <Navigate to="/login" />;
+  useEffect(() => {
+    let cancelled = false;
+
+    getShopSession()
+      .then((sessionUser) => {
+        if (cancelled) return;
+        setAuthUser(sessionUser);
+        setState("valid");
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        const status = error?.response?.status;
+        if (status === 401 || status === 403) {
+          setAuthUser(null);
+          setState("invalid");
+        } else if (!user) {
+          setState("error");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt, setAuthUser]);
+
+  if (state === "invalid") {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (state === "checking") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-600">
+        Vérification de la session...
+      </div>
+    );
+  }
+
+  if (state === "error") {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-slate-50 text-sm text-slate-600">
+        <p>Impossible de vérifier la session. Vérifiez votre connexion.</p>
+        <button
+          type="button"
+          onClick={() => {
+            setState("checking");
+            setAttempt((n) => n + 1);
+          }}
+          className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+        >
+          Réessayer
+        </button>
+      </div>
+    );
   }
 
   return children;
 }
 
-
-type SessionState = "checking" | "valid" | "invalid" | "error";
-
 export function SuperAdminGuard({ children }: Props) {
-  const hasToken = !!localStorage.getItem("sa_user");
-  const [state, setState] = useState<SessionState>(
-    hasToken ? "checking" : "invalid",
-  );
+  const [state, setState] = useState<SessionState>("checking");
   const [attempt, setAttempt] = useState(0);
   const [admin, setAdmin] = useState<SuperAdminProfile | null>(null);
 
   useEffect(() => {
-    if (!hasToken) return;
-
     let cancelled = false;
 
     getSuperAdminMe()
       .then((profile) => {
         if (cancelled) return;
+        localStorage.removeItem("sa_user");
         setAdmin(profile);
         setState("valid");
       })
@@ -49,7 +101,6 @@ export function SuperAdminGuard({ children }: Props) {
         if (cancelled) return;
         const status = error?.response?.status;
         if (status === 401 || status === 403) {
-          // Token falsifié, expiré ou compte supprimé : on nettoie la session
           localStorage.removeItem("sa_user");
           setState("invalid");
         } else {
@@ -61,9 +112,9 @@ export function SuperAdminGuard({ children }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [hasToken, attempt]);
+  }, [attempt]);
 
-  if (!hasToken || state === "invalid") {
+  if (state === "invalid") {
     return <Navigate to="/super-admin/login" replace />;
   }
 
@@ -99,7 +150,7 @@ export function SuperAdminGuard({ children }: Props) {
 }
 
 export function SubscriptionGuard({ children }: Props) {
-  const user = getStoredUser();
+  const { user } = useAuth();
   if (!user) {
     return <Navigate to="/login" replace />;
   }

@@ -1,10 +1,20 @@
 import { adminApi, api } from "../../services/api";
+import type { AuthUser } from "../../types/auth";
 
 export const SUPPORT_EMAIL = "contact@jokko-business.com";
 
 export const login = async (data: { email: string; password: string }) => {
   const res = await api.post("/auth/login", data);
   return res.data;
+};
+
+export const logoutShopSession = async () => {
+  await api.post("/auth/logout");
+};
+
+export const getShopSession = async (): Promise<AuthUser> => {
+  const res = await api.get("/auth/session");
+  return res.data.user;
 };
 
 export const registerShop = async (payload: any) => {

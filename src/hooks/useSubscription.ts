@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { getSubscription } from "../features/shops/api";
+import { getStoredUser } from "../types/auth";
 import type { SubscriptionInfo } from "../types/index";
 
 const CACHE_TTL_MS = 60_000;
@@ -15,9 +16,10 @@ let inflightRequest: { key: string; promise: Promise<SubscriptionInfo> } | null 
   null;
 
 function getCacheKey(): string {
-  const token = localStorage.getItem("token") ?? "";
-  const shopId = localStorage.getItem("activeShopId") ?? "";
-  return `${shopId}:${token.slice(-16)}`;
+  const user = getStoredUser();
+  const shopId = user?.shopId ?? localStorage.getItem("activeShopId") ?? "";
+  const userId = user?.id ?? "";
+  return `${shopId}:${userId}`;
 }
 
 export function invalidateSubscriptionCache() {

@@ -131,7 +131,7 @@ function getSubscriptionAlert(
 export default function Header() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, logout: authLogout } = useAuth();
   const { subscription } = useSubscription();
   const [emailStatus, setEmailStatus] = useState<AccountEmailStatus | null>(
     null,
@@ -170,10 +170,9 @@ export default function Header() {
 
   const alertConfig = getSubscriptionAlert(subscription);
 
-  const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/login");
+  const logout = async () => {
+    await authLogout();
+    navigate("/login", { replace: true });
   };
 
   return (
