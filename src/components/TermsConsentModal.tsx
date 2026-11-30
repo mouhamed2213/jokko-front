@@ -110,7 +110,7 @@ export default function TermsConsentModal() {
           type="button"
           onClick={handleAccept}
           disabled={submitting || !checked}
-          className="mt-5 w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-5 w-full rounded-xl bg-jokko px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-jokko-deep disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitting ? "Enregistrement..." : "Accepter et continuer"}
         </button>

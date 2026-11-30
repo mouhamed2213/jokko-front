@@ -89,7 +89,7 @@ export function SupplierDebtPaymentCard({
           </p>
         </div>
         <button type="button" onClick={onClose}>
-          <X size={20} className="text-gray-400" />
+          <X size={20} className="text-slate-600" />
         </button>
       </div>
 
@@ -100,12 +100,12 @@ export function SupplierDebtPaymentCard({
               Montant à payer (FCFA)
             </label>
             <input
-              type="number"
+              type="number" inputMode="numeric"
               min={1}
               max={debt.remaining}
               value={payAmount}
               onChange={(e) => setPayAmount(e.target.value)}
-              className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-jokko"
             />
           </div>
         )}
@@ -134,7 +134,7 @@ export function SupplierDebtPaymentCard({
             type="text"
             value={payNote}
             onChange={(e) => setPayNote(e.target.value)}
-            className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500"
+            className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-jokko"
             placeholder="Ex: Règlement partiel..."
           />
         </div>
@@ -144,7 +144,7 @@ export function SupplierDebtPaymentCard({
             type="button"
             onClick={handlePayment}
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-jokko py-2.5 text-sm font-medium text-white hover:bg-jokko-deep disabled:opacity-60"
           >
             {!submitting && <Check size={15} />}
             {submitting ? "Paiement..." : "Confirmer le paiement"}

@@ -232,7 +232,7 @@ export function InvoiceEditModal({
             </p>
           </div>
           <button type="button" onClick={onClose}>
-            <X size={20} className="text-gray-400 hover:text-gray-600" />
+            <X size={20} className="text-slate-600 hover:text-gray-600" />
           </button>
         </div>
 
@@ -246,7 +246,7 @@ export function InvoiceEditModal({
               onChange={(e) =>
                 setEditClientId(e.target.value ? Number(e.target.value) : "")
               }
-              className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-jokko"
             >
               <option value="">— Aucun —</option>
               {clients.map((c) => (
@@ -264,7 +264,7 @@ export function InvoiceEditModal({
               type="text"
               value={editCustomerName}
               onChange={(e) => setEditCustomerName(e.target.value)}
-              className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-jokko"
               placeholder="Nom du client"
             />
           </div>
@@ -272,7 +272,7 @@ export function InvoiceEditModal({
 
         {/* Lignes articles */}
         <div className="mb-4">
-          <p className="text-xs font-semibold uppercase text-gray-400 mb-2">
+          <p className="text-xs font-semibold uppercase text-slate-600 mb-2">
             Articles
           </p>
           <div className="space-y-2">
@@ -303,11 +303,11 @@ export function InvoiceEditModal({
                       <option value="PIECE">Pièce</option>
                     </select>
                   ) : (
-                    <span className="ml-2 text-xs text-slate-400">Pièce</span>
+                    <span className="ml-2 text-xs text-slate-600">Pièce</span>
                   )}
                 </div>
                 <input
-                  type="number"
+                  type="number" inputMode="numeric"
                   min={1}
                   value={it.quantity}
                   onChange={(e) =>
@@ -317,10 +317,10 @@ export function InvoiceEditModal({
                       Number(e.target.value),
                     )
                   }
-                  className="w-20 rounded-lg border border-gray-300 px-2 py-1.5 text-sm text-right outline-none focus:border-emerald-500"
+                  className="w-20 rounded-lg border border-gray-300 px-2 py-1.5 text-sm text-right outline-none focus:border-jokko"
                 />
                 <input
-                  type="number"
+                  type="number" inputMode="numeric"
                   min={0}
                   value={it.unitPrice}
                   onChange={(e) =>
@@ -330,7 +330,7 @@ export function InvoiceEditModal({
                       Number(e.target.value),
                     )
                   }
-                  className="w-28 rounded-lg border border-gray-300 px-2 py-1.5 text-sm text-right outline-none focus:border-emerald-500"
+                  className="w-28 rounded-lg border border-gray-300 px-2 py-1.5 text-sm text-right outline-none focus:border-jokko"
                 />
                 <span className="w-24 text-right text-sm font-semibold">
                   {formatMoney(it.quantity * it.unitPrice)}
@@ -345,7 +345,7 @@ export function InvoiceEditModal({
               </div>
             ))}
             {editItems.length === 0 && (
-              <p className="text-sm text-gray-400 italic">
+              <p className="text-sm text-slate-600 italic">
                 Aucun article — ajoutez-en un ci-dessous.
               </p>
             )}
@@ -360,7 +360,7 @@ export function InvoiceEditModal({
               <select
                 value={editAddProductId}
                 onChange={(e) => setEditAddProductId(Number(e.target.value))}
-                className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-jokko"
               >
                 <option value={0}>— Choisir un produit —</option>
                 {products.map((p) => (
@@ -373,11 +373,11 @@ export function InvoiceEditModal({
             <div className="w-24">
               <label className="mb-1 block text-xs text-gray-500">Qté</label>
               <input
-                type="number"
+                type="number" inputMode="numeric"
                 min={1}
                 value={editAddQty}
                 onChange={(e) => setEditAddQty(Number(e.target.value))}
-                className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-jokko"
               />
             </div>
             <button
@@ -398,7 +398,7 @@ export function InvoiceEditModal({
             type="text"
             value={editNote}
             onChange={(e) => setEditNote(e.target.value)}
-            className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500"
+            className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-jokko"
           />
         </div>
 
@@ -414,7 +414,7 @@ export function InvoiceEditModal({
             type="button"
             onClick={handleUpdateSale}
             disabled={submitting}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-3 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60 transition"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-jokko py-3 text-sm font-medium text-white hover:bg-jokko-deep disabled:opacity-60 transition"
           >
             {!submitting && <Check size={15} />}
             {submitting

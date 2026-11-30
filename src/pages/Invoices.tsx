@@ -223,7 +223,7 @@ export default function Invoices() {
           <div className="relative flex-1 min-w-50">
             <Search
               size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600"
             />
             <input
               type="text"
@@ -233,7 +233,7 @@ export default function Invoices() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full rounded-xl border border-gray-300 py-2.5 pl-9 pr-4 text-sm outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-gray-300 py-2.5 pl-9 pr-4 text-sm outline-none focus:border-jokko"
             />
           </div>
           <select
@@ -242,7 +242,7 @@ export default function Invoices() {
               setStatus(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500"
+            className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-jokko"
           >
             <option value="">Tous statuts</option>
             <option value="PAID">Payées</option>
@@ -255,7 +255,7 @@ export default function Invoices() {
               setPaymentMethodFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500"
+            className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-jokko"
           >
             <option value="">Tous paiements</option>
             <option value="MIXED">Paiement mixte</option>
@@ -287,7 +287,7 @@ export default function Invoices() {
                   setDateFrom(e.target.value);
                   setPage(1);
                 }}
-                className="rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                className="rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-jokko"
               />
             </div>
             <div>
@@ -301,7 +301,7 @@ export default function Invoices() {
                   setDateTo(e.target.value);
                   setPage(1);
                 }}
-                className="rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                className="rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-jokko"
               />
             </div>
             {(dateFrom || dateTo) && (
@@ -375,11 +375,11 @@ export default function Invoices() {
       <p className="text-sm text-gray-500">{total} facture(s)</p>
 
       {loading ? (
-        <div className="rounded-2xl bg-white p-8 text-center text-gray-400">
+        <div className="rounded-2xl bg-white p-8 text-center text-slate-600">
           Chargement...
         </div>
       ) : !invoices.length ? (
-        <div className="rounded-2xl bg-white p-8 text-center text-gray-400">
+        <div className="rounded-2xl bg-white p-8 text-center text-slate-600">
           Aucune facture trouvée.
         </div>
       ) : (
@@ -417,7 +417,7 @@ export default function Invoices() {
                     <p className="font-bold text-slate-900">
                       {formatMoney(invoice.totalAmount)}
                     </p>
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-slate-600">
                       Payé :{" "}
                       <span className="text-emerald-600 font-medium">
                         {formatMoney(invoice.paidAmount)}
@@ -463,7 +463,7 @@ export default function Invoices() {
                               <p className="font-medium flex items-center gap-1.5">
                                 Format A4
                               </p>
-                              <p className="text-xs text-gray-400">
+                              <p className="text-xs text-slate-600">
                                 Facture professionnelle
                               </p>
                             </div>
@@ -479,7 +479,7 @@ export default function Invoices() {
                             <Printer size={13} />
                             <div className="text-left">
                               <p className="font-medium">Ticket thermique</p>
-                              <p className="text-xs text-gray-400">
+                              <p className="text-xs text-slate-600">
                                 Imprimante 80mm
                               </p>
                             </div>
@@ -509,7 +509,7 @@ export default function Invoices() {
                           }}
                           className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-white transition ${
                             cashOpen
-                              ? "bg-emerald-600 hover:bg-emerald-700"
+                              ? "bg-jokko hover:bg-jokko-deep"
                               : "bg-gray-400 cursor-not-allowed"
                           }`}
                         >
@@ -536,7 +536,7 @@ export default function Invoices() {
         <span className="text-sm text-gray-500">
           Page <strong className="text-slate-900">{page}</strong> sur{" "}
           <strong className="text-slate-900">{totalPages}</strong>
-          <span className="ml-2 text-gray-400">({total} au total)</span>
+          <span className="ml-2 text-slate-600">({total} au total)</span>
         </span>
         <button
           onClick={() => setPage((p) => Math.min(totalPages, p + 1))}

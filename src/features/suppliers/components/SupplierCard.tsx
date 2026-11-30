@@ -110,7 +110,7 @@ export function SupplierCard({
               }}
               className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-white transition ${
                 cashOpen
-                  ? "bg-emerald-600 hover:bg-emerald-700"
+                  ? "bg-jokko hover:bg-jokko-deep"
                   : "bg-gray-400 cursor-not-allowed"
               }`}
             >
@@ -132,7 +132,7 @@ export function SupplierCard({
           </button>
           <button
             onClick={onToggleExpand}
-            className="text-gray-400 hover:text-gray-600"
+            className="text-slate-600 hover:text-gray-600"
           >
             {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
           </button>
@@ -144,19 +144,19 @@ export function SupplierCard({
         <div className="border-t bg-slate-50 px-5 py-4 space-y-4">
           <div className="grid grid-cols-3 gap-3 text-center text-sm">
             <div className="rounded-xl bg-white p-3">
-              <p className="text-xs text-gray-400">Total achats</p>
+              <p className="text-xs text-slate-600">Total achats</p>
               <p className="font-bold text-slate-900">
                 {formatMoney((s as any).totalPurchases ?? 0)}
               </p>
             </div>
             <div className="rounded-xl bg-white p-3">
-              <p className="text-xs text-gray-400">Total payé</p>
+              <p className="text-xs text-slate-600">Total payé</p>
               <p className="font-bold text-emerald-700">
                 {formatMoney((s as any).totalPaid ?? 0)}
               </p>
             </div>
             <div className="rounded-xl bg-white p-3">
-              <p className="text-xs text-gray-400">Reste dû</p>
+              <p className="text-xs text-slate-600">Reste dû</p>
               <p
                 className={`font-bold ${
                   (s.totalDebt ?? 0) > 0 ? "text-red-600" : "text-emerald-600"
@@ -196,11 +196,11 @@ export function SupplierCard({
                     Montant total (FCFA) *
                   </label>
                   <input
-                    type="number"
+                    type="number" inputMode="numeric"
                     min="1"
                     value={debtTotal}
                     onChange={(e) => setDebtTotal(e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-emerald-500"
+                    className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-jokko"
                     placeholder="Ex: 100000"
                   />
                 </div>
@@ -209,11 +209,11 @@ export function SupplierCard({
                     Acompte versé (FCFA)
                   </label>
                   <input
-                    type="number"
+                    type="number" inputMode="numeric"
                     min="0"
                     value={debtPaid}
                     onChange={(e) => setDebtPaid(e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-emerald-500"
+                    className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-jokko"
                     placeholder="0"
                   />
                 </div>
@@ -225,7 +225,7 @@ export function SupplierCard({
                     type="text"
                     value={debtNote}
                     onChange={(e) => setDebtNote(e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-emerald-500"
+                    className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-jokko"
                     placeholder="Ex: Tissu, farine..."
                   />
                 </div>
@@ -261,7 +261,7 @@ export function SupplierCard({
           {/* Liste des dettes */}
           {s.supplierDebts?.length ? (
             <div>
-              <p className="text-xs font-semibold uppercase text-gray-400 mb-2">
+              <p className="text-xs font-semibold uppercase text-slate-600 mb-2">
                 Dettes ({s.supplierDebts.length})
               </p>
               <div className="space-y-2">
@@ -274,7 +274,7 @@ export function SupplierCard({
                       <p className="text-sm font-medium text-slate-800">
                         Total : {formatMoney(d.totalAmount)}
                         {d.note && (
-                          <span className="ml-2 text-xs text-gray-400">
+                          <span className="ml-2 text-xs text-slate-600">
                             — {d.note}
                           </span>
                         )}
@@ -321,7 +321,7 @@ export function SupplierCard({
                           }}
                           className={`flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-medium text-white transition ${
                             cashOpen
-                              ? "bg-emerald-600 hover:bg-emerald-700"
+                              ? "bg-jokko hover:bg-jokko-deep"
                               : "bg-gray-400 cursor-not-allowed"
                           }`}
                         >
@@ -334,7 +334,7 @@ export function SupplierCard({
               </div>
             </div>
           ) : (
-            <p className="text-sm text-gray-400">Aucune dette enregistrée.</p>
+            <p className="text-sm text-slate-600">Aucune dette enregistrée.</p>
           )}
         </div>
       )}

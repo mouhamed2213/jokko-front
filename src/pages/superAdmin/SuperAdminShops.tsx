@@ -391,7 +391,7 @@ export default function SuperAdminShops() {
             <h3 className="mb-1 text-lg font-bold text-ink">Prolonger l'abonnement</h3>
             <p className="mb-5 text-sm text-ink/60">Boutique : <span className="font-medium text-ink/75">{renewalShop.name}</span></p>
             <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-ink/45">Nombre de jours</label>
-            <input type="number" min={1} step={1} value={renewalDays} onChange={(event) => setRenewalDays(Number(event.target.value))} className="mb-2 w-full rounded-xl border border-ink/10 px-3 py-2.5 text-sm text-ink/75 outline-none focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15" />
+            <input type="number" inputMode="numeric" min={1} step={1} value={renewalDays} onChange={(event) => setRenewalDays(Number(event.target.value))} className="mb-2 w-full rounded-xl border border-ink/10 px-3 py-2.5 text-sm text-ink/75 outline-none focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15" />
             <p className="mb-5 text-xs text-ink/45">Fin actuelle : {renewalShop.subscription?.endDate ? new Date(renewalShop.subscription.endDate).toLocaleDateString("fr-FR") : "—"}</p>
             <div className="flex gap-2">
               <button type="button" disabled={renewing} onClick={() => setRenewalShop(null)} className="flex-1 rounded-full border border-ink/10 px-4 py-2.5 text-sm text-ink/75 hover:bg-ink/5 disabled:opacity-50">Annuler</button>

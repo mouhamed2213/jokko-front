@@ -283,7 +283,7 @@ export default function Register() {
                 Téléphone *
               </label>
               <input
-                type="tel"
+                type="tel" inputMode="tel"
                 placeholder="77 000 00 00"
                 className={`w-full rounded-xl border px-4 py-3 outline-none transition focus:ring-2 ${
                   errors.phone
@@ -341,7 +341,7 @@ export default function Register() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-gray-600"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -375,7 +375,7 @@ export default function Register() {
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-gray-600"
                 >
                   {showConfirmPassword ? (
                     <EyeOff size={18} />
@@ -439,7 +439,7 @@ export default function Register() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-gray-400">
+        <p className="mt-6 text-center text-xs text-slate-600">
           Déjà un compte ?{" "}
           <Link
             to="/login"

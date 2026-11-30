@@ -87,7 +87,7 @@ export function InvoicePaymentCard({
           </p>
         </div>
         <button type="button" onClick={onClose}>
-          <X size={20} className="text-gray-400 hover:text-gray-600" />
+          <X size={20} className="text-slate-600 hover:text-gray-600" />
         </button>
       </div>
 
@@ -98,12 +98,12 @@ export function InvoicePaymentCard({
               Montant reçu (FCFA)
             </label>
             <input
-              type="number"
+              type="number" inputMode="numeric"
               min={1}
               max={invoice.remaining}
               value={payAmount}
               onChange={(e) => setPayAmount(e.target.value)}
-              className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-jokko"
             />
           </div>
         )}
@@ -132,7 +132,7 @@ export function InvoicePaymentCard({
             type="text"
             value={payNote}
             onChange={(e) => setPayNote(e.target.value)}
-            className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500"
+            className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-jokko"
             placeholder="Ex: Versement espèces..."
           />
         </div>
@@ -142,7 +142,7 @@ export function InvoicePaymentCard({
             type="button"
             onClick={handlePayment}
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60 transition"
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-jokko py-2.5 text-sm font-medium text-white hover:bg-jokko-deep disabled:opacity-60 transition"
           >
             {!submitting && <Check size={15} />}
             {submitting ? "Enregistrement..." : "Confirmer le paiement"}

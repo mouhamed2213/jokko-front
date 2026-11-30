@@ -13,7 +13,7 @@ export function ClosureSummaryCard({
 }: ClosureSummaryCardProps) {
   return (
     <div className="rounded-2xl bg-white shadow-sm overflow-hidden">
-      <div className="bg-emerald-600 px-6 py-4 flex items-center justify-between">
+      <div className="bg-jokko px-6 py-4 flex items-center justify-between">
         <h3 className="flex items-center gap-2 text-lg font-bold text-white">
           <BarChart3 size={20} /> Rapport de clôture
         </h3>
@@ -75,7 +75,7 @@ export function ClosureSummaryCard({
         </div>
         {summary.paymentMethodSummary?.length > 0 && (
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-3">
               Répartition par moyen de paiement
             </p>
             <div className="space-y-2">
@@ -92,7 +92,7 @@ export function ClosureSummaryCard({
                         <p className={`font-semibold text-sm ${config.text}`}>
                           {config.name}
                         </p>
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-slate-600">
                           +{formatMoney(m.totalIn)} entré
                           {m.totalOut > 0
                             ? ` • -${formatMoney(m.totalOut)} sorti`
@@ -115,7 +115,7 @@ export function ClosureSummaryCard({
             </div>
           </div>
         )}
-        <p className="text-xs text-gray-400 text-center">
+        <p className="text-xs text-slate-600 text-center">
           {summary.transactionCount} transaction(s) • {summary.openedBy}
         </p>
       </div>

@@ -161,7 +161,7 @@ export default function Clients() {
   }
   if (loading)
     return (
-      <div className="rounded-2xl bg-white p-8 text-center text-gray-400">
+      <div className="rounded-2xl bg-white p-8 text-center text-slate-600">
         Chargement...
       </div>
     );
@@ -194,14 +194,14 @@ export default function Clients() {
         <div className="relative flex-1 min-w-50">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600"
           />
           <input
             type="text"
             placeholder="Rechercher un client..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl border border-gray-300 py-2.5 pl-9 pr-4 text-sm outline-none focus:border-emerald-500"
+            className="w-full rounded-xl border border-gray-300 py-2.5 pl-9 pr-4 text-sm outline-none focus:border-jokko"
           />
         </div>
         <button
@@ -213,7 +213,7 @@ export default function Clients() {
           className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white transition ${
             isLimitCustomerReached
               ? "bg-amber-600 hover:bg-amber-700 shadow-sm" // Style si limite atteinte
-              : "bg-emerald-600 hover:bg-emerald-700" // Style normal
+              : "bg-jokko hover:bg-jokko-deep" // Style normal
           }`}
         >
           {isLimitCustomerReached ? <Lock size={16} /> : <Plus size={16} />}
@@ -255,7 +255,7 @@ export default function Clients() {
                 setEditingId(null);
               }}
             >
-              <X size={20} className="text-gray-400" />
+              <X size={20} className="text-slate-600" />
             </button>
           </div>
           <form
@@ -298,7 +298,7 @@ export default function Clients() {
                   onChange={(e) =>
                     setForm((p) => ({ ...p, [key]: e.target.value }))
                   }
-                  className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500"
+                  className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
                   placeholder={placeholder}
                 />
               </div>
@@ -307,7 +307,7 @@ export default function Clients() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="rounded-xl bg-jokko px-6 py-3 text-sm font-medium text-white hover:bg-jokko-deep disabled:opacity-60"
               >
                 {submitting
                   ? "Enregistrement..."
@@ -336,7 +336,7 @@ export default function Clients() {
 
       {/* Liste clients */}
       {!clients.length ? (
-        <div className="rounded-2xl bg-white p-8 text-center text-gray-400">
+        <div className="rounded-2xl bg-white p-8 text-center text-slate-600">
           {search
             ? `Aucun client pour "${search}"`
             : "Aucun client enregistré."}
@@ -440,7 +440,7 @@ export default function Clients() {
                 </p>
               </div>
               <button onClick={() => setHistoryClient(null)}>
-                <X size={20} className="text-gray-400" />
+                <X size={20} className="text-slate-600" />
               </button>
             </div>
             <div className="space-y-3 p-6">
@@ -456,7 +456,7 @@ export default function Clients() {
                     setHistoryPage(1);
                     void loadHistory(historyClient, 1, nextStatus);
                   }}
-                  className="rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                  className="rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-jokko"
                 >
                   <option value="">Tous les statuts</option>
                   <option value="PAID">Payées</option>
@@ -465,9 +465,9 @@ export default function Clients() {
                 </select>
               </div>
               {historyLoading ? (
-                <p className="py-8 text-center text-gray-400">Chargement...</p>
+                <p className="py-8 text-center text-slate-600">Chargement...</p>
               ) : !historySales.length ? (
-                <p className="py-8 text-center text-gray-400">
+                <p className="py-8 text-center text-slate-600">
                   Aucun achat enregistré.
                 </p>
               ) : (

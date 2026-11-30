@@ -27,7 +27,7 @@ export function HighlightedProductBanner({
         <button
           type="button"
           onClick={onClear}
-          className="text-gray-400 hover:text-gray-600"
+          className="text-slate-600 hover:text-gray-600"
         >
           <X size={16} />
         </button>
@@ -68,7 +68,7 @@ export function HighlightedProductBanner({
           <div className="flex gap-2">
             <button
               onClick={() => onStockEntry(product)}
-              className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-700"
+              className="flex items-center gap-1.5 rounded-xl bg-jokko px-3 py-2 text-xs font-medium text-white hover:bg-jokko-deep"
             >
               <Plus size={13} /> Entrée
             </button>

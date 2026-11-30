@@ -89,7 +89,7 @@ export default function Login() {
 
         <p className="mt-4 text-center text-sm"><Link to="/forgot-password" className="font-medium text-jokko hover:underline">Mot de passe oublié ?</Link></p>
 
-        <p className="mt-6 text-center text-xs text-gray-400">
+        <p className="mt-6 text-center text-xs text-slate-600">
           Vous n'avez pas de compte ?{" "}
           <Link
             to="/register"

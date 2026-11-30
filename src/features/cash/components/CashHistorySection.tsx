@@ -50,12 +50,12 @@ export function CashHistorySection({
         <h3 className="text-lg font-bold text-slate-900">
           Historique journalier
         </h3>
-        <span className="text-sm text-gray-400">
+        <span className="text-sm text-slate-600">
           {historyTotal} session(s)
         </span>
       </div>
       {!history.length ? (
-        <p className="text-sm text-gray-400">Aucun historique disponible.</p>
+        <p className="text-sm text-slate-600">Aucun historique disponible.</p>
       ) : (
         <div className="space-y-3">
           {history.map((session) => (
@@ -93,7 +93,7 @@ export function CashHistorySection({
                       {session.status === "OPEN" ? "En cours" : "Clôturée"}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-400 mt-0.5">
+                  <p className="text-xs text-slate-600 mt-0.5">
                     Ouvert{" "}
                     {new Date(session.openedAt).toLocaleTimeString("fr-FR", {
                       hour: "2-digit",
@@ -110,7 +110,7 @@ export function CashHistorySection({
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="text-right text-sm">
-                    <p className="text-gray-400 text-xs">Ouverture</p>
+                    <p className="text-slate-600 text-xs">Ouverture</p>
                     <p className="font-medium">
                       {formatMoney(session.openingAmount)}
                     </p>
@@ -128,7 +128,7 @@ export function CashHistorySection({
                     </p>
                   </div>
                   <div className="text-right text-sm">
-                    <p className="text-gray-400 text-xs">Clôture</p>
+                    <p className="text-slate-600 text-xs">Clôture</p>
                     <p className="font-bold text-slate-900">
                       {session.closingAmount != null
                         ? formatMoney(session.closingAmount)
@@ -165,9 +165,9 @@ export function CashHistorySection({
                     <span>PDF</span>
                   </button>
                   {expandedSession === session.id ? (
-                    <ChevronUp size={18} className="text-gray-400" />
+                    <ChevronUp size={18} className="text-slate-600" />
                   ) : (
-                    <ChevronDown size={18} className="text-gray-400" />
+                    <ChevronDown size={18} className="text-slate-600" />
                   )}
                 </div>
               </div>
@@ -176,7 +176,7 @@ export function CashHistorySection({
                 <div className="border-t bg-slate-50 px-5 py-4">
                   {sessionDetail[session.id].transactions?.length ? (
                     <div className="mb-4">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-3">
                         Par moyen de paiement
                       </p>
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -207,12 +207,12 @@ export function CashHistorySection({
                       </div>
                     </div>
                   ) : null}
-                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-3">
                     Transactions (
                     {sessionDetail[session.id].transactions?.length || 0})
                   </p>
                   {!sessionDetail[session.id].transactions?.length ? (
-                    <p className="text-sm text-gray-400">Aucune transaction.</p>
+                    <p className="text-sm text-slate-600">Aucune transaction.</p>
                   ) : (
                     <div className="space-y-2 max-h-64 overflow-y-auto">
                       {sessionDetail[session.id].transactions?.map(
@@ -251,7 +251,7 @@ export function CashHistorySection({
                                   </p>
                                   <div className="flex items-center gap-1 mt-0.5">
                                     <MethodIcon method={method} cls="h-3 w-3" />
-                                    <p className="text-xs text-gray-400">
+                                    <p className="text-xs text-slate-600">
                                       {config.name} •{" "}
                                       {new Date(
                                         tx.createdAt,

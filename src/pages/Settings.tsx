@@ -239,7 +239,7 @@ export default function Settings() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl bg-white p-8 text-center text-gray-400">
+      <div className="rounded-2xl bg-white p-8 text-center text-slate-600">
         Chargement...
       </div>
     );
@@ -296,7 +296,7 @@ export default function Settings() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
                   isActive
-                    ? "bg-emerald-600 text-white shadow-xs"
+                    ? "bg-jokko text-white shadow-xs"
                     : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                 }`}
               >
@@ -365,7 +365,7 @@ export default function Settings() {
                 className="h-full w-full object-contain p-2"
               />
             ) : (
-              <div className="flex flex-col items-center gap-1 text-gray-400">
+              <div className="flex flex-col items-center gap-1 text-slate-600">
                 <Building2 size={28} />
                 <span className="text-xs text-center px-1">Pas de logo</span>
               </div>
@@ -410,7 +410,7 @@ export default function Settings() {
                 </button>
               )}
 
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-slate-600">
                 JPG, PNG, WebP ou SVG — max 3MB
               </p>
               <p className="flex items-center gap-1.5 text-xs text-emerald-600 font-medium">
@@ -440,7 +440,7 @@ export default function Settings() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">
-                <Building2 size={14} className="inline mr-1.5 text-gray-400" />
+                <Building2 size={14} className="inline mr-1.5 text-slate-600" />
                 Nom de la boutique *
               </label>
               <input
@@ -452,7 +452,7 @@ export default function Settings() {
                 className={`w-full rounded-xl border px-4 py-3 text-sm outline-none disabled:bg-gray-50 disabled:text-gray-500 ${
                   formErrors.name
                     ? "border-red-400 focus:border-red-500"
-                    : "border-gray-300 focus:border-emerald-500"
+                    : "border-gray-300 focus:border-jokko"
                 }`}
                 placeholder="Ex: Boutique Fatou"
               />
@@ -463,7 +463,7 @@ export default function Settings() {
 
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">
-                <User size={14} className="inline mr-1.5 text-gray-400" />
+                <User size={14} className="inline mr-1.5 text-slate-600" />
                 Nom du propriétaire *
               </label>
               <input
@@ -475,7 +475,7 @@ export default function Settings() {
                 className={`w-full rounded-xl border px-4 py-3 text-sm outline-none disabled:bg-gray-50 disabled:text-gray-500 ${
                   formErrors.ownerName
                     ? "border-red-400 focus:border-red-500"
-                    : "border-gray-300 focus:border-emerald-500"
+                    : "border-gray-300 focus:border-jokko"
                 }`}
                 placeholder="Ex: Fatou Diallo"
               />
@@ -488,11 +488,11 @@ export default function Settings() {
 
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">
-                <Phone size={14} className="inline mr-1.5 text-gray-400" />
+                <Phone size={14} className="inline mr-1.5 text-slate-600" />
                 Téléphone (format international) *
               </label>
               <input
-                type="tel"
+                type="tel" inputMode="tel"
                 maxLength={22}
                 value={form.phone}
                 onChange={(e) => updateField("phone", e.target.value)}
@@ -500,7 +500,7 @@ export default function Settings() {
                 className={`w-full rounded-xl border px-4 py-3 text-sm outline-none disabled:bg-gray-50 disabled:text-gray-500 ${
                   formErrors.phone
                     ? "border-red-400 focus:border-red-500"
-                    : "border-gray-300 focus:border-emerald-500"
+                    : "border-gray-300 focus:border-jokko"
                 }`}
                 placeholder="Ex: +221 77 123 45 67"
               />
@@ -511,7 +511,7 @@ export default function Settings() {
 
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">
-                <MapPin size={14} className="inline mr-1.5 text-gray-400" />
+                <MapPin size={14} className="inline mr-1.5 text-slate-600" />
                 Adresse
               </label>
               <input
@@ -523,7 +523,7 @@ export default function Settings() {
                 className={`w-full rounded-xl border px-4 py-3 text-sm outline-none disabled:bg-gray-50 disabled:text-gray-500 ${
                   formErrors.address
                     ? "border-red-400 focus:border-red-500"
-                    : "border-gray-300 focus:border-emerald-500"
+                    : "border-gray-300 focus:border-jokko"
                 }`}
                 placeholder="Ex: Dakar, Sénégal"
               />
@@ -536,7 +536,7 @@ export default function Settings() {
 
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">
-                <FileBadge2 size={14} className="inline mr-1.5 text-gray-400" />
+                <FileBadge2 size={14} className="inline mr-1.5 text-slate-600" />
                 NINEA (affiché sur vos factures)
               </label>
               <input
@@ -548,7 +548,7 @@ export default function Settings() {
                 className={`w-full rounded-xl border px-4 py-3 text-sm outline-none disabled:bg-gray-50 disabled:text-gray-500 ${
                   formErrors.ninea
                     ? "border-red-400 focus:border-red-500"
-                    : "border-gray-300 focus:border-emerald-500"
+                    : "border-gray-300 focus:border-jokko"
                 }`}
                 placeholder="Ex: 004123456 2G3"
               />
@@ -559,7 +559,7 @@ export default function Settings() {
 
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">
-                <FileBadge2 size={14} className="inline mr-1.5 text-gray-400" />
+                <FileBadge2 size={14} className="inline mr-1.5 text-slate-600" />
                 Registre de commerce — RCCM (affiché sur vos factures)
               </label>
               <input
@@ -571,7 +571,7 @@ export default function Settings() {
                 className={`w-full rounded-xl border px-4 py-3 text-sm outline-none disabled:bg-gray-50 disabled:text-gray-500 ${
                   formErrors.rccm
                     ? "border-red-400 focus:border-red-500"
-                    : "border-gray-300 focus:border-emerald-500"
+                    : "border-gray-300 focus:border-jokko"
                 }`}
                 placeholder="Ex: SN DKR 2026 A 12345"
               />
@@ -591,7 +591,7 @@ export default function Settings() {
               disabled
               className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-500"
             />
-            <p className="mt-1 text-xs text-gray-400">
+            <p className="mt-1 text-xs text-slate-600">
               L'email ne peut être modifié que par le Super Administrateur.
             </p>
           </div>
@@ -600,7 +600,7 @@ export default function Settings() {
             <button
               type="submit"
               disabled={saving}
-              className="flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60 transition"
+              className="flex items-center gap-2 rounded-xl bg-jokko px-6 py-3 text-sm font-medium text-white hover:bg-jokko-deep disabled:opacity-60 transition"
             >
               <Save size={15} />
               {saving ? "Sauvegarde..." : "Sauvegarder les modifications"}

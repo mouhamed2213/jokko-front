@@ -147,7 +147,7 @@ export function StockMovementModal({
             {mode === "ENTRY" ? "Entrée de stock" : "Sortie de stock"}
           </h3>
           <button type="button" onClick={onClose}>
-            <X size={20} className="text-gray-400 hover:text-gray-600" />
+            <X size={20} className="text-slate-600 hover:text-gray-600" />
           </button>
         </div>
 
@@ -167,7 +167,7 @@ export function StockMovementModal({
           </div>
           <div>
             <p className="font-semibold text-slate-900">{product.name}</p>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-slate-600">
               Stock actuel :{" "}
               {formatStockDisplay(
                 product.quantity,
@@ -268,7 +268,7 @@ export function StockMovementModal({
               value={stockNote}
               onFocus={(e) => e.target.select()}
               onChange={(e) => setStockNote(e.target.value)}
-              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500 min-h-20"
+              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko min-h-20"
               placeholder={
                 mode === "ENTRY"
                   ? "Ex: Réapprovisionnement..."
@@ -305,7 +305,7 @@ export function StockMovementModal({
               disabled={submitting}
               className={`flex-1 rounded-xl py-2.5 text-sm font-medium text-white transition disabled:opacity-60 ${
                 mode === "ENTRY"
-                  ? "bg-emerald-600 hover:bg-emerald-700"
+                  ? "bg-jokko hover:bg-jokko-deep"
                   : "bg-red-500 hover:bg-red-600"
               }`}
             >

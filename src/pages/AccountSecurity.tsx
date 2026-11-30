@@ -92,11 +92,11 @@ export default function AccountSecurity({ mode = "shop" }: Props) {
         <form onSubmit={submitEmailChange} className="mt-5 grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-medium text-slate-700">
             Nouvelle adresse email
-            <input type="email" required value={newEmail} onChange={(event) => setNewEmail(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-emerald-500" autoComplete="email" />
+            <input type="email" required value={newEmail} onChange={(event) => setNewEmail(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-jokko" autoComplete="email" />
           </label>
           <label className="text-sm font-medium text-slate-700">
             Mot de passe actuel
-            <input type="password" required value={emailPassword} onChange={(event) => setEmailPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-emerald-500" autoComplete="current-password" />
+            <input type="password" required value={emailPassword} onChange={(event) => setEmailPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-jokko" autoComplete="current-password" />
           </label>
           <div className="sm:col-span-2">
             <button disabled={emailLoading} className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">
@@ -112,19 +112,19 @@ export default function AccountSecurity({ mode = "shop" }: Props) {
         <form onSubmit={submitPasswordChange} className="mt-5 space-y-4">
           <label className="block text-sm font-medium text-slate-700">
             Mot de passe actuel
-            <input type="password" required value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-emerald-500" autoComplete="current-password" />
+            <input type="password" required value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-jokko" autoComplete="current-password" />
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm font-medium text-slate-700">
               Nouveau mot de passe
-              <input type="password" required minLength={8} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-emerald-500" autoComplete="new-password" />
+              <input type="password" required minLength={8} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-jokko" autoComplete="new-password" />
             </label>
             <label className="block text-sm font-medium text-slate-700">
               Confirmer le nouveau mot de passe
-              <input type="password" required minLength={8} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-emerald-500" autoComplete="new-password" />
+              <input type="password" required minLength={8} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-jokko" autoComplete="new-password" />
             </label>
           </div>
-          <button disabled={passwordLoading} className="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">
+          <button disabled={passwordLoading} className="rounded-xl bg-jokko px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">
             {passwordLoading ? "Modification..." : "Modifier le mot de passe"}
           </button>
         </form>

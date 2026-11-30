@@ -163,7 +163,7 @@ export function SalesAnalyticsSection({ detail }: { detail: any }) {
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-100 text-xs uppercase text-slate-400">
+                <thead className="border-b border-slate-100 text-xs uppercase text-slate-600">
                   <tr>
                     <th className="py-2.5 pr-3">Période</th>
                     <th className="py-2.5 px-3 text-center">Ventes</th>
@@ -203,7 +203,7 @@ export function SalesAnalyticsSection({ detail }: { detail: any }) {
                           className={`py-2.5 pl-3 text-right font-medium whitespace-nowrap ${
                             row.remaining > 0
                               ? "text-amber-600"
-                              : "text-slate-400"
+                              : "text-slate-600"
                           }`}
                         >
                           {formatMoney(row.remaining)}

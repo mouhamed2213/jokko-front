@@ -337,7 +337,7 @@ export function InvoiceCustomizationCard({
                 "/contact?subject=Activation%20forfait%20Starter%20pour%20personnalisation%20factures",
               )
             }
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-jokko px-3.5 py-2 text-xs font-semibold text-white hover:bg-jokko-deep"
           >
             <Crown size={14} /> Débloquer dès Starter
           </button>
@@ -439,9 +439,9 @@ export function InvoiceCustomizationCard({
               value={footerText}
               onChange={(e) => setFooterText(e.target.value)}
               placeholder="Ex: Merci pour votre confiance ! Règlement Wave / OM au +221 78 000 00 00. Marchandise ni reprise ni échangée après 48h."
-              className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 disabled:bg-gray-50 disabled:text-gray-400"
+              className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm outline-none focus:border-jokko disabled:bg-gray-50 disabled:text-slate-600"
             />
-            <p className="mt-1 text-right text-[11px] text-gray-400">
+            <p className="mt-1 text-right text-[11px] text-slate-600">
               {footerText.length}/300
             </p>
           </div>
@@ -579,7 +579,7 @@ export function InvoiceCustomizationCard({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60 transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-jokko px-5 py-2.5 text-sm font-medium text-white hover:bg-jokko-deep disabled:opacity-60 transition"
             >
               <Save size={15} />
               {saving ? "Enregistrement..." : "Enregistrer la personnalisation"}
@@ -620,7 +620,7 @@ export function InvoiceCustomizationCard({
               />
             </div>
           </div>
-          <p className="text-[11px] text-gray-400">
+          <p className="text-[11px] text-slate-600">
             Cet aperçu utilise exactement le même moteur que l'impression
             finale. Les modifications sont appliquées dès l'enregistrement.
           </p>

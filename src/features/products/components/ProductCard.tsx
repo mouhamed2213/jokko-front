@@ -84,12 +84,12 @@ export function ProductCard({
       {/* Corps de la Carte */}
       <div className="flex flex-1 flex-col justify-between p-3.5 space-y-3">
         <div>
-          <div className="flex items-center justify-between gap-1 text-[11px] text-slate-400">
+          <div className="flex items-center justify-between gap-1 text-[11px] text-slate-600">
             <span className="truncate font-medium text-emerald-600">
               {product.category?.name || "Sans catégorie"}
             </span>
             {product.reference && (
-              <span className="font-mono text-slate-400">
+              <span className="font-mono text-slate-600">
                 #{product.reference}
               </span>
             )}
@@ -109,7 +109,7 @@ export function ProductCard({
             </span>
           </div>
 
-          <div className="flex justify-between items-center text-[10px] text-slate-400 pt-1 border-t border-slate-200/60">
+          <div className="flex justify-between items-center text-[10px] text-slate-600 pt-1 border-t border-slate-200/60">
             <span>Prix Achat</span>
             <span className="font-medium">
               {formatMoney(product.purchasePrice)}

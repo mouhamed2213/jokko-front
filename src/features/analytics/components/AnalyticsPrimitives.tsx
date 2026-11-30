@@ -34,7 +34,7 @@ export function Kpi({
 
 export function EmptyState({ message }: { message: string }) {
   return (
-    <div className="rounded-2xl bg-white p-8 text-center text-sm text-slate-400">
+    <div className="rounded-2xl bg-white p-8 text-center text-sm text-slate-600">
       {message}
     </div>
   );
@@ -222,7 +222,7 @@ export function CashTable({
   return (
     <div className="overflow-x-auto rounded-2xl bg-white shadow-sm">
       <table className="min-w-full text-left text-sm">
-        <thead className="border-b border-slate-100 text-xs uppercase text-slate-400">
+        <thead className="border-b border-slate-100 text-xs uppercase text-slate-600">
           <tr>
             <th className="px-4 py-3">Date</th>
             <th className="px-4 py-3">Nature</th>
@@ -290,7 +290,7 @@ export function EntityTable({
   return (
     <div className="overflow-x-auto rounded-2xl bg-white shadow-sm">
       <table className="min-w-full text-left text-sm">
-        <thead className="border-b border-slate-100 text-xs uppercase text-slate-400">
+        <thead className="border-b border-slate-100 text-xs uppercase text-slate-600">
           <tr>
             {columns.map((column) => (
               <th key={column} className="px-4 py-3">

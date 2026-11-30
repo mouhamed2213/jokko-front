@@ -77,7 +77,7 @@ export default function SupplierDebtSection({
                 onFormChange((p) => ({ ...p, supplierId: 0 }));
               }}
               placeholder="Rechercher un fournisseur..."
-              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
             />
             {supplierSearch && !form.supplierId && (
               <div className="mt-1 max-h-48 overflow-y-auto rounded-xl border bg-white shadow-sm">
@@ -129,7 +129,7 @@ export default function SupplierDebtSection({
                   Coût unitaire (FCFA)
                 </label>
                 <input
-                  type="number"
+                  type="number" inputMode="numeric"
                   min={0}
                   value={form.unitCost}
                   onChange={(e) =>
@@ -138,7 +138,7 @@ export default function SupplierDebtSection({
                       unitCost: Number(e.target.value),
                     }))
                   }
-                  className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500"
+                  className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
                 />
               </div>
               <div>
@@ -146,7 +146,7 @@ export default function SupplierDebtSection({
                   Acompte versé (FCFA)
                 </label>
                 <input
-                  type="number"
+                  type="number" inputMode="numeric"
                   min={0}
                   max={totalCost || undefined}
                   value={form.paidAmount}
@@ -156,7 +156,7 @@ export default function SupplierDebtSection({
                       paidAmount: Number(e.target.value),
                     }))
                   }
-                  className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500"
+                  className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
                 />
               </div>
               {totalCost > 0 && (

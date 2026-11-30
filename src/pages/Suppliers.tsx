@@ -166,7 +166,7 @@ export default function Suppliers() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl bg-white p-8 text-center text-gray-400">
+      <div className="rounded-2xl bg-white p-8 text-center text-slate-600">
         Chargement...
       </div>
     );
@@ -272,7 +272,7 @@ export default function Suppliers() {
                         <p className="mt-1 font-bold text-slate-900">
                           {formatMoney(bucket.amount)}
                         </p>
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-slate-600">
                           {bucket.count} dette(s)
                         </p>
                       </button>
@@ -320,7 +320,7 @@ export default function Suppliers() {
                 setEditingId(null);
                 setForm(emptyForm);
               }}
-              className="flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 transition disabled:cursor-not-allowed disabled:bg-slate-300"
+              className="flex items-center gap-2 rounded-xl bg-jokko px-4 py-2.5 text-sm font-medium text-white hover:bg-jokko-deep transition disabled:cursor-not-allowed disabled:bg-slate-300"
               title={
                 quota?.remaining === 0 ? "Quota fournisseur atteint" : undefined
               }
@@ -342,7 +342,7 @@ export default function Suppliers() {
                     setEditingId(null);
                   }}
                 >
-                  <X size={20} className="text-gray-400" />
+                  <X size={20} className="text-slate-600" />
                 </button>
               </div>
               <form
@@ -365,7 +365,7 @@ export default function Suppliers() {
                       onChange={(e) =>
                         setForm((p) => ({ ...p, [key]: e.target.value }))
                       }
-                      className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500"
+                      className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
                       placeholder={placeholder}
                     />
                   </div>
@@ -374,7 +374,7 @@ export default function Suppliers() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+                    className="rounded-xl bg-jokko px-5 py-2.5 text-sm font-medium text-white hover:bg-jokko-deep disabled:opacity-60"
                   >
                     {submitting
                       ? "Enregistrement..."
@@ -435,7 +435,7 @@ export default function Suppliers() {
 
           {/* Liste fournisseurs */}
           {!suppliers.length ? (
-            <div className="rounded-2xl bg-white p-8 text-center text-gray-400">
+            <div className="rounded-2xl bg-white p-8 text-center text-slate-600">
               {selectedAgingBucket
                 ? "Aucun fournisseur avec une dette dans cette tranche."
                 : "Aucun fournisseur enregistré."}

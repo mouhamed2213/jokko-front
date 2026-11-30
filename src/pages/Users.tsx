@@ -128,7 +128,7 @@ export default function Users() {
 
   if (loading)
     return (
-      <div className="rounded-2xl bg-white p-8 text-center text-gray-400">
+      <div className="rounded-2xl bg-white p-8 text-center text-slate-600">
         Chargement...
       </div>
     );
@@ -168,7 +168,7 @@ export default function Users() {
           className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white transition ${
             limiteReached
               ? "bg-amber-600 hover:bg-amber-700 shadow-sm"
-              : "bg-emerald-600 hover:bg-emerald-700" // Style normal
+              : "bg-jokko hover:bg-jokko-deep" // Style normal
           }`}
         >
           {limiteReached ? <Lock size={16} /> : <Plus size={16} />}
@@ -198,7 +198,7 @@ export default function Users() {
                 setEditingId(null);
               }}
             >
-              <X size={20} className="text-gray-400" />
+              <X size={20} className="text-slate-600" />
             </button>
           </div>
           <form
@@ -215,7 +215,7 @@ export default function Users() {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, name: e.target.value }))
                 }
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-emerald-500"
+                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-jokko"
                 placeholder="Ex: Fatou Diallo"
                 required
               />
@@ -231,7 +231,7 @@ export default function Users() {
                   setForm((p) => ({ ...p, email: e.target.value }))
                 }
                 disabled={!!editingId}
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-emerald-500 disabled:bg-gray-50 disabled:text-gray-400"
+                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-jokko disabled:bg-gray-50 disabled:text-slate-600"
                 placeholder="email@boutique.com"
                 required={!editingId}
               />
@@ -247,7 +247,7 @@ export default function Users() {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, password: e.target.value }))
                 }
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-emerald-500"
+                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-jokko"
                 placeholder="••••••••"
                 required={!editingId}
               />
@@ -261,7 +261,7 @@ export default function Users() {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, role: e.target.value }))
                 }
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-emerald-500"
+                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-jokko"
               >
                 <option value="EMPLOYEE">Employé</option>
                 <option value="ADMIN">Administrateur</option>
@@ -271,7 +271,7 @@ export default function Users() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60 transition"
+                className="rounded-xl bg-jokko px-6 py-3 text-sm font-medium text-white hover:bg-jokko-deep disabled:opacity-60 transition"
               >
                 {submitting
                   ? "Enregistrement..."
@@ -296,7 +296,7 @@ export default function Users() {
 
       {/* Liste utilisateurs */}
       {!users.length ? (
-        <div className="rounded-2xl bg-white p-8 text-center text-gray-400">
+        <div className="rounded-2xl bg-white p-8 text-center text-slate-600">
           <UserCog size={40} className="mx-auto mb-3 text-gray-300" />
           <p>Aucun utilisateur enregistré.</p>
         </div>
@@ -328,7 +328,7 @@ export default function Users() {
                       {user.email}
                     </p>
                     <div className="mt-1 flex flex-wrap items-center gap-2">
-                      <p className="text-xs text-gray-400">
+                      <p className="text-xs text-slate-600">
                         Membre depuis {new Date(user.createdAt).toLocaleDateString("fr-FR")}
                       </p>
                       <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${user.isActive ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>

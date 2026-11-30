@@ -88,7 +88,7 @@ export default function SalesHistory() {
         </div>
         <Link
           to="/sales"
-          className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-700"
+          className="rounded-xl bg-jokko px-4 py-2.5 text-sm font-medium text-white transition hover:bg-jokko-deep"
         >
           + Nouvelle vente
         </Link>
@@ -99,7 +99,7 @@ export default function SalesHistory() {
         <div className="relative flex-1 min-w-45">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600"
           />
           <input
             type="text"
@@ -109,7 +109,7 @@ export default function SalesHistory() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            className="w-full rounded-xl border border-gray-300 py-2.5 pl-9 pr-4 text-sm outline-none focus:border-emerald-500"
+            className="w-full rounded-xl border border-gray-300 py-2.5 pl-9 pr-4 text-sm outline-none focus:border-jokko"
           />
         </div>
         <select
@@ -118,7 +118,7 @@ export default function SalesHistory() {
             setStatusFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500"
+          className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-jokko"
         >
           <option value="">Toutes les ventes</option>
           <option value="PAID">Payées</option>
@@ -131,7 +131,7 @@ export default function SalesHistory() {
             setPaymentMethodFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-500"
+          className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-jokko"
         >
           <option value="">Tous paiements</option>
           <option value="MIXED">Paiement mixte</option>
@@ -164,11 +164,11 @@ export default function SalesHistory() {
 
       {/* Liste ventes */}
       {loading ? (
-        <div className="rounded-2xl bg-white p-8 text-center text-gray-400">
+        <div className="rounded-2xl bg-white p-8 text-center text-slate-600">
           Chargement...
         </div>
       ) : !sales.length ? (
-        <div className="rounded-2xl bg-white p-8 text-center text-gray-400">
+        <div className="rounded-2xl bg-white p-8 text-center text-slate-600">
           Aucune vente trouvée.
         </div>
       ) : (
@@ -197,7 +197,7 @@ export default function SalesHistory() {
                       "Client non précisé"}{" "}
                     • {new Date(sale.createdAt).toLocaleDateString("fr-FR")}
                   </p>
-                  <div className="mt-1 text-xs text-gray-400">
+                  <div className="mt-1 text-xs text-slate-600">
                     {sale.items.reduce((sum, item) => sum + item.quantity, 0)} article(s) • Total :{" "}
                     <strong className="text-slate-700">
                       {formatMoney(sale.totalAmount)}
@@ -253,7 +253,7 @@ export default function SalesHistory() {
         <span className="text-sm text-gray-500">
           Page <strong className="text-slate-900">{page}</strong> sur{" "}
           <strong className="text-slate-900">{totalPages}</strong>
-          <span className="ml-2 text-gray-400">({total} au total)</span>
+          <span className="ml-2 text-slate-600">({total} au total)</span>
         </span>
         <button
           onClick={() => setPage((p) => Math.min(totalPages, p + 1))}

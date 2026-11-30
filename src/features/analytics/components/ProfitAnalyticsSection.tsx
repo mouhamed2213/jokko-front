@@ -333,7 +333,7 @@ export function ProfitAnalyticsSection({
             <div className="space-y-4">
               <div className="overflow-x-auto">
                 <table className="min-w-full text-left text-sm">
-                  <thead className="border-b border-slate-100 text-xs uppercase text-slate-400">
+                  <thead className="border-b border-slate-100 text-xs uppercase text-slate-600">
                     <tr>
                       <th className="py-2.5 pr-3">Produit</th>
                       <th className="py-2.5 px-3 text-center">Qté</th>
@@ -354,7 +354,7 @@ export function ProfitAnalyticsSection({
                         <tr key={`${p.productId ?? "deleted"}-${p.productName}`} className="hover:bg-slate-50/60">
                           <td className="py-2.5 pr-3">
                             <p className="font-semibold text-slate-800">{p.productName}</p>
-                            <p className="text-xs text-slate-400">{p.categoryName}</p>
+                            <p className="text-xs text-slate-600">{p.categoryName}</p>
                           </td>
                           <td className="py-2.5 px-3 text-center text-slate-600">
                             {p.quantitySold}
@@ -383,7 +383,7 @@ export function ProfitAnalyticsSection({
                                 {formatMoney(p.grossProfit)}
                               </span>
                               {p.profitShare !== null && (
-                                <span className="text-xs text-slate-400 whitespace-nowrap">
+                                <span className="text-xs text-slate-600 whitespace-nowrap">
                                   ({p.profitShare}%)
                                 </span>
                               )}
@@ -419,7 +419,7 @@ export function ProfitAnalyticsSection({
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full text-left text-sm">
-                <thead className="border-b border-slate-100 text-xs uppercase text-slate-400">
+                <thead className="border-b border-slate-100 text-xs uppercase text-slate-600">
                   <tr>
                     <th className="py-2.5 pr-3">Catégorie</th>
                     <th className="py-2.5 px-3 text-center">Produits</th>
@@ -467,7 +467,7 @@ export function ProfitAnalyticsSection({
                               {formatMoney(c.grossProfit)}
                             </span>
                             {c.profitShare !== null && (
-                              <span className="text-xs text-slate-400 whitespace-nowrap">
+                              <span className="text-xs text-slate-600 whitespace-nowrap">
                                 ({c.profitShare}%)
                               </span>
                             )}
@@ -492,7 +492,7 @@ export function ProfitAnalyticsSection({
             <div className="space-y-4">
               <div className="overflow-x-auto">
                 <table className="min-w-full text-left text-sm">
-                  <thead className="border-b border-slate-100 text-xs uppercase text-slate-400">
+                  <thead className="border-b border-slate-100 text-xs uppercase text-slate-600">
                     <tr>
                       <th className="py-2.5 pr-3">Facture</th>
                       <th className="py-2.5 px-3">Date</th>
@@ -563,7 +563,7 @@ export function ProfitAnalyticsSection({
               <div className="space-y-4">
                 <div className="overflow-x-auto">
                   <table className="min-w-full text-left text-sm">
-                    <thead className="border-b border-slate-100 text-xs uppercase text-slate-400">
+                    <thead className="border-b border-slate-100 text-xs uppercase text-slate-600">
                       <tr>
                         <th className="py-2.5 pr-3">Date</th>
                         <th className="py-2.5 px-3">Libellé</th>

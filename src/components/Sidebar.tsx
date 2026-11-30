@@ -270,7 +270,7 @@ function AddShopModal({
                     required
                     value={form.managerName}
                     onChange={(e) => handleChange("managerName", e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-emerald-500"
+                    className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-jokko"
                     placeholder="Prénom Nom"
                   />
                 </div>
@@ -281,7 +281,7 @@ function AddShopModal({
                     required
                     value={form.managerEmail}
                     onChange={(e) => handleChange("managerEmail", e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-emerald-500"
+                    className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-jokko"
                     placeholder="responsable@boutique.com"
                   />
                 </div>
@@ -293,7 +293,7 @@ function AddShopModal({
                     minLength={8}
                     value={form.managerPassword}
                     onChange={(e) => handleChange("managerPassword", e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-emerald-500"
+                    className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-jokko"
                     placeholder="8 caractères minimum"
                   />
                 </div>
@@ -305,7 +305,7 @@ function AddShopModal({
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60 transition"
+              className="rounded-xl bg-jokko px-6 py-3 text-sm font-medium text-white hover:bg-jokko-deep disabled:opacity-60 transition"
             >
               {submitting ? "Création..." : "Créer la boutique"}
             </button>
@@ -1074,7 +1074,7 @@ export default function Sidebar({
                   setIsUpgradeModalOpen(false);
                   window.location.href = "/settings";
                 }}
-                className="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 shadow-sm transition sm:w-auto"
+                className="w-full rounded-xl bg-jokko px-4 py-2.5 text-sm font-semibold text-white hover:bg-jokko-deep shadow-sm transition sm:w-auto"
               >
                 Voir les plans
               </button>

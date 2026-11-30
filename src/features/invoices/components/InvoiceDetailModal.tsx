@@ -50,14 +50,14 @@ export function InvoiceDetailModal({
               {SALE_STATUS_LABEL[invoice.status]}
             </span>
             <button type="button" onClick={onClose}>
-              <X size={20} className="text-gray-400 hover:text-gray-600" />
+              <X size={20} className="text-slate-600 hover:text-gray-600" />
             </button>
           </div>
         </div>
 
         {/* Client */}
         <div className="rounded-xl bg-slate-50 px-4 py-3 mb-4">
-          <p className="text-xs text-gray-400">Client</p>
+          <p className="text-xs text-slate-600">Client</p>
           <p className="font-semibold text-slate-900">
             {invoice.client?.name ||
               invoice.customerName ||
@@ -136,7 +136,7 @@ export function InvoiceDetailModal({
         {/* Historique paiements */}
         {invoice.payments.length > 0 && (
           <div className="mb-4">
-            <p className="text-xs font-semibold uppercase text-gray-400 mb-2">
+            <p className="text-xs font-semibold uppercase text-slate-600 mb-2">
               Historique des paiements
             </p>
             <div className="space-y-2">
@@ -192,7 +192,7 @@ export function InvoiceDetailModal({
                   <Printer size={14} />
                   <div className="text-left">
                     <p className="font-medium">Format A4</p>
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-slate-600">
                       Facture professionnelle
                     </p>
                   </div>
@@ -209,7 +209,7 @@ export function InvoiceDetailModal({
                   <Printer size={14} />
                   <div className="text-left">
                     <p className="font-medium">Ticket thermique</p>
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-slate-600">
                       Imprimante de caisse 80mm
                     </p>
                   </div>
@@ -230,7 +230,7 @@ export function InvoiceDetailModal({
             <button
               type="button"
               onClick={() => onPay(invoice)}
-              className="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700"
+              className="flex items-center gap-2 rounded-xl bg-jokko px-5 py-2.5 text-sm font-medium text-white hover:bg-jokko-deep"
             >
               <CreditCard size={15} /> Paiement
             </button>

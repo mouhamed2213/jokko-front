@@ -54,7 +54,7 @@ export default function ConsolidatedSuppliersTab({
 
   if (loading) {
     return (
-      <div className="rounded-2xl bg-white p-8 text-center text-gray-400">
+      <div className="rounded-2xl bg-white p-8 text-center text-slate-600">
         Chargement...
       </div>
     );
@@ -62,7 +62,7 @@ export default function ConsolidatedSuppliersTab({
 
   if (!data || data.shops.length <= 1) {
     return (
-      <div className="rounded-2xl bg-white p-8 text-center text-gray-400">
+      <div className="rounded-2xl bg-white p-8 text-center text-slate-600">
         Vous ne gérez qu'une seule boutique pour le moment — la vue
         consolidée deviendra utile dès qu'une deuxième boutique sera créée.
       </div>
@@ -90,24 +90,24 @@ export default function ConsolidatedSuppliersTab({
             className="rounded-2xl bg-white p-5 shadow-sm"
           >
             <div className="flex items-center gap-2">
-              <Store size={16} className="text-slate-400" />
+              <Store size={16} className="text-slate-600" />
               <p className="font-semibold text-slate-900">{shop.shopName}</p>
             </div>
             <div className="mt-3 grid grid-cols-3 gap-3 text-sm">
               <div>
-                <p className="text-xs text-gray-400">Fournisseurs</p>
+                <p className="text-xs text-slate-600">Fournisseurs</p>
                 <p className="font-semibold text-slate-700">
                   {shop.supplierCount}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-gray-400">Acheté</p>
+                <p className="text-xs text-slate-600">Acheté</p>
                 <p className="font-semibold text-slate-700">
                   {formatMoney(shop.totalPurchases)}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-gray-400">Dette due</p>
+                <p className="text-xs text-slate-600">Dette due</p>
                 <p
                   className={`font-semibold ${shop.totalDebt > 0 ? "text-red-600" : "text-emerald-600"}`}
                 >

@@ -1070,7 +1070,7 @@ export default function SuperAdminShopDetail() {
                 <label className="flex flex-col gap-1 text-xs font-medium text-ink/70">
                   Montant déclaré (FCFA)
                   <input
-                    type="number"
+                    type="number" inputMode="numeric"
                     min="1"
                     step="1"
                     value={paymentAmount}

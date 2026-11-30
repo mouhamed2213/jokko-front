@@ -116,7 +116,7 @@ export default function SupplierAnalyticsTab({ locked, onUpgradeClick }: Props) 
               setRankingSort(e.target.value as typeof rankingSort);
               setRankingPage(1);
             }}
-            className="rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            className="rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-jokko"
           >
             <option value="purchases">Par montant acheté</option>
             <option value="debt">Par dette due</option>
@@ -125,9 +125,9 @@ export default function SupplierAnalyticsTab({ locked, onUpgradeClick }: Props) 
         </div>
 
         {loadingRanking ? (
-          <p className="mt-4 text-sm text-gray-400">Chargement...</p>
+          <p className="mt-4 text-sm text-slate-600">Chargement...</p>
         ) : !ranking.length ? (
-          <p className="mt-4 text-sm text-gray-400">Aucun fournisseur.</p>
+          <p className="mt-4 text-sm text-slate-600">Aucun fournisseur.</p>
         ) : (
           <div className="mt-4 space-y-2">
             {ranking.map((s, i) => (
@@ -143,13 +143,13 @@ export default function SupplierAnalyticsTab({ locked, onUpgradeClick }: Props) 
                 </div>
                 <div className="flex items-center gap-6">
                   <div className="text-right text-sm">
-                    <p className="text-xs text-gray-400">Acheté</p>
+                    <p className="text-xs text-slate-600">Acheté</p>
                     <p className="font-semibold text-slate-700">
                       {formatMoney(s.totalPurchases)}
                     </p>
                   </div>
                   <div className="text-right text-sm">
-                    <p className="text-xs text-gray-400">Dette</p>
+                    <p className="text-xs text-slate-600">Dette</p>
                     <p
                       className={`font-semibold ${s.totalDebt > 0 ? "text-red-600" : "text-emerald-600"}`}
                     >
@@ -157,7 +157,7 @@ export default function SupplierAnalyticsTab({ locked, onUpgradeClick }: Props) 
                     </p>
                   </div>
                   <div className="text-right text-sm">
-                    <p className="text-xs text-gray-400">Livraisons</p>
+                    <p className="text-xs text-slate-600">Livraisons</p>
                     <p className="font-semibold text-slate-700">
                       {s.deliveries}
                     </p>
@@ -219,7 +219,7 @@ export default function SupplierAnalyticsTab({ locked, onUpgradeClick }: Props) 
               <button
                 type="button"
                 onClick={closeProductsModal}
-                className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                className="rounded-lg p-1 text-slate-600 hover:bg-gray-100 hover:text-gray-600"
               >
                 <X size={20} />
               </button>
@@ -227,11 +227,11 @@ export default function SupplierAnalyticsTab({ locked, onUpgradeClick }: Props) 
 
             <div className="p-5">
               {loadingSupplierProducts ? (
-                <p className="py-8 text-center text-sm text-gray-400">
+                <p className="py-8 text-center text-sm text-slate-600">
                   Chargement...
                 </p>
               ) : !supplierProducts?.products.length ? (
-                <p className="py-8 text-center text-sm text-gray-400">
+                <p className="py-8 text-center text-sm text-slate-600">
                   Aucune livraison enregistrée pour ce fournisseur pour
                   l'instant.
                 </p>
@@ -248,14 +248,14 @@ export default function SupplierAnalyticsTab({ locked, onUpgradeClick }: Props) 
                         <p className="font-medium text-slate-900">
                           {p.productName}
                         </p>
-                        <p className="mt-0.5 text-xs text-gray-400">
+                        <p className="mt-0.5 text-xs text-slate-600">
                           {p.deliveries} livraison(s) • Dernière le{" "}
                           {new Date(p.lastDate).toLocaleDateString("fr-FR")}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="text-right text-sm">
-                          <p className="text-xs text-gray-400">
+                          <p className="text-xs text-slate-600">
                             Dernier prix
                           </p>
                           <p className="font-semibold text-slate-700">
@@ -264,7 +264,7 @@ export default function SupplierAnalyticsTab({ locked, onUpgradeClick }: Props) 
                               : "-"}
                           </p>
                         </div>
-                        <ArrowRight size={16} className="text-gray-400" />
+                        <ArrowRight size={16} className="text-slate-600" />
                       </div>
                     </button>
                   ))}

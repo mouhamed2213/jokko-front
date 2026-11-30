@@ -81,7 +81,7 @@ export default function SuperAdminGracePeriodSettings() {
           <div className="flex items-center gap-3">
             <input
               id="grace-days"
-              type="number"
+              type="number" inputMode="numeric"
               min={0}
               max={maxDays}
               step={1}

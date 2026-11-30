@@ -311,7 +311,7 @@ export function SubscriptionPlanCard({
           ].map((item) => (
             <div key={item.label} className="text-center">
               <p className="text-base font-bold text-slate-900">{item.value}</p>
-              <p className="text-xs text-gray-400 mt-0.5">{item.label}</p>
+              <p className="text-xs text-slate-600 mt-0.5">{item.label}</p>
             </div>
           ))}
         </div>
@@ -337,7 +337,7 @@ export function SubscriptionPlanCard({
               <button
                 type="button"
                 onClick={() => setBillingCycle("ANNUAL")}
-                className={`rounded-full px-3 py-1 transition ${isAnnual ? "bg-emerald-600 text-white" : "text-slate-600"}`}
+                className={`rounded-full px-3 py-1 transition ${isAnnual ? "bg-jokko text-white" : "text-slate-600"}`}
               >
                 Annuel (-2 mois)
               </button>
@@ -407,7 +407,7 @@ export function SubscriptionPlanCard({
                     </li>
                   ))}
                   {plan.features.length > 3 && (
-                    <li className="text-xs text-slate-400">
+                    <li className="text-xs text-slate-600">
                       +{plan.features.length - 3} autres...
                     </li>
                   )}
@@ -415,7 +415,7 @@ export function SubscriptionPlanCard({
                 <button
                   className={`mt-3 w-full py-1.5 rounded-lg text-xs font-semibold transition ${
                     plan.code === "BASIC"
-                      ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                      ? "bg-jokko text-white hover:bg-jokko-deep"
                       : plan.code === "PRO"
                         ? "bg-blue-600 text-white hover:bg-blue-700"
                         : "bg-purple-600 text-white hover:bg-purple-700"
@@ -426,7 +426,7 @@ export function SubscriptionPlanCard({
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-gray-400 text-center">
+          <p className="mt-3 text-xs text-slate-600 text-center">
             Pour activer votre plan, contactez-nous par téléphone ou par email :{" "}
             <a
               href={`tel:${LEGAL_INFO.publisher.phones[0].replace(/\s+/g, "")}`}

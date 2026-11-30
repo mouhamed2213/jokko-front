@@ -32,7 +32,7 @@ export function SupplierHistoryModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            className="rounded-lg p-1 text-slate-600 hover:bg-gray-100 hover:text-gray-600"
           >
             <X size={20} />
           </button>
@@ -40,30 +40,30 @@ export function SupplierHistoryModal({
         <div className="space-y-5 p-5">
           <div className="grid grid-cols-1 gap-3 text-center sm:grid-cols-3">
             <div className="rounded-xl bg-slate-50 p-3">
-              <p className="text-xs text-gray-400">Total achats</p>
+              <p className="text-xs text-slate-600">Total achats</p>
               <p className="font-bold text-slate-900">
                 {formatMoney(supplier.totalPurchases)}
               </p>
             </div>
             <div className="rounded-xl bg-slate-50 p-3">
-              <p className="text-xs text-gray-400">Total payé</p>
+              <p className="text-xs text-slate-600">Total payé</p>
               <p className="font-bold text-emerald-700">
                 {formatMoney(supplier.totalPaid)}
               </p>
             </div>
             <div className="rounded-xl bg-slate-50 p-3">
-              <p className="text-xs text-gray-400">Reste dû</p>
+              <p className="text-xs text-slate-600">Reste dû</p>
               <p className="font-bold text-red-600">
                 {formatMoney(supplier.totalDebt ?? 0)}
               </p>
             </div>
           </div>
           {loading ? (
-            <p className="py-8 text-center text-sm text-gray-400">
+            <p className="py-8 text-center text-sm text-slate-600">
               Chargement de l’historique...
             </p>
           ) : supplier.stockMovements.length === 0 ? (
-            <p className="py-8 text-center text-sm text-gray-400">
+            <p className="py-8 text-center text-sm text-slate-600">
               Aucun approvisionnement enregistré.
             </p>
           ) : (

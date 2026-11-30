@@ -192,7 +192,7 @@ export function DataPrivacyCard({ shopName }: DataPrivacyCardProps) {
               <button
                 type="button"
                 onClick={() => setShowDeleteModal(false)}
-                className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                className="rounded-lg p-1 text-slate-600 hover:bg-gray-100 hover:text-gray-600"
                 aria-label="Fermer"
               >
                 <X size={18} />
@@ -233,7 +233,7 @@ export function DataPrivacyCard({ shopName }: DataPrivacyCardProps) {
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-gray-700">
-                  <Lock size={12} className="mr-1 inline text-gray-400" />
+                  <Lock size={12} className="mr-1 inline text-slate-600" />
                   Votre mot de passe actuel
                 </label>
                 <input

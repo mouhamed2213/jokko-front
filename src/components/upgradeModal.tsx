@@ -35,7 +35,7 @@ export function UpgradeModal({
 
         {/* Plan */}
         <div className="mt-6 rounded-xl bg-slate-50 p-4">
-          <p className="text-xs font-semibold uppercase text-slate-400">
+          <p className="text-xs font-semibold uppercase text-slate-600">
             Disponible avec
           </p>
 
@@ -72,7 +72,7 @@ export function UpgradeModal({
 
           <Link
             to={data.redirect}
-            className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+            className="rounded-xl bg-jokko px-4 py-2 text-sm font-semibold text-white hover:bg-jokko-deep"
           >
             {data.cta}
           </Link>

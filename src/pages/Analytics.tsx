@@ -285,7 +285,7 @@ export default function Analytics() {
             </div>
           </label>
           <button type="button" onClick={() => { setStartDate(defaultStart); setEndDate(defaultEnd); setPage(1); void load({ startDate: defaultStart, endDate: defaultEnd, limit: 50, page: 1, pageSize: 20 }); }} title="Réinitialiser la période" className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"><RotateCcw size={18} /></button>
-          <button disabled={Boolean(dateError)} className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">Actualiser</button>
+          <button disabled={Boolean(dateError)} className="rounded-xl bg-jokko px-4 py-2 text-sm font-semibold text-white hover:bg-jokko-deep disabled:cursor-not-allowed disabled:opacity-50">Actualiser</button>
           {section === "overview" &&
             admin &&
             subscription &&
@@ -333,7 +333,7 @@ export default function Analytics() {
               setSection(item.id);
             }}
             className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium ${
-              section === item.id ? "bg-emerald-600 text-white" : "text-slate-600 hover:bg-slate-100"
+              section === item.id ? "bg-jokko text-white" : "text-slate-600 hover:bg-slate-100"
             }`}
           >
             {item.icon}
@@ -600,7 +600,7 @@ export default function Analytics() {
                           </div>
                           <div className="h-3 w-full overflow-hidden rounded-full bg-emerald-100">
                             <div
-                              className="h-full rounded-full bg-emerald-600 transition-all"
+                              className="h-full rounded-full bg-jokko transition-all"
                               style={{ width: `${currPct}%` }}
                             />
                           </div>
@@ -685,7 +685,7 @@ export default function Analytics() {
               </div>
               <div className="overflow-x-auto">
                 <table className="min-w-full text-left text-sm">
-                  <thead className="border-b border-slate-100 text-xs uppercase text-slate-400">
+                  <thead className="border-b border-slate-100 text-xs uppercase text-slate-600">
                     <tr>
                       <th className="py-2.5 pr-3">Boutique</th>
                       <th className="py-2.5 px-3">Chiffre d'affaires</th>
@@ -728,7 +728,7 @@ export default function Analytics() {
                                 <span className="font-semibold text-slate-900 whitespace-nowrap">
                                   {formatMoney(kpis.revenue)}
                                 </span>
-                                <span className="text-xs text-slate-400 whitespace-nowrap">
+                                <span className="text-xs text-slate-600 whitespace-nowrap">
                                   ({share}%)
                                 </span>
                               </div>
@@ -739,14 +739,14 @@ export default function Analytics() {
                               </span>
                               {kpis.marginRate !== null &&
                                 kpis.marginRate !== undefined && (
-                                  <span className="ml-1 text-xs text-slate-400">
+                                  <span className="ml-1 text-xs text-slate-600">
                                     ({kpis.marginRate}%)
                                   </span>
                                 )}
                             </td>
                             <td className="py-2.5 px-3 text-center whitespace-nowrap">
                               {change === null || change === undefined ? (
-                                <span className="text-xs text-slate-400">N/D</span>
+                                <span className="text-xs text-slate-600">N/D</span>
                               ) : (
                                 <span
                                   className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
@@ -768,7 +768,7 @@ export default function Analytics() {
                             </td>
                             <td
                               className={`py-2.5 px-3 text-right font-medium whitespace-nowrap ${
-                                kpis.receivables > 0 ? "text-amber-600" : "text-slate-400"
+                                kpis.receivables > 0 ? "text-amber-600" : "text-slate-600"
                               }`}
                             >
                               {formatMoney(kpis.receivables)}

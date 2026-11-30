@@ -69,7 +69,7 @@ export function SuperAdminGuard({ children }: Props) {
 
   if (state === "checking") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-gray-400">
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-600">
         Vérification de la session...
       </div>
     );

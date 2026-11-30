@@ -410,7 +410,7 @@ export function ProductForm({
           {editingId ? "Modifier le produit" : "Nouveau produit"}
         </h3>
         <button type="button" onClick={onCancel}>
-          <X size={20} className="text-gray-400" />
+          <X size={20} className="text-slate-600" />
         </button>
       </div>
 
@@ -499,7 +499,7 @@ export function ProductForm({
                 Combien de pièces contient 1 carton ? *
               </label>
               <input
-                type="number"
+                type="number" inputMode="numeric"
                 min={2}
                 disabled={Boolean(editingId && form.quantity > 0)}
                 onFocus={(e) => e.target.select()}
@@ -510,7 +510,7 @@ export function ProductForm({
                     unitsPerPack: Number(e.target.value),
                   }))
                 }
-                className="w-full rounded-xl border border-emerald-300 bg-white px-4 py-2.5 text-sm font-semibold outline-none focus:border-emerald-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                className="w-full rounded-xl border border-emerald-300 bg-white px-4 py-2.5 text-sm font-semibold outline-none focus:border-jokko disabled:bg-gray-100 disabled:cursor-not-allowed"
                 placeholder="Ex: 24"
                 required
               />
@@ -540,7 +540,7 @@ export function ProductForm({
                     className="h-full w-full object-cover rounded-2xl"
                   />
                 ) : (
-                  <div className="flex flex-col items-center gap-1 text-gray-400">
+                  <div className="flex flex-col items-center gap-1 text-slate-600">
                     <Upload size={24} />
                     <span className="text-xs">Cliquer pour uploader</span>
                   </div>
@@ -574,13 +574,13 @@ export function ProductForm({
                   </button>
                 )}
 
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-slate-600">
                   JPG, PNG ou WebP — max 5MB
                 </p>
 
                 {!imagePreview && (
                   <div>
-                    <p className="text-xs text-gray-400 mb-1">
+                    <p className="text-xs text-slate-600 mb-1">
                       Ou entrer une URL directe :
                     </p>
                     <input
@@ -593,7 +593,7 @@ export function ProductForm({
                         }));
                         setImagePreview(e.target.value);
                       }}
-                      className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                      className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-jokko"
                       placeholder="https://..."
                     />
                   </div>
@@ -611,7 +611,7 @@ export function ProductForm({
               type="text"
               value={form.name}
               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
               placeholder="Ex: Chemise blanche taille M"
               required
             />
@@ -628,7 +628,7 @@ export function ProductForm({
               onChange={(e) =>
                 setForm((p) => ({ ...p, reference: e.target.value }))
               }
-              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
               placeholder="Ex: REF-001"
             />
           </div>
@@ -643,7 +643,7 @@ export function ProductForm({
               onChange={(e) =>
                 setForm((p) => ({ ...p, categoryId: e.target.value }))
               }
-              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
             >
               <option value="">Sans catégorie</option>
               {categories.map((c) => (
@@ -662,7 +662,7 @@ export function ProductForm({
                 : "Prix d'achat (FCFA) *"}
             </label>
             <input
-              type="number"
+              type="number" inputMode="numeric"
               min={0}
               onFocus={(e) => e.target.select()}
               value={isPackMode ? form.packPurchasePrice : form.purchasePrice}
@@ -674,7 +674,7 @@ export function ProductForm({
                     : { ...p, purchasePrice: val },
                 );
               }}
-              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
               required
             />
             {isPackMode && formUnitPurchase > 0 && (
@@ -696,7 +696,7 @@ export function ProductForm({
                 : "Prix de vente conseillé (FCFA) *"}
             </label>
             <input
-              type="number"
+              type="number" inputMode="numeric"
               min={0}
               onFocus={(e) => e.target.select()}
               value={isPackMode ? form.packSalePrice : form.salePrice}
@@ -708,7 +708,7 @@ export function ProductForm({
                     : { ...p, salePrice: val },
                 );
               }}
-              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
               required
             />
             {isPackMode &&
@@ -729,19 +729,19 @@ export function ProductForm({
             <div className="sm:col-span-2">
               <label className="mb-1 block text-sm font-medium text-gray-700">
                 Prix de vente à la pièce (FCFA){" "}
-                <span className="font-normal text-gray-400">
+                <span className="font-normal text-slate-600">
                   — optionnel (pour les ventes au détail à l'unité)
                 </span>
               </label>
               <input
-                type="number"
+                type="number" inputMode="numeric"
                 min={0}
                 onFocus={(e) => e.target.select()}
                 value={form.pieceSalePrice}
                 onChange={(e) =>
                   setForm((p) => ({ ...p, pieceSalePrice: e.target.value }))
                 }
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500"
+                className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
                 placeholder={
                   suggestedPieceSale > 0
                     ? `Par défaut : ${suggestedPieceSale} FCFA / pièce`
@@ -772,7 +772,7 @@ export function ProductForm({
                   disabled
                   className="w-full cursor-not-allowed rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-500 outline-none"
                 />
-                <p className="mt-1 text-xs text-gray-400">
+                <p className="mt-1 text-xs text-slate-600">
                   Utilisez les boutons Entrée / Sortie sur la fiche produit pour
                   ajuster le stock.
                 </p>
@@ -780,7 +780,7 @@ export function ProductForm({
             ) : (
               <div>
                 <input
-                  type="number"
+                  type="number" inputMode="numeric"
                   min={0}
                   onFocus={(e) => e.target.select()}
                   value={form.quantity}
@@ -790,7 +790,7 @@ export function ProductForm({
                       quantity: Number(e.target.value),
                     }))
                   }
-                  className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500"
+                  className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
                 />
                 {isPackMode && (
                   <p className="mt-1 text-xs font-medium text-emerald-700">
@@ -810,7 +810,7 @@ export function ProductForm({
                 : "Seuil d'alerte (pièces)"}
             </label>
             <input
-              type="number"
+              type="number" inputMode="numeric"
               min={0}
               value={form.alertThreshold}
               onFocus={(e) => e.target.select()}
@@ -820,10 +820,10 @@ export function ProductForm({
                   alertThreshold: Number(e.target.value),
                 }))
               }
-              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500"
+              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
             />
             {isPackMode && (
-              <p className="mt-1 text-xs text-gray-400">
+              <p className="mt-1 text-xs text-slate-600">
                 Alerte déclenchée dès ≤{" "}
                 {(Number(form.alertThreshold) || 0) * effectiveUnitsPerPack}{" "}
                 pièces
@@ -879,7 +879,7 @@ export function ProductForm({
                       Qté minimum
                     </label>
                     <input
-                      type="number"
+                      type="number" inputMode="numeric"
                       min={1}
                       value={form.semiWholesaleMinQty}
                       onChange={(e) =>
@@ -888,7 +888,7 @@ export function ProductForm({
                           semiWholesaleMinQty: e.target.value,
                         }))
                       }
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-jokko"
                       placeholder="Ex: 10"
                     />
                   </div>
@@ -897,7 +897,7 @@ export function ProductForm({
                       Prix demi-gros (FCFA)
                     </label>
                     <input
-                      type="number"
+                      type="number" inputMode="numeric"
                       min={0}
                       value={form.semiWholesalePrice}
                       onChange={(e) =>
@@ -906,7 +906,7 @@ export function ProductForm({
                           semiWholesalePrice: e.target.value,
                         }))
                       }
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-jokko"
                       placeholder="Ex: 850"
                     />
                   </div>
@@ -920,7 +920,7 @@ export function ProductForm({
                       Qté minimum
                     </label>
                     <input
-                      type="number"
+                      type="number" inputMode="numeric"
                       min={1}
                       value={form.wholesaleMinQty}
                       onChange={(e) =>
@@ -929,7 +929,7 @@ export function ProductForm({
                           wholesaleMinQty: e.target.value,
                         }))
                       }
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-jokko"
                       placeholder="Ex: 50"
                     />
                   </div>
@@ -938,7 +938,7 @@ export function ProductForm({
                       Prix gros (FCFA)
                     </label>
                     <input
-                      type="number"
+                      type="number" inputMode="numeric"
                       min={0}
                       value={form.wholesalePrice}
                       onChange={(e) =>
@@ -947,7 +947,7 @@ export function ProductForm({
                           wholesalePrice: e.target.value,
                         }))
                       }
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-jokko"
                       placeholder="Ex: 700"
                     />
                   </div>
@@ -966,7 +966,7 @@ export function ProductForm({
               onChange={(e) =>
                 setForm((p) => ({ ...p, description: e.target.value }))
               }
-              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-emerald-500 min-h-[80px]"
+              className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko min-h-[80px]"
               placeholder="Description optionnelle..."
             />
           </div>
@@ -999,7 +999,7 @@ export function ProductForm({
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60 transition"
+            className="rounded-xl bg-jokko px-6 py-3 text-sm font-medium text-white hover:bg-jokko-deep disabled:opacity-60 transition"
           >
             {submitting
               ? "Enregistrement..."
