@@ -1,16 +1,20 @@
 import {
   Building2,
   FileBadge2,
+  FileText,
   Lightbulb,
   MapPin,
   Phone,
   Save,
+  Shield,
+  Store,
   Trash2,
   Upload,
   User,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { useSearchParams } from "react-router-dom";
 import { DataPrivacyCard } from "../features/shops/components/DataPrivacyCard";
 import { InvoiceCustomizationCard } from "../features/shops/components/InvoiceCustomizationCard";
 import {
@@ -53,8 +57,24 @@ type ShopInfo = {
   };
 };
 
+type SettingsTab = "shop" | "invoices" | "privacy";
+
 export default function Settings() {
   const { isAdmin, updateUser } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get("tab") as SettingsTab | null;
+  const activeTab: SettingsTab =
+    isAdmin && (requestedTab === "invoices" || requestedTab === "privacy")
+      ? requestedTab
+      : "shop";
+
+  const setActiveTab = (tab: SettingsTab) => {
+    if (tab === "shop") {
+      setSearchParams({}, { replace: true });
+    } else {
+      setSearchParams({ tab }, { replace: true });
+    }
+  };
 
   const [shop, setShop] = useState<ShopInfo | null>(null);
   const { subscription: subscriptionInfo } = useSubscription();
@@ -249,9 +269,49 @@ export default function Settings() {
     : null;
 
   return (
-    <section className="space-y-6 max-w-3xl">
-      {/* Stats rapides */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+    <section
+      className={`space-y-6 ${activeTab === "invoices" ? "max-w-6xl" : "max-w-3xl"}`}
+    >
+      {/* Sous-sections Paramètres */}
+      {isAdmin && (
+        <nav
+          aria-label="Sections des paramètres"
+          className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-gray-200 bg-white p-1.5 shadow-sm"
+        >
+          {[
+            { id: "shop" as const, label: "Ma boutique", icon: Store },
+            { id: "invoices" as const, label: "Factures", icon: FileText },
+            {
+              id: "privacy" as const,
+              label: "Données & Confidentialité",
+              icon: Shield,
+            },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
+                  isActive
+                    ? "bg-emerald-600 text-white shadow-xs"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                }`}
+              >
+                <Icon size={15} />
+                {tab.label}
+              </button>
+            );
+          })}
+        </nav>
+      )}
+
+      {activeTab === "shop" && (
+        <>
+          {/* Stats rapides */}
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
           { label: "Produits", value: shop?._count?.products ?? 0 },
           { label: "Clients", value: shop?._count?.clients ?? 0 },
@@ -548,8 +608,10 @@ export default function Settings() {
           )}
         </form>
       </div>
+        </>
+      )}
 
-      {isAdmin && shop && (
+      {isAdmin && activeTab === "invoices" && shop && (
         <InvoiceCustomizationCard
           branding={{
             shopName: form.name || shop.name,
@@ -576,7 +638,9 @@ export default function Settings() {
         />
       )}
 
-      {isAdmin && shop && <DataPrivacyCard shopName={shop.name} />}
+      {isAdmin && activeTab === "privacy" && shop && (
+        <DataPrivacyCard shopName={shop.name} />
+      )}
     </section>
   );
 }

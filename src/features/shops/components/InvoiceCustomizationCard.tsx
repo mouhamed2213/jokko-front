@@ -3,12 +3,13 @@ import {
   FileText,
   Lock,
   Palette,
+  Printer,
   Save,
   Stamp,
   Trash2,
   Upload,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../../services/api";
@@ -21,11 +22,102 @@ import {
   type InvoiceTemplate,
   type ShopInvoiceBranding,
 } from "../../../types/invoiceBranding";
+import {
+  buildInvoiceHtml,
+  printInvoice,
+  SAMPLE_PREVIEW_INVOICE,
+} from "../../../utils/printInvoice";
 
 type InvoiceCustomizationCardProps = {
   branding: ShopInvoiceBranding;
   onUpdated: (updatedShop: any) => void;
 };
+
+/** Mini vignette visuelle représentant la structure réelle de chaque modèle. */
+function TemplateWireframe({
+  template,
+  accent,
+}: {
+  template: InvoiceTemplate;
+  accent: string;
+}) {
+  if (template === "MODERN") {
+    return (
+      <div className="mb-2 h-14 w-full overflow-hidden rounded-lg border border-slate-200 bg-white flex">
+        <div className="w-1.5 shrink-0" style={{ backgroundColor: accent }} />
+        <div className="flex-1 p-1.5 space-y-1.5">
+          <div className="flex justify-between items-center">
+            <div className="h-2 w-10 rounded-xs" style={{ backgroundColor: accent }} />
+            <div className="h-2.5 w-2.5 rounded-xs bg-slate-200" />
+          </div>
+          <div className="grid grid-cols-3 gap-1">
+            <div className="h-2.5 rounded-xs bg-slate-100" />
+            <div className="h-2.5 rounded-xs bg-slate-100" />
+            <div className="h-2.5 rounded-xs bg-slate-100" />
+          </div>
+          <div className="h-2 w-full border-t border-slate-200" />
+        </div>
+      </div>
+    );
+  }
+
+  if (template === "COMPACT") {
+    return (
+      <div className="mb-2 h-14 w-full overflow-hidden rounded-lg border border-slate-200 bg-white p-1.5 space-y-1">
+        <div className="h-3 w-full border border-slate-700 px-1 flex items-center justify-between">
+          <div className="h-1 w-8 bg-slate-700" />
+          <div className="h-1 w-4" style={{ backgroundColor: accent }} />
+        </div>
+        <div className="grid grid-cols-4 gap-px bg-slate-300 border border-slate-300">
+          <div className="h-3 bg-white" />
+          <div className="h-3 bg-white col-span-2" />
+          <div className="h-3 bg-white" />
+        </div>
+        <div className="flex justify-between pt-0.5">
+          <div className="h-2 w-7 border border-dashed border-slate-300" />
+          <div className="h-2 w-7 border border-dashed border-slate-300" />
+        </div>
+      </div>
+    );
+  }
+
+  if (template === "ELEGANT") {
+    return (
+      <div className="mb-2 h-14 w-full overflow-hidden rounded-lg border border-slate-200 bg-white p-1.5 flex flex-col items-center justify-between">
+        <div className="flex flex-col items-center gap-0.5">
+          <div className="h-2 w-2 rounded-full bg-slate-300" />
+          <div className="h-1.5 w-12 rounded-xs bg-slate-800" />
+          <div className="h-0.5 w-5" style={{ backgroundColor: accent }} />
+        </div>
+        <div className="w-full space-y-1">
+          <div className="h-0.5 w-full bg-slate-700" />
+          <div className="h-1.5 w-full bg-slate-100" />
+        </div>
+        <div className="h-1 w-10 bg-slate-200 rounded-xs" />
+      </div>
+    );
+  }
+
+  // CLASSIC
+  return (
+    <div className="mb-2 h-14 w-full overflow-hidden rounded-lg border border-slate-200 bg-white">
+      <div
+        className="h-4 w-full bg-slate-900 border-b-2 px-1.5 flex items-center justify-between"
+        style={{ borderBottomColor: accent }}
+      >
+        <div className="h-1.5 w-8 rounded-xs bg-white/80" />
+        <div className="h-1.5 w-5 rounded-xs bg-white/50" />
+      </div>
+      <div className="p-1.5 space-y-1">
+        <div className="grid grid-cols-2 gap-1">
+          <div className="h-2.5 rounded-xs bg-slate-100" />
+          <div className="h-2.5 rounded-xs bg-slate-100" />
+        </div>
+        <div className="h-2 w-full rounded-xs" style={{ backgroundColor: accent, opacity: 0.25 }} />
+      </div>
+    </div>
+  );
+}
 
 export function InvoiceCustomizationCard({
   branding,
@@ -75,6 +167,46 @@ export function InvoiceCustomizationCard({
     setShowSignatureBox(branding.invoiceShowSignatureBox ?? false);
     setStampPreview(branding.invoiceStampUrl || "");
   }, [branding]);
+
+  const draftBranding: ShopInvoiceBranding = useMemo(
+    () => ({
+      ...branding,
+      invoiceTemplate: template,
+      invoicePrimaryColor: primaryColor,
+      invoiceFooterText: footerText.trim() || null,
+      invoiceShowLogo: showLogo,
+      invoiceShowNineaRccm: showNineaRccm,
+      invoiceShowCashier: showCashier,
+      invoiceShowNotes: showNotes,
+      invoiceShowSignatureBox: showSignatureBox,
+      invoiceStampUrl: stampPreview || null,
+    }),
+    [
+      branding,
+      template,
+      primaryColor,
+      footerText,
+      showLogo,
+      showNineaRccm,
+      showCashier,
+      showNotes,
+      showSignatureBox,
+      stampPreview,
+    ],
+  );
+
+  // Aperçu 100 % fidèle généré par le même moteur que l'impression réelle
+  const previewHtml = useMemo(
+    () =>
+      buildInvoiceHtml(
+        SAMPLE_PREVIEW_INVOICE,
+        { shopName: draftBranding.shopName, plan: draftBranding.effectivePlanCode as any },
+        "A4",
+        draftBranding.logoUrl || undefined,
+        draftBranding,
+      ),
+    [draftBranding],
+  );
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -128,8 +260,7 @@ export function InvoiceCustomizationCard({
       toast.success("Cachet / signature enregistré");
     } catch (error: any) {
       toast.error(
-        error?.response?.data?.message ||
-          "Erreur lors de l'upload du cachet",
+        error?.response?.data?.message || "Erreur lors de l'upload du cachet",
       );
     } finally {
       setUploadingStamp(false);
@@ -145,18 +276,22 @@ export function InvoiceCustomizationCard({
       toast.success("Cachet supprimé");
     } catch (error: any) {
       toast.error(
-        error?.response?.data?.message ||
-          "Impossible de supprimer le cachet",
+        error?.response?.data?.message || "Impossible de supprimer le cachet",
       );
     } finally {
       setUploadingStamp(false);
     }
   };
 
-  const effectiveColor = canCustomize ? primaryColor : DEFAULT_INVOICE_COLOR;
-  const effectiveTemplate: InvoiceTemplate = canCustomize
-    ? template
-    : "CLASSIC";
+  const handleTestPrint = () => {
+    printInvoice(
+      SAMPLE_PREVIEW_INVOICE,
+      { shopName: draftBranding.shopName, plan: draftBranding.effectivePlanCode as any },
+      "A4",
+      draftBranding.logoUrl || undefined,
+      draftBranding,
+    );
+  };
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-6">
@@ -170,8 +305,9 @@ export function InvoiceCustomizationCard({
               Personnalisation des factures
             </h2>
             <p className="text-xs text-gray-500">
-              Adaptez vos factures A4 et tickets thermiques à l'image de votre
-              boutique (marque blanche incluse sur tous les forfaits payants).
+              Choisissez la forme, la couleur et les mentions de vos factures A4
+              et tickets thermiques (marque blanche incluse sur tous les
+              forfaits payants).
             </p>
           </div>
         </div>
@@ -196,22 +332,22 @@ export function InvoiceCustomizationCard({
           <span>
             Vous utilisez le forfait <strong>Gratuit</strong> : vos factures
             incluent votre NINEA/RCCM et une signature discrète Jokko Business.
-            Passez au forfait <strong>Starter</strong> ou supérieur pour
-            personnaliser les couleurs, modèles, pied de page et passer en
-            marque blanche.
+            Passez au forfait <strong>Starter</strong> ou supérieur pour choisir
+            parmi les 4 modèles, changer la couleur, personnaliser le pied de
+            page et passer en marque blanche.
           </span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_1.05fr]">
         {/* Formulaire réglages */}
         <form onSubmit={handleSave} className="space-y-5">
-          {/* Modèle */}
+          {/* 4 Modèles avec vignettes visuelles */}
           <div>
             <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Modèle de facture (A4)
+              Modèle &amp; structure de facture (A4)
             </label>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {INVOICE_TEMPLATE_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
@@ -220,14 +356,18 @@ export function InvoiceCustomizationCard({
                   onClick={() => setTemplate(opt.id)}
                   className={`rounded-xl border p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
                     template === opt.id
-                      ? "border-emerald-600 bg-emerald-50/70"
+                      ? "border-emerald-600 bg-emerald-50/70 ring-1 ring-emerald-600"
                       : "border-gray-200 hover:border-gray-300"
                   }`}
                 >
+                  <TemplateWireframe
+                    template={opt.id}
+                    accent={canCustomize ? primaryColor : DEFAULT_INVOICE_COLOR}
+                  />
                   <p className="text-sm font-semibold text-gray-900">
                     {opt.label}
                   </p>
-                  <p className="mt-1 text-[11px] leading-4 text-gray-500">
+                  <p className="mt-0.5 text-[11px] leading-4 text-gray-500">
                     {opt.description}
                   </p>
                 </button>
@@ -280,7 +420,7 @@ export function InvoiceCustomizationCard({
               disabled={!canCustomize}
               value={footerText}
               onChange={(e) => setFooterText(e.target.value)}
-              placeholder="Ex: Merci pour votre confiance ! Règlement Wave / OM au 78 000 00 00. Marchandise ni reprise ni échangée après 48h."
+              placeholder="Ex: Merci pour votre confiance ! Règlement Wave / OM au +221 78 000 00 00. Marchandise ni reprise ni échangée après 48h."
               className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 disabled:bg-gray-50 disabled:text-gray-400"
             />
             <p className="mt-1 text-right text-[11px] text-gray-400">
@@ -429,139 +569,39 @@ export function InvoiceCustomizationCard({
           )}
         </form>
 
-        {/* Aperçu en direct miniature */}
-        <div className="space-y-2">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
-            <FileText size={13} /> Aperçu en direct (A4)
-          </p>
-          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm text-[11px] text-slate-700">
-            {/* Header */}
-            <div
-              className="p-4 flex items-start justify-between gap-3"
-              style={
-                effectiveTemplate === "MODERN"
-                  ? { backgroundColor: effectiveColor, color: "#ffffff" }
-                  : effectiveTemplate === "COMPACT"
-                    ? { borderBottom: "1px solid #e2e8f0" }
-                    : { borderBottom: `3px solid ${effectiveColor}` }
-              }
+        {/* Aperçu A4 100% fidèle en direct via iframe */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
+              <FileText size={13} /> Aperçu réel A4 en direct
+            </p>
+            <button
+              type="button"
+              onClick={handleTestPrint}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 transition"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                {showLogo && branding.logoUrl && (
-                  <img
-                    src={branding.logoUrl}
-                    alt="Logo"
-                    className="h-9 w-9 rounded-lg object-contain bg-white/90 p-0.5 shrink-0"
-                  />
-                )}
-                <div className="min-w-0">
-                  <p className="font-bold text-xs truncate">
-                    {branding.shopName || "Ma Boutique"}
-                  </p>
-                  {showNineaRccm && (branding.ninea || branding.rccm) && (
-                    <p className="text-[9px] opacity-80 truncate">
-                      {[
-                        branding.ninea ? `NINEA: ${branding.ninea}` : "",
-                        branding.rccm ? `RCCM: ${branding.rccm}` : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  )}
-                </div>
-              </div>
-              <div className="text-right shrink-0">
-                <p
-                  className="text-[10px] font-extrabold uppercase tracking-wider"
-                  style={
-                    effectiveTemplate === "MODERN"
-                      ? { color: "#ffffff" }
-                      : { color: effectiveColor }
-                  }
-                >
-                  FACTURE
-                </p>
-                <p className="text-[9px] opacity-75">FAC-00128</p>
-              </div>
-            </div>
-
-            {/* Body sample */}
-            <div className="p-4 space-y-3">
-              <div className="flex justify-between text-[10px] text-slate-500">
-                <span>Client : Awa Ndiaye</span>
-                {showCashier && <span>Vendeur : Modou</span>}
-              </div>
-
-              <div className="rounded-lg border border-slate-100 overflow-hidden">
-                <div
-                  className="grid grid-cols-3 px-2.5 py-1.5 text-[9px] font-bold uppercase text-white"
-                  style={{
-                    backgroundColor:
-                      effectiveTemplate === "COMPACT"
-                        ? "#334155"
-                        : effectiveColor,
-                  }}
-                >
-                  <span>Article</span>
-                  <span className="text-center">Qté</span>
-                  <span className="text-right">Total</span>
-                </div>
-                <div className="grid grid-cols-3 px-2.5 py-1.5 text-[10px] border-t border-slate-100">
-                  <span className="truncate">Produit exemple</span>
-                  <span className="text-center">2</span>
-                  <span className="text-right font-semibold">15 000 F</span>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-1">
-                <span className="text-[10px] text-slate-500">
-                  Paiement : Espèces + Wave
-                </span>
-                <span
-                  className="text-xs font-extrabold"
-                  style={{ color: effectiveColor }}
-                >
-                  Total : 15 000 FCFA
-                </span>
-              </div>
-
-              {showNotes && (
-                <p className="rounded bg-slate-50 px-2 py-1 text-[9px] text-slate-500">
-                  Note : Livraison boutique Dakar
-                </p>
-              )}
-
-              {showSignatureBox && (
-                <div className="flex justify-end pt-1">
-                  <div className="w-32 rounded-lg border border-dashed border-slate-300 p-2 text-center">
-                    <p className="text-[9px] text-slate-400">
-                      Cachet &amp; Signature
-                    </p>
-                    {canUseStamp && stampPreview ? (
-                      <img
-                        src={stampPreview}
-                        alt="Cachet"
-                        className="mx-auto mt-1 h-9 object-contain"
-                      />
-                    ) : (
-                      <div className="h-7" />
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <div className="border-t border-slate-100 pt-2 text-center text-[9px] text-slate-400">
-                {canCustomize && footerText.trim()
-                  ? footerText.trim()
-                  : "Merci pour votre confiance !"}
-                {!canCustomize && (
-                  <p className="mt-1 text-[8px] text-slate-400/80">
-                    Généré avec Jokko Business — jokko-business.com
-                  </p>
-                )}
-              </div>
+              <Printer size={13} /> Tester l'impression
+            </button>
+          </div>
+          <div className="overflow-hidden rounded-xl border border-gray-200 bg-slate-100 p-2 shadow-inner">
+            <div className="relative w-full overflow-hidden rounded-lg bg-white shadow-sm" style={{ height: "640px" }}>
+              <iframe
+                title="Aperçu en direct de la facture A4"
+                srcDoc={previewHtml}
+                sandbox="allow-same-origin"
+                className="origin-top-left border-0 bg-white"
+                style={{
+                  width: "820px",
+                  height: "1160px",
+                  transform: "scale(0.56)",
+                }}
+              />
             </div>
           </div>
+          <p className="text-[11px] text-gray-400">
+            Cet aperçu utilise exactement le même moteur que l'impression
+            finale. Les modifications sont appliquées dès l'enregistrement.
+          </p>
         </div>
       </div>
     </div>

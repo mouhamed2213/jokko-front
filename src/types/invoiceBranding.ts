@@ -1,4 +1,4 @@
-export type InvoiceTemplate = "CLASSIC" | "MODERN" | "COMPACT";
+export type InvoiceTemplate = "CLASSIC" | "MODERN" | "COMPACT" | "ELEGANT";
 
 export type ShopInvoiceBranding = {
   shopName: string;
@@ -38,17 +38,22 @@ export const INVOICE_TEMPLATE_OPTIONS: Array<{
   {
     id: "CLASSIC",
     label: "Classique",
-    description: "En-tête équilibré et tableau structuré, idéal pour tout commerce.",
+    description: "En-tête sombre, cartes structurées et vignettes produits.",
   },
   {
     id: "MODERN",
     label: "Moderne",
-    description: "Bandeau supérieur coloré plein format et mise en valeur du total.",
+    description: "Titre éditorial, bandeau KPI 3 colonnes et tableau sans bordures.",
   },
   {
     id: "COMPACT",
-    label: "Épuré",
-    description: "Design minimaliste, économe en encre, parfait pour l'impression rapide.",
+    label: "Bordereau B2B",
+    description: "100 % blanc, tableau quadrillé numéroté et double signature OHADA.",
+  },
+  {
+    id: "ELEGANT",
+    label: "Boutique / Luxe",
+    description: "En-tête centré symétrique, filets fins et typographie raffinée.",
   },
 ];
 
