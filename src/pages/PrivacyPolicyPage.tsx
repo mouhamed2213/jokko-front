@@ -73,7 +73,10 @@ export default function PrivacyPolicyPage() {
             <li>
               <strong>Données de compte et boutique :</strong> nom de la
               boutique, nom du propriétaire, adresse email, numéro de téléphone,
-              région/adresse, logo, comptes employés (nom, email, rôle).
+              région/adresse, identifiants commerciaux facultatifs (NINEA,
+              RCCM), logo, réglages de facturation, image de cachet/signature
+              numérique (forfaits Pro &amp; Signature) et comptes employés (nom,
+              email, rôle).
               <br />
               <em>Finalité :</em> création et sécurisation de votre espace,
               authentification, personnalisation des factures et support client.
@@ -138,7 +141,9 @@ export default function PrivacyPolicyPage() {
           <p>
             Conformément aux obligations légales et comptables (droit OHADA), les
             enregistrements liés aux paiements d'abonnement sont conservés sous
-            forme détachée et anonymisée pendant la durée légale applicable.
+            forme détachée et anonymisée pendant la durée légale applicable. Les
+            sauvegardes techniques de sécurité (backups PostgreSQL) suivent une
+            rotation automatique de <strong>30 jours maximum</strong>.
           </p>
         </section>
 

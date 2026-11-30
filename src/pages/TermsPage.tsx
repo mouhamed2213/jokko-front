@@ -99,19 +99,26 @@ export default function TermsPage() {
             {appName} est un outil d'aide à la gestion commerciale. Chaque
             commerçant demeure seul responsable du respect de ses obligations
             légales, fiscales et comptables (notamment l'archivage de ses pièces
-            justificatives et déclarations auprès de l'administration fiscale).
+            justificatives et déclarations auprès de l'administration fiscale),
+            ainsi que de l'exactitude et de la légitimité des mentions qu'il
+            appose sur ses factures (NINEA, RCCM, message de pied de page et
+            cachet/signature numérique).
           </p>
         </section>
 
         <section className="space-y-3">
           <h2 className="text-xl font-bold text-ink">
-            5. Formules, période d'essai et période de grâce
+            5. Formules, périodicité, essai et période de grâce
           </h2>
           <p>
-            Certaines formules peuvent inclure une période d'essai gratuite. À
-            l'expiration d'une formule payante, une période de grâce temporaire
-            peut être accordée afin de permettre le renouvellement sans coupure
-            brutale. En l'absence de renouvellement, l'accès peut être limité aux
+            Les formules payantes (Starter, Pro, Signature) sont proposées sous
+            forme d'abonnement cloud, au choix en facturation{" "}
+            <strong>mensuelle</strong> ou <strong>annuelle</strong> (12 mois
+            d'accès avec 2 mois offerts), sans licence perpétuelle. Certaines
+            formules peuvent inclure une période d'essai gratuite. À l'expiration
+            d'une formule payante, une période de grâce temporaire peut être
+            accordée afin de permettre le renouvellement sans coupure brutale. En
+            l'absence de renouvellement, l'accès peut être limité aux
             fonctionnalités de la formule gratuite ou suspendu jusqu'à
             régularisation, sans suppression immédiate de vos données.
           </p>

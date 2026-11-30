@@ -1,8 +1,8 @@
 export const LEGAL_INFO = {
   appName: "Jokko Business",
   siteUrl: "https://jokko-business.com",
-  termsVersion: "2026-11-22",
-  lastUpdated: "22 novembre 2026",
+  termsVersion: "2026-11-30",
+  lastUpdated: "30 novembre 2026",
 
   publisher: {
     fullName: "Mouhamed Bassirou Khouma",
@@ -20,9 +20,9 @@ export const LEGAL_INFO = {
   hosts: [
     {
       role: "Application Web (Frontend)",
-      name: "Vercel Inc.",
-      location: "440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
-      website: "https://vercel.com",
+      name: "Cloudflare, Inc. (Cloudflare Pages)",
+      location: "101 Townsend St, San Francisco, CA 94107, États-Unis",
+      website: "https://www.cloudflare.com",
     },
     {
       role: "Serveur applicatif (Backend / API)",
