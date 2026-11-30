@@ -14,6 +14,7 @@ import { showModal } from "../components/upgradeModal";
 import { HighlightedProductBanner } from "../features/products/components/HighlightedProductBanner";
 import { ProductForm } from "../features/products/components/ProductForm";
 import { StockMovementModal } from "../features/products/components/StockMovementModal";
+import type { ProductStockStatus } from "../features/products/api";
 import {
   createCategory,
   deleteProduct,
@@ -87,10 +88,28 @@ export default function Products() {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const highlightId = searchParams.get("highlight");
+  const rawStockParam = searchParams.get("stockStatus");
+  const stockStatusFilter: ProductStockStatus | "" =
+    rawStockParam === "in_stock" ||
+    rawStockParam === "low_stock" ||
+    rawStockParam === "out_of_stock"
+      ? rawStockParam
+      : "";
   const [highlightedProduct, setHighlightedProduct] = useState<Product | null>(
     null,
   );
   const [loadingHighlight, setLoadingHighlight] = useState(false);
+
+  const setStockStatusFilter = (nextStatus: ProductStockStatus | "") => {
+    const next = new URLSearchParams(searchParams);
+    if (nextStatus) {
+      next.set("stockStatus", nextStatus);
+    } else {
+      next.delete("stockStatus");
+    }
+    setSearchParams(next, { replace: true });
+    setPage(1);
+  };
 
   const { isAdmin: admin } = useAuth();
   const maxProducts = subscription?.limits.products;
@@ -109,7 +128,13 @@ export default function Products() {
     setLoading(true);
     try {
       const [prodRes, cats, sups] = await Promise.all([
-        getProducts({ search, categoryId: categoryFilter, page, limit: 25 }),
+        getProducts({
+          search,
+          categoryId: categoryFilter,
+          stockStatus: stockStatusFilter || undefined,
+          page,
+          limit: 25,
+        }),
         getCategories(),
         getSuppliers({ page: 1, limit: 20 }),
       ]);
@@ -128,7 +153,7 @@ export default function Products() {
 
   useEffect(() => {
     fetchData();
-  }, [search, categoryFilter, page]);
+  }, [search, categoryFilter, stockStatusFilter, page]);
 
   useEffect(() => {
     if (!highlightId) {
@@ -273,6 +298,28 @@ export default function Products() {
                 {c.name}
               </option>
             ))}
+          </select>
+
+          <select
+            value={stockStatusFilter}
+            onChange={(e) =>
+              setStockStatusFilter(e.target.value as ProductStockStatus | "")
+            }
+            aria-label="Filtrer par état de stock"
+            className={`h-11 flex-1 rounded-lg border px-3 text-sm font-medium outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 sm:w-44 sm:flex-none ${
+              stockStatusFilter === "out_of_stock"
+                ? "border-red-300 bg-red-50 text-red-900"
+                : stockStatusFilter === "low_stock"
+                  ? "border-amber-300 bg-amber-50 text-amber-950"
+                  : stockStatusFilter === "in_stock"
+                    ? "border-jokko/40 bg-emerald-50 text-jokko-deep"
+                    : "border-slate-300 bg-white text-slate-800"
+            }`}
+          >
+            <option value="">Tous les états</option>
+            <option value="in_stock">En stock</option>
+            <option value="low_stock">Stock faible</option>
+            <option value="out_of_stock">Rupture de stock</option>
           </select>
 
           {admin && (

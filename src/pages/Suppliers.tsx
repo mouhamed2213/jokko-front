@@ -1,6 +1,7 @@
 import { Lock, Plus, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useSearchParams } from "react-router-dom";
 import ConsolidatedSuppliersTab from "../components/ConsolidatedSuppliersTab";
 import SupplierAnalyticsTab from "../components/SupplierAnalyticsTab";
 import { showModal } from "../components/upgradeModal";
@@ -74,6 +75,19 @@ export default function Suppliers() {
     }
   };
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  const onlyWithDebt = searchParams.get("filter") === "debt";
+  const toggleOnlyWithDebt = () => {
+    const next = new URLSearchParams(searchParams);
+    if (onlyWithDebt) {
+      next.delete("filter");
+    } else {
+      next.set("filter", "debt");
+    }
+    setSearchParams(next, { replace: true });
+    setSupplierPage(1);
+  };
+
   const fetchSuppliers = async () => {
     try {
       const [supplierData, quotaData, agingData] = await Promise.all([
@@ -81,6 +95,7 @@ export default function Suppliers() {
           page: supplierPage,
           limit: 10,
           agingBucket: selectedAgingBucket ?? undefined,
+          hasDebt: onlyWithDebt || undefined,
         }),
         getSupplierQuota(),
         getSupplierDebtAging(),
@@ -99,7 +114,7 @@ export default function Suppliers() {
   useEffect(() => {
     fetchSuppliers();
     checkCash();
-  }, [selectedAgingBucket, supplierPage]);
+  }, [selectedAgingBucket, onlyWithDebt, supplierPage]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -309,10 +324,24 @@ export default function Suppliers() {
           )}
 
           {/* Actions */}
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-gray-500">
-              {suppliers.length} fournisseur(s)
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <p className="text-sm font-medium text-slate-600">
+                {suppliers.length} fournisseur(s)
+              </p>
+              <button
+                type="button"
+                onClick={toggleOnlyWithDebt}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                  onlyWithDebt
+                    ? "border-red-300 bg-red-50 text-red-800"
+                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <span>Dettes uniquement</span>
+                {onlyWithDebt && <X size={13} />}
+              </button>
+            </div>
             <button
               disabled={quota?.remaining === 0}
               onClick={() => {

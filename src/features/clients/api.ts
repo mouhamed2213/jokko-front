@@ -10,6 +10,7 @@ export type ClientPayload = {
 
 export const getClients = async (params?: {
   search?: string;
+  hasDebt?: boolean;
   page?: number;
   limit?: number;
 }): Promise<{

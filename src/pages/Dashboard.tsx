@@ -159,7 +159,7 @@ export default function Dashboard() {
 
         {/* Créances clients */}
         <Link
-          to="/clients"
+          to="/clients?filter=debt"
           className="group rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300"
         >
           <div className="flex items-center justify-between gap-2">
@@ -188,7 +188,7 @@ export default function Dashboard() {
 
         {/* Dettes fournisseurs */}
         <Link
-          to="/suppliers"
+          to="/suppliers?filter=debt"
           className="group rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300"
         >
           <div className="flex items-center justify-between gap-2">
@@ -360,7 +360,7 @@ export default function Dashboard() {
 
           <div className="mt-4 grid grid-cols-2 gap-3">
             <Link
-              to="/products"
+              to="/products?stockStatus=out_of_stock"
               className={`rounded-lg border p-3.5 transition-colors ${
                 outOfStock > 0
                   ? "border-red-200 bg-red-50/70 hover:bg-red-50"
@@ -386,7 +386,7 @@ export default function Dashboard() {
             </Link>
 
             <Link
-              to="/products"
+              to="/products?stockStatus=low_stock"
               className={`rounded-lg border p-3.5 transition-colors ${
                 lowStock > 0
                   ? "border-amber-200 bg-amber-50/70 hover:bg-amber-50"

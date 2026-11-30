@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useSearchParams } from "react-router-dom";
 import { showModal } from "../components/upgradeModal";
 import {
   createClient,
@@ -55,10 +56,24 @@ export default function Clients() {
     limitCostumer !== null &&
     limitCostumer >= maxCustomers;
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  const onlyWithDebt = searchParams.get("filter") === "debt";
+  const toggleOnlyWithDebt = () => {
+    const next = new URLSearchParams(searchParams);
+    if (onlyWithDebt) {
+      next.delete("filter");
+    } else {
+      next.set("filter", "debt");
+    }
+    setSearchParams(next, { replace: true });
+    setPage(1);
+  };
+
   const fetchClients = async () => {
     try {
       const { client, customerCount, pagination } = await getClients({
         search: search.trim() || undefined,
+        hasDebt: onlyWithDebt || undefined,
         page,
         limit: 10,
       });
@@ -81,7 +96,7 @@ export default function Clients() {
   useEffect(() => {
     const timeout = window.setTimeout(fetchClients, 300);
     return () => window.clearTimeout(timeout);
-  }, [search, page]);
+  }, [search, onlyWithDebt, page]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -204,6 +219,18 @@ export default function Clients() {
             className="w-full rounded-xl border border-gray-300 py-2.5 pl-9 pr-4 text-sm outline-none focus:border-jokko"
           />
         </div>
+        <button
+          type="button"
+          onClick={toggleOnlyWithDebt}
+          className={`flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${
+            onlyWithDebt
+              ? "border-amber-300 bg-amber-50 text-amber-950"
+              : "border-gray-300 bg-white text-slate-700 hover:bg-gray-50"
+          }`}
+        >
+          <span>Créances uniquement</span>
+          {onlyWithDebt && <X size={14} />}
+        </button>
         <button
           onClick={() => {
             setShowForm(true);

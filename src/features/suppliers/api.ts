@@ -18,6 +18,7 @@ export const getSuppliers = async (params?: {
   page?: number;
   limit?: number;
   agingBucket?: string;
+  hasDebt?: boolean;
   search?: string;
 }): Promise<SupplierListResponse> =>
   (await api.get("/suppliers", { params })).data;

@@ -24,9 +24,12 @@ export type ProductListResponse = {
   totalProducts: number;
 };
 
+export type ProductStockStatus = "in_stock" | "low_stock" | "out_of_stock";
+
 export const getProducts = async (params?: {
   search?: string;
   categoryId?: number;
+  stockStatus?: ProductStockStatus;
   page?: number;
   limit?: number;
 }): Promise<ProductListResponse> => {
