@@ -3,7 +3,8 @@ import { getSubscription } from "../features/shops/api";
 import { getStoredUser } from "../types/auth";
 import type { SubscriptionInfo } from "../types/index";
 
-const CACHE_TTL_MS = 60_000;
+const CACHE_TTL_MS = 300_000; // 5 minutes
+const SESSION_STORAGE_KEY = "jokko_subscription_cache";
 
 interface CacheEntry {
   key: string;
@@ -22,9 +23,40 @@ function getCacheKey(): string {
   return `${shopId}:${userId}`;
 }
 
+function readPersistedCache(key: string): CacheEntry | null {
+  try {
+    const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CacheEntry;
+    if (
+      parsed &&
+      parsed.key === key &&
+      Date.now() - parsed.fetchedAt < CACHE_TTL_MS
+    ) {
+      return parsed;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
+function writePersistedCache(entry: CacheEntry) {
+  try {
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(entry));
+  } catch {
+    // Ignore quota errors
+  }
+}
+
 export function invalidateSubscriptionCache() {
   cachedEntry = null;
   inflightRequest = null;
+  try {
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 async function fetchSubscriptionCached(
@@ -33,13 +65,19 @@ async function fetchSubscriptionCached(
   const key = getCacheKey();
   const now = Date.now();
 
-  if (
-    !force &&
-    cachedEntry &&
-    cachedEntry.key === key &&
-    now - cachedEntry.fetchedAt < CACHE_TTL_MS
-  ) {
-    return cachedEntry.data;
+  if (!force) {
+    if (
+      cachedEntry &&
+      cachedEntry.key === key &&
+      now - cachedEntry.fetchedAt < CACHE_TTL_MS
+    ) {
+      return cachedEntry.data;
+    }
+    const persisted = readPersistedCache(key);
+    if (persisted) {
+      cachedEntry = persisted;
+      return persisted.data;
+    }
   }
 
   if (!force && inflightRequest && inflightRequest.key === key) {
@@ -48,7 +86,9 @@ async function fetchSubscriptionCached(
 
   const promise = getSubscription()
     .then((data) => {
-      cachedEntry = { key, data, fetchedAt: Date.now() };
+      const entry: CacheEntry = { key, data, fetchedAt: Date.now() };
+      cachedEntry = entry;
+      writePersistedCache(entry);
       return data;
     })
     .finally(() => {
@@ -73,6 +113,11 @@ export function useSubscription(enabled = true) {
       Date.now() - cachedEntry.fetchedAt < CACHE_TTL_MS
     ) {
       return cachedEntry.data;
+    }
+    const persisted = readPersistedCache(key);
+    if (persisted) {
+      cachedEntry = persisted;
+      return persisted.data;
     }
     return undefined;
   });

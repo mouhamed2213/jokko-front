@@ -1,12 +1,8 @@
 import { AlertTriangle, Clock, LogOut, Mail } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
-import {
-  getAccountEmailStatus,
-  resendAccountVerification,
-  type AccountEmailStatus,
-} from "../services";
+import { resendAccountVerification } from "../services";
 import { useAuth } from "../contexts/AuthContext";
 import { useSubscription } from "../hooks/useSubscription";
 import type { SubscriptionInfo } from "../types";
@@ -133,20 +129,11 @@ export default function Header() {
   const navigate = useNavigate();
   const { user, logout: authLogout } = useAuth();
   const { subscription } = useSubscription();
-  const [emailStatus, setEmailStatus] = useState<AccountEmailStatus | null>(
-    null,
-  );
   const [resendingVerification, setResendingVerification] = useState(false);
 
-  useEffect(() => {
-    getAccountEmailStatus()
-      .then(setEmailStatus)
-      .catch(() => undefined);
-  }, []);
-
-  const emailVerifiedAt = emailStatus
-    ? emailStatus.emailVerifiedAt
-    : (user?.emailVerifiedAt ?? null);
+  // emailVerifiedAt est déjà hydraté par /auth/login et /auth/session :
+  // inutile d'appeler GET /auth/email/status à chaque montage du Header.
+  const emailVerifiedAt = user?.emailVerifiedAt ?? null;
 
   const handleResendVerification = async () => {
     setResendingVerification(true);
@@ -243,7 +230,7 @@ export default function Header() {
                   </p>
                   <p className="mt-0.5 text-xs text-amber-900">
                     Confirmez{" "}
-                    {emailStatus?.email || user?.email || "votre adresse"} pour
+                    {user?.email || "votre adresse"} pour
                     sécuriser votre compte.
                   </p>
                 </div>

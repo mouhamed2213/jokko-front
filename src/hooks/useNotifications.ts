@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { apiUrl } from "../services/api";
-import { getProducts } from "../services/index";
 
 type StockAlert = {
   id: number;
@@ -30,36 +29,10 @@ export function useNotifications() {
   const [connected, setConnected] = useState(false);
   const eventSourceRef = useRef<EventSource | null>(null);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reconnectDelayRef = useRef<number>(5000);
 
-  // ── Chargement initial : calcule les alertes depuis la liste actuelle des produits
-  const loadInitialAlerts = useCallback(async () => {
-    try {
-      const res = await getProducts({ limit: 1000 });
-      const products = res.data || [];
-
-      const lowStock: StockAlert[] = [];
-      const outOfStock: StockAlert[] = [];
-
-      products.forEach((p: any) => {
-        if (!p.isActive) return;
-        if (p.quantity === 0) {
-          outOfStock.push({ id: p.id, name: p.name, quantity: p.quantity, alertThreshold: p.alertThreshold });
-        } else if (p.quantity > 0 && p.quantity <= (p.alertThreshold ?? 5)) {
-          lowStock.push({ id: p.id, name: p.name, quantity: p.quantity, alertThreshold: p.alertThreshold });
-        }
-      });
-
-      setAlerts({
-        lowStock,
-        outOfStock,
-        total: lowStock.length + outOfStock.length,
-        lastUpdate: new Date(),
-      });
-    } catch (e) {
-      console.error("Erreur chargement alertes initiales", e);
-    }
-  }, []);
-
+  // Le flux SSE (/notifications/stream) pousse déjà l'état initial ("type: initial")
+  // dès la connexion — plus besoin de charger products?limit=1000 sur chaque page !
   const connect = useCallback(() => {
     if (!user) return;
 
@@ -73,35 +46,41 @@ export function useNotifications() {
 
     es.addEventListener("connected", () => {
       setConnected(true);
+      reconnectDelayRef.current = 5000;
     });
 
     es.addEventListener("stock_alert", (e) => {
-      const data = JSON.parse(e.data);
-      setAlerts({
-        lowStock: data.lowStock || [],
-        outOfStock: data.outOfStock || [],
-        total: data.total || 0,
-        lastUpdate: new Date(),
-      });
+      try {
+        const data = JSON.parse(e.data);
+        setAlerts({
+          lowStock: data.lowStock || [],
+          outOfStock: data.outOfStock || [],
+          total: data.total || 0,
+          lastUpdate: new Date(),
+        });
+      } catch {
+        // Ignore payload malformé
+      }
     });
 
     es.onerror = () => {
       setConnected(false);
       es.close();
+      const delay = reconnectDelayRef.current;
+      reconnectDelayRef.current = Math.min(delay * 2, 60_000);
       reconnectTimerRef.current = setTimeout(() => {
         connect();
-      }, 5000);
+      }, delay);
     };
   }, [user]);
 
   useEffect(() => {
-    loadInitialAlerts();
     connect();
     return () => {
       eventSourceRef.current?.close();
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
     };
-  }, [connect, loadInitialAlerts]);
+  }, [connect]);
 
   return { alerts, connected };
 }

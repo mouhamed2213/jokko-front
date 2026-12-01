@@ -2,11 +2,53 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { getMaintenanceStatus } from "../services";
 
+const MAINTENANCE_CACHE_TTL_MS = 120_000;
+let cachedMaintenance: {
+  enabled: boolean;
+  message: string;
+  fetchedAt: number;
+} | null = null;
+let inflightMaintenance: Promise<{ enabled: boolean; message: string }> | null =
+  null;
+
+function fetchMaintenanceCached(): Promise<{
+  enabled: boolean;
+  message: string;
+}> {
+  if (
+    cachedMaintenance &&
+    Date.now() - cachedMaintenance.fetchedAt < MAINTENANCE_CACHE_TTL_MS
+  ) {
+    return Promise.resolve({
+      enabled: cachedMaintenance.enabled,
+      message: cachedMaintenance.message,
+    });
+  }
+  if (inflightMaintenance) return inflightMaintenance;
+
+  inflightMaintenance = getMaintenanceStatus()
+    .then((status) => {
+      const normalized = {
+        enabled: Boolean(status.enabled),
+        message: status.message || "",
+      };
+      cachedMaintenance = { ...normalized, fetchedAt: Date.now() };
+      return normalized;
+    })
+    .finally(() => {
+      inflightMaintenance = null;
+    });
+
+  return inflightMaintenance;
+}
+
 export default function MaintenanceGate({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const isAdminArea = location.pathname.startsWith("/admin") || location.pathname.startsWith("/super-admin");
-  const [maintenance, setMaintenance] = useState(false);
-  const [message, setMessage] = useState("");
+  const [maintenance, setMaintenance] = useState(
+    () => !isAdminArea && Boolean(cachedMaintenance?.enabled),
+  );
+  const [message, setMessage] = useState(() => cachedMaintenance?.message ?? "");
 
   useEffect(() => {
     if (isAdminArea) {
@@ -15,11 +57,11 @@ export default function MaintenanceGate({ children }: { children: React.ReactNod
     }
 
     let active = true;
-    getMaintenanceStatus()
+    fetchMaintenanceCached()
       .then((status) => {
         if (!active) return;
         setMessage(status.message);
-        setMaintenance(Boolean(status.enabled));
+        setMaintenance(status.enabled);
       })
       .catch(() => {
         if (active) setMaintenance(false);

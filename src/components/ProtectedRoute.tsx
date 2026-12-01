@@ -15,6 +15,9 @@ type Props = {
 
 type SessionState = "checking" | "valid" | "invalid" | "error";
 
+const SESSION_CHECK_TTL_MS = 60_000;
+let lastShopSessionCheckAt = 0;
+
 export default function ProtectedRoute({
   children,
 }: {
@@ -25,11 +28,22 @@ export default function ProtectedRoute({
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    // Évite de rappeler GET /auth/session à chaque changement de page si validé récemment
+    if (
+      user &&
+      attempt === 0 &&
+      Date.now() - lastShopSessionCheckAt < SESSION_CHECK_TTL_MS
+    ) {
+      setState("valid");
+      return;
+    }
+
     let cancelled = false;
 
     getShopSession()
       .then((sessionUser) => {
         if (cancelled) return;
+        lastShopSessionCheckAt = Date.now();
         setAuthUser(sessionUser);
         setState("valid");
       })
@@ -37,6 +51,7 @@ export default function ProtectedRoute({
         if (cancelled) return;
         const status = error?.response?.status;
         if (status === 401 || status === 403) {
+          lastShopSessionCheckAt = 0;
           setAuthUser(null);
           setState("invalid");
         } else if (!user) {

@@ -25,6 +25,7 @@ import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { NavLink, useLocation } from "react-router-dom";
 import logo from "../assets/brand/icone-app.svg";
+import { useAuth } from "../contexts/AuthContext";
 
 import { api } from "../services/api";
 import {
@@ -773,6 +774,11 @@ function SidebarContent({
     try {
       const res = await switchShop({ targetShopId, password });
       invalidateSubscriptionCache();
+      try {
+        sessionStorage.removeItem("jokko_shop_list_cache");
+      } catch {
+        // Ignore storage errors
+      }
       localStorage.removeItem("token");
 
       const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
@@ -974,15 +980,58 @@ export default function Sidebar({
     () => localStorage.getItem("sidebarCollapsed") === "1",
   );
 
-  const [shopList, setShopList] = useState<ShopItem[]>([]);
+  const { isAdmin: admin, user } = useAuth();
+  const [shopList, setShopList] = useState<ShopItem[]>(() => {
+    if (!admin) return [];
+    try {
+      const raw = sessionStorage.getItem("jokko_shop_list_cache");
+      if (!raw) return [];
+      const parsed = JSON.parse(raw) as {
+        userId?: number;
+        fetchedAt: number;
+        shops: ShopItem[];
+      };
+      if (
+        parsed.userId === user?.id &&
+        Date.now() - parsed.fetchedAt < 300_000
+      ) {
+        return parsed.shops;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return [];
+  });
 
-  const refreshShopList = () => {
-    getShopList().then((shops) => setShopList(shops));
+  const refreshShopList = (force = false) => {
+    if (!admin || !user?.id) return;
+    if (!force && shopList.length > 0) return;
+    getShopList()
+      .then((shops) => {
+        setShopList(shops);
+        try {
+          sessionStorage.setItem(
+            "jokko_shop_list_cache",
+            JSON.stringify({
+              userId: user.id,
+              fetchedAt: Date.now(),
+              shops,
+            }),
+          );
+        } catch {
+          // Ignore quota errors
+        }
+      })
+      .catch(() => undefined);
   };
 
   useEffect(() => {
-    refreshShopList();
-  }, []);
+    if (!admin || !user?.id) {
+      setShopList([]);
+      return;
+    }
+    refreshShopList(false);
+  }, [admin, user?.id]);
 
   const toggleCollapse = () => {
     setCollapsed((prev) => {
@@ -1002,7 +1051,7 @@ export default function Sidebar({
         <SidebarContent
           onUpgradeClick={() => setIsUpgradeModalOpen(true)}
           shopList={shopList}
-          refreshShopList={refreshShopList}
+          refreshShopList={() => refreshShopList(true)}
           onAddShopClick={() => setAddShopModalOpen(true)}
           collapsed={collapsed}
           onToggleCollapse={toggleCollapse}

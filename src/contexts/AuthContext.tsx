@@ -72,6 +72,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem("user");
     localStorage.removeItem("shopLogo");
     localStorage.removeItem("shopName");
+    try {
+      sessionStorage.removeItem("jokko_shop_list_cache");
+    } catch {
+      // Ignore storage errors
+    }
     invalidateSubscriptionCache();
     setUser(null);
   }, []);

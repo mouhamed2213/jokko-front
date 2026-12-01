@@ -91,7 +91,7 @@ const sections: Array<{
 
 export default function Analytics() {
   const navigate = useNavigate();
-  const { isAdmin: admin } = useAuth();
+  const { user, isAdmin: admin } = useAuth();
   const [section, setSection] = useState<Section>("overview");
   const [startDate, setStartDate] = useState(defaultStart);
   const [endDate, setEndDate] = useState(defaultEnd);
@@ -100,6 +100,8 @@ export default function Analytics() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const { subscription } = useSubscription();
+  const effectivePlanCode =
+    subscription?.plan.code ?? (user?.plan as keyof typeof planRank | undefined);
   const [multiStoreMode, setMultiStoreMode] = useState(false);
   const [multiStoreData, setMultiStoreData] = useState<Awaited<ReturnType<typeof getAnalyticsMultiStoreOverview>> | null>(null);
   const [page, setPage] = useState(1);
@@ -124,9 +126,12 @@ export default function Analytics() {
       ? "La date de début doit être antérieure ou égale à la date de fin."
       : "";
   const sectionLocked =
-    !subscription ||
-    planRank[subscription.plan.code] < planRank[minimumPlan[section]] ||
-    (section === "insights" && !hasFeature(subscription, "ADVANCED_REPORTS"));
+    section === "insights"
+      ? !subscription ||
+        planRank[subscription.plan.code] < planRank[minimumPlan[section]] ||
+        !hasFeature(subscription, "ADVANCED_REPORTS")
+      : !effectivePlanCode ||
+        planRank[effectivePlanCode] < planRank[minimumPlan[section]];
 
   const load = async (
     requestedParams = params,
@@ -151,7 +156,9 @@ export default function Analytics() {
     setError("");
     try {
       if (section === "overview") {
-        const compare = Boolean(subscription && planRank[subscription.plan.code] >= planRank.BASIC);
+        const compare = Boolean(
+          effectivePlanCode && planRank[effectivePlanCode] >= planRank.BASIC,
+        );
         if (multiStoreMode) {
           setMultiStoreData(await getAnalyticsMultiStoreOverview({ ...requestedParams, compare }));
         } else {
@@ -181,9 +188,12 @@ export default function Analytics() {
     }
   };
 
+  // Lance overview dès que effectivePlanCode (user.plan) est disponible,
+  // en parallèle de useSubscription() au lieu d'attendre en cascade !
   useEffect(() => {
-    if (subscription) void load();
-  }, [section, subscription, multiStoreMode, page, filters]);
+    if (section === "insights" && !subscription) return;
+    if (effectivePlanCode) void load();
+  }, [section, effectivePlanCode, multiStoreMode, page, filters]);
 
   const activeKpis = multiStoreMode ? multiStoreData?.consolidated : data?.kpis;
   const activeComparison = multiStoreMode
@@ -352,7 +362,7 @@ export default function Analytics() {
 
       {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
       {dateError && <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{dateError}</div>}
-      {!loading && section !== "overview" && (
+      {section !== "overview" && (
         <AnalyticsFilters
           section={section}
           filters={filters}
@@ -362,10 +372,16 @@ export default function Analytics() {
           }}
         />
       )}
-      {loading ? (
+      {loading &&
+      ((section === "overview" && !activeKpis) ||
+        (section !== "overview" && !detail)) ? (
         <EmptyState message="Chargement de l'analyse..." />
       ) : section === "overview" ? (
-        <div className="space-y-5">
+        <div
+          className={`space-y-5 transition-opacity duration-150 ${
+            loading ? "opacity-60" : "opacity-100"
+          }`}
+        >
           {multiStoreMode && multiStoreData && (
             <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
               <p className="font-semibold text-emerald-900">Vue consolidée Signature</p>
@@ -862,7 +878,18 @@ export default function Analytics() {
           )}
         </div>
       ) : (
-        <DetailSection section={section} detail={detail} onNavigate={navigate} onPageChange={setPage} />
+        <div
+          className={`transition-opacity duration-150 ${
+            loading ? "opacity-60" : "opacity-100"
+          }`}
+        >
+          <DetailSection
+            section={section}
+            detail={detail}
+            onNavigate={navigate}
+            onPageChange={setPage}
+          />
+        </div>
       )}
     </section>
   );
