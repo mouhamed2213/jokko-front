@@ -102,9 +102,16 @@ export default function Invoices() {
   }, [search, status, paymentMethodFilter, dateFrom, dateTo, page]);
 
   useEffect(() => {
-    fetchInvoices();
     checkCash();
-  }, [fetchInvoices]);
+  }, []);
+
+  useEffect(() => {
+    const delay = search ? 300 : 0;
+    const timer = window.setTimeout(() => {
+      void fetchInvoices();
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [fetchInvoices, search]);
 
   const canEdit = (invoice: Sale) =>
     admin && invoice.status !== "PAID" && invoice.paidAmount === 0;

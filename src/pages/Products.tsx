@@ -124,26 +124,48 @@ export default function Products() {
     maxProducts !== undefined &&
     totalProducts >= maxProducts;
 
-  const fetchData = async () => {
-    setLoading(true);
+  const fetchLookups = async () => {
     try {
-      const [prodRes, cats, sups] = await Promise.all([
-        getProducts({
-          search,
-          categoryId: categoryFilter,
-          stockStatus: stockStatusFilter || undefined,
-          page,
-          limit: 25,
-        }),
+      const [cats, sups] = await Promise.all([
         getCategories(),
         getSuppliers({ page: 1, limit: 20 }),
       ]);
-      setProducts(prodRes.data);
-      setTotalProducts(prodRes.totalProducts);
-      setTotal(prodRes.pagination.total);
-      setTotalPages(prodRes.pagination.totalPages);
       setCategories(cats);
       setSuppliers(sups.data);
+    } catch {
+      // Silencieux si déjà géré par fetchData
+    }
+  };
+
+  const fetchData = async (refreshLookups = true) => {
+    setLoading(true);
+    try {
+      const prodPromise = getProducts({
+        search: search.trim() || undefined,
+        categoryId: categoryFilter,
+        stockStatus: stockStatusFilter || undefined,
+        page,
+        limit: 25,
+      });
+      if (refreshLookups) {
+        const [prodRes, cats, sups] = await Promise.all([
+          prodPromise,
+          getCategories(),
+          getSuppliers({ page: 1, limit: 20 }),
+        ]);
+        setProducts(prodRes.data);
+        setTotalProducts(prodRes.totalProducts);
+        setTotal(prodRes.pagination.total);
+        setTotalPages(prodRes.pagination.totalPages);
+        setCategories(cats);
+        setSuppliers(sups.data);
+      } else {
+        const prodRes = await prodPromise;
+        setProducts(prodRes.data);
+        setTotalProducts(prodRes.totalProducts);
+        setTotal(prodRes.pagination.total);
+        setTotalPages(prodRes.pagination.totalPages);
+      }
     } catch {
       toast.error("Erreur chargement");
     } finally {
@@ -152,7 +174,15 @@ export default function Products() {
   };
 
   useEffect(() => {
-    fetchData();
+    void fetchLookups();
+  }, []);
+
+  useEffect(() => {
+    const delay = search ? 300 : 0;
+    const timer = window.setTimeout(() => {
+      void fetchData(false);
+    }, delay);
+    return () => window.clearTimeout(timer);
   }, [search, categoryFilter, stockStatusFilter, page]);
 
   useEffect(() => {

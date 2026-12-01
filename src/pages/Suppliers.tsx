@@ -88,22 +88,29 @@ export default function Suppliers() {
     setSupplierPage(1);
   };
 
-  const fetchSuppliers = async () => {
+  const fetchSuppliersSummary = async () => {
     try {
-      const [supplierData, quotaData, agingData] = await Promise.all([
-        getSuppliers({
-          page: supplierPage,
-          limit: 10,
-          agingBucket: selectedAgingBucket ?? undefined,
-          hasDebt: onlyWithDebt || undefined,
-        }),
+      const [quotaData, agingData] = await Promise.all([
         getSupplierQuota(),
         getSupplierDebtAging(),
       ]);
-      setSuppliers(supplierData.data);
-      setSupplierTotalPages(supplierData.pagination.totalPages);
       setQuota(quotaData);
       setAging(agingData);
+    } catch {
+      // Silencieux
+    }
+  };
+
+  const fetchSuppliersList = async () => {
+    try {
+      const supplierData = await getSuppliers({
+        page: supplierPage,
+        limit: 10,
+        agingBucket: selectedAgingBucket ?? undefined,
+        hasDebt: onlyWithDebt || undefined,
+      });
+      setSuppliers(supplierData.data);
+      setSupplierTotalPages(supplierData.pagination.totalPages);
     } catch {
       toast.error("Erreur chargement fournisseurs");
     } finally {
@@ -111,9 +118,17 @@ export default function Suppliers() {
     }
   };
 
+  const fetchSuppliers = async () => {
+    await Promise.all([fetchSuppliersList(), fetchSuppliersSummary()]);
+  };
+
   useEffect(() => {
-    fetchSuppliers();
-    checkCash();
+    void checkCash();
+    void fetchSuppliersSummary();
+  }, []);
+
+  useEffect(() => {
+    void fetchSuppliersList();
   }, [selectedAgingBucket, onlyWithDebt, supplierPage]);
 
   const handleSubmit = async (e: React.FormEvent) => {

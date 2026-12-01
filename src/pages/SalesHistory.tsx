@@ -56,8 +56,12 @@ export default function SalesHistory() {
   }, [statusFilter, paymentMethodFilter, search, page]);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    const delay = search ? 300 : 0;
+    const timer = window.setTimeout(() => {
+      void fetchData();
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [fetchData, search]);
 
   const handleDeleteSale = async (id: number) => {
     if (!confirm("Annuler cette vente ? Le stock sera restauré.")) return;
