@@ -151,8 +151,7 @@ export function BarcodeScannerModal({
     };
   }, [readerId, continuous]);
 
-  const handleManualSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleManualConfirm = () => {
     const code = normalizeBarcodeValue(manualCode);
     if (!code) return;
     playScanBeep(true);
@@ -212,23 +211,31 @@ export function BarcodeScannerModal({
             </div>
           )}
 
-          {/* Repli saisie manuelle / douchette */}
-          <form onSubmit={handleManualSubmit} className="flex gap-2">
+          {/* Repli saisie manuelle / douchette (div + type="button" pour éviter tout <form> imbriqué) */}
+          <div className="flex gap-2">
             <input
               type="text"
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleManualConfirm();
+                }
+              }}
               placeholder="Ou saisir le code manuellement..."
-              className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-jokko"
+              className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-jokko"
             />
             <button
-              type="submit"
+              type="button"
+              onClick={handleManualConfirm}
               disabled={!manualCode.trim()}
-              className="rounded-xl bg-jokko px-4 py-2 text-xs font-semibold text-white hover:bg-jokko-deep disabled:opacity-50"
+              className="shrink-0 rounded-xl bg-jokko px-4 py-2 text-xs font-semibold text-white hover:bg-jokko-deep disabled:opacity-50"
             >
               Valider
             </button>
-          </form>
+          </div>
 
           {continuous && (
             <button

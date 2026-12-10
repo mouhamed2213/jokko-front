@@ -431,8 +431,8 @@ export function ProductForm({
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Étape 1 : Mode de vente / conditionnement */}
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-          <div className="flex items-center justify-between">
+        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4 space-y-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-slate-900">
                 1. Comment vendez-vous ce produit ? *
@@ -539,10 +539,10 @@ export function ProductForm({
             <label className="mb-2 block text-sm font-medium text-gray-700">
               Image du produit
             </label>
-            <div className="flex items-start gap-4">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className={`relative flex h-32 w-32 shrink-0 cursor-pointer items-center justify-center rounded-2xl border-2 border-dashed transition overflow-hidden ${
+                className={`relative flex h-28 w-28 sm:h-32 sm:w-32 shrink-0 cursor-pointer items-center justify-center rounded-2xl border-2 border-dashed transition overflow-hidden ${
                   imagePreview
                     ? "border-emerald-300 bg-emerald-50"
                     : "border-gray-300 bg-gray-50 hover:border-emerald-400 hover:bg-emerald-50"
@@ -562,7 +562,7 @@ export function ProductForm({
                 )}
               </div>
 
-              <div className="flex-1 space-y-2">
+              <div className="min-w-0 flex-1 space-y-2">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -663,7 +663,7 @@ export function ProductForm({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, barcode: e.target.value }))
                 }
-                className="flex-1 rounded-xl border border-gray-300 px-4 py-3 font-mono text-sm outline-none focus:border-jokko"
+                className="min-w-0 flex-1 rounded-xl border border-gray-300 px-3.5 py-3 font-mono text-sm outline-none focus:border-jokko"
                 placeholder="Scannez l'emballage ou saisissez le code"
               />
               <button
@@ -677,18 +677,6 @@ export function ProductForm({
               </button>
             </div>
           </div>
-
-          {showBarcodeModal && (
-            <BarcodeScannerModal
-              title="Associer un code-barres"
-              subtitle="Scannez le code-barres imprimé sur le produit."
-              onScan={(code) => {
-                setForm((p) => ({ ...p, barcode: code }));
-                toast.success(`Code-barres associé : ${code}`);
-              }}
-              onClose={() => setShowBarcodeModal(false)}
-            />
-          )}
 
           {/* Catégorie */}
           <div>
@@ -1052,11 +1040,11 @@ export function ProductForm({
         )}
 
         {/* Boutons */}
-        <div className="flex gap-3 pt-2">
+        <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:gap-3">
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-xl bg-jokko px-6 py-3 text-sm font-medium text-white hover:bg-jokko-deep disabled:opacity-60 transition"
+            className="w-full sm:w-auto rounded-xl bg-jokko px-6 py-3 text-sm font-medium text-white hover:bg-jokko-deep disabled:opacity-60 transition"
           >
             {submitting
               ? "Enregistrement..."
@@ -1067,12 +1055,24 @@ export function ProductForm({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-xl border border-gray-300 px-6 py-3 text-sm text-gray-700 hover:bg-gray-50"
+            className="w-full sm:w-auto rounded-xl border border-gray-300 px-6 py-3 text-sm text-gray-700 hover:bg-gray-50"
           >
             Annuler
           </button>
         </div>
       </form>
+
+      {showBarcodeModal && (
+        <BarcodeScannerModal
+          title="Associer un code-barres"
+          subtitle="Scannez le code-barres imprimé sur le produit."
+          onScan={(code) => {
+            setForm((p) => ({ ...p, barcode: code }));
+            toast.success(`Code-barres associé : ${code}`);
+          }}
+          onClose={() => setShowBarcodeModal(false)}
+        />
+      )}
     </div>
   );
 }

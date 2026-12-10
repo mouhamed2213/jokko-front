@@ -305,34 +305,36 @@ export default function Products() {
       )}
 
       {/* Barre de recherche & actions */}
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-        <div className="relative flex-1">
-          <Search
-            size={16}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600"
-          />
-          <input
-            type="search"
-            placeholder="Rechercher par nom, référence ou code-barres..."
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 outline-none placeholder:text-slate-500 focus:border-jokko focus:ring-2 focus:ring-jokko/20"
-          />
+      <div className="flex flex-col gap-2.5 lg:flex-row lg:flex-wrap lg:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <div className="relative min-w-0 flex-1">
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600"
+            />
+            <input
+              type="search"
+              placeholder="Rechercher par nom, référence ou code-barres..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 outline-none placeholder:text-slate-500 focus:border-jokko focus:ring-2 focus:ring-jokko/20"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowScannerModal(true)}
+            title="Scanner un produit par code-barres"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 text-sm font-semibold text-jokko-deep transition-colors hover:bg-emerald-100"
+          >
+            <ScanBarcode size={16} />
+            <span className="hidden sm:inline">Scanner</span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowScannerModal(true)}
-          title="Scanner un produit par code-barres"
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 text-sm font-semibold text-jokko-deep transition-colors hover:bg-emerald-100"
-        >
-          <ScanBarcode size={16} />
-          <span>Scanner</span>
-        </button>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <select
             value={categoryFilter ?? ""}
             onChange={(e) => {
@@ -342,7 +344,7 @@ export default function Products() {
               setPage(1);
             }}
             aria-label="Filtrer par catégorie"
-            className="h-11 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 sm:w-44 sm:flex-none"
+            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 sm:w-44"
           >
             <option value="">Toutes catégories</option>
             {categories.map((c) => (
@@ -358,7 +360,7 @@ export default function Products() {
               setStockStatusFilter(e.target.value as ProductStockStatus | "")
             }
             aria-label="Filtrer par état de stock"
-            className={`h-11 flex-1 rounded-lg border px-3 text-sm font-medium outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 sm:w-44 sm:flex-none ${
+            className={`h-11 w-full rounded-lg border px-3 text-sm font-medium outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 sm:w-44 ${
               stockStatusFilter === "out_of_stock"
                 ? "border-red-300 bg-red-50 text-red-900"
                 : stockStatusFilter === "low_stock"
@@ -379,7 +381,7 @@ export default function Products() {
               <button
                 type="button"
                 onClick={() => setShowCategoryForm((v) => !v)}
-                className="h-11 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 sm:w-auto"
               >
                 + Catégorie
               </button>
@@ -393,7 +395,7 @@ export default function Products() {
                   setEditingProduct(null);
                   setShowForm(true);
                 }}
-                className={`inline-flex h-11 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold text-white transition-colors ${
+                className={`inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold text-white transition-colors sm:w-auto ${
                   limiteReached
                     ? "bg-amber-700 hover:bg-amber-800"
                     : "bg-jokko hover:bg-jokko-deep"
