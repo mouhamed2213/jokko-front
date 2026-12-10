@@ -46,16 +46,26 @@ export function HeaderPublic() {
           ))}
         </div>
 
-        <div className="hidden items-center gap-2 sm:flex">
-          <button type="button" onClick={() => navigate("/login")} className="rounded-full px-4 py-2.5 text-sm font-bold text-ink/75 transition hover:bg-ink/5">Connexion</button>
-          <button type="button" onClick={() => navigate("/register")} className="inline-flex items-center gap-2 rounded-full bg-jokko px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-jokko-deep/15 transition hover:bg-jokko-deep">
-            Créer un compte <ArrowRight size={16} />
+        <div className="hidden items-center gap-3 sm:flex">
+          <button
+            type="button"
+            onClick={() => navigate("/login")}
+            className="px-3 py-2 text-sm font-medium text-ink/75 transition-colors hover:text-ink"
+          >
+            Connexion
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/register")}
+            className="inline-flex items-center gap-2 rounded-xl bg-jokko px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-jokko-deep"
+          >
+            Créer un compte <ArrowRight size={15} />
           </button>
         </div>
 
         <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen}
           aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-ink/10 text-ink/80 transition hover:bg-cream lg:hidden">
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-ink/10 text-ink/80 transition-colors hover:bg-cream lg:hidden">
           {menuOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
       </nav>

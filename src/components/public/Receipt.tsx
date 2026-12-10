@@ -28,8 +28,8 @@ export default function Receipt({ className = "" }: { className?: string }) {
       <div className="bg-paper px-6 pb-10 pt-6 text-ink" style={{ clipPath: clip }}>
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-lg font-extrabold tracking-tight">Boutique Sandaga</p>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/50">Ticket n° 0148 · exemple</p>
+            <p className="text-base font-bold tracking-tight">Boutique Sandaga</p>
+            <p className="text-xs font-medium tabular-nums text-ink/55">Ticket n° 0148 · exemple</p>
           </div>
           <span className="mt-1 h-3 w-3 rounded-full bg-sun" aria-hidden />
         </div>
@@ -44,10 +44,10 @@ export default function Receipt({ className = "" }: { className?: string }) {
         </ul>
         <div className="my-4 border-t border-dashed border-ink/25" />
         <motion.div className="flex items-baseline justify-between" {...item(lines.length)}>
-          <span className="text-sm font-extrabold uppercase tracking-wide">Total</span>
-          <span className="text-2xl font-extrabold tabular-nums tracking-tight">{fcfa(total)} <span className="text-sm">FCFA</span></span>
+          <span className="text-sm font-semibold text-ink/75">Total</span>
+          <span className="text-2xl font-bold tabular-nums tracking-tight">{fcfa(total)} <span className="text-sm font-medium">FCFA</span></span>
         </motion.div>
-        <motion.p className="mt-3 inline-flex items-center gap-2 rounded-full bg-jokko px-3 py-1 text-xs font-bold text-white" {...item(lines.length + 1)}>
+        <motion.p className="mt-3 inline-flex items-center gap-2 rounded-lg bg-jokko px-3 py-1 text-xs font-semibold text-white" {...item(lines.length + 1)}>
           Payé · Wave
         </motion.p>
       </div>

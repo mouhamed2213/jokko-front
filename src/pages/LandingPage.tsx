@@ -1,5 +1,5 @@
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
-import { ArrowRight, Mail, Phone, Plus } from "lucide-react";
+import { motion, useScroll, useSpring } from "framer-motion";
+import { ArrowRight, Mail, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Photo from "../components/public/Photo";
@@ -10,13 +10,13 @@ import { images } from "../data/publicImages";
 import { plans, type BillingCycle } from "../data/plans";
 import { LEGAL_INFO } from "../data/legalInfo";
 
-const Dot = () => <span className="-ml-[0.06em] text-sun">.</span>;
+const Dot = () => <span className="-ml-[0.04em] text-sun">.</span>;
 const Eyebrow = ({ children, dark = false }: { children: string; dark?: boolean }) => (
-  <p className={`inline-flex items-center gap-2.5 text-xs font-extrabold uppercase tracking-[0.2em] ${dark ? "text-sun" : "text-jokko"}`}>
-    <span className={`h-2.5 w-2.5 rounded-full ${dark ? "bg-sun" : "bg-jokko"}`} /> {children}
+  <p className={`inline-flex items-center gap-2 text-sm font-medium ${dark ? "text-sun" : "text-jokko-deep"}`}>
+    <span className={`h-2 w-2 rounded-full ${dark ? "bg-sun" : "bg-jokko"}`} /> {children}
   </p>
 );
-const h2 = "text-4xl font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-5xl";
+const h2 = "text-3xl font-bold leading-[1.08] tracking-[-0.03em] sm:text-5xl";
 
 /** Grande courbe du « j » de la marque, utilisée comme motif graphique. */
 const Curve = ({ className = "" }: { className?: string }) => (
@@ -28,10 +28,6 @@ const Curve = ({ className = "" }: { className?: string }) => (
 export default function LandingPage() {
   const navigate = useNavigate();
 
-  // Parallaxe douce de la photo du hero
-  const { scrollY } = useScroll();
-  const photoY = useTransform(scrollY, [0, 600], [0, 60]);
-
   // Ligne de progression de la section « journée »
   const dayRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: dayRef, offset: ["start 75%", "end 70%"] });
@@ -40,55 +36,74 @@ export default function LandingPage() {
   const [activeSector, setActiveSector] = useState(0);
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("MONTHLY");
   const isAnnual = billingCycle === "ANNUAL";
-  const marquee = [...sectors, ...sectors];
 
   return (
     <div className="text-ink">
       {/* ─── HERO ─── */}
       <section className="relative overflow-hidden">
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-14 sm:px-8 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6 lg:pb-28">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:pb-24">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-ink/15 px-4 py-1.5 text-xs font-bold text-ink/75">
-              <span className="h-2 w-2 rounded-full bg-sun" /> Gestion commerciale pensée pour le Sénégal
+            <p className="inline-flex items-center gap-2 text-sm font-medium text-ink/70">
+              <span className="h-2 w-2 rounded-full bg-sun" /> Gestion commerciale · Sénégal & zone UEMOA (FCFA)
             </p>
-            <h1 className="mt-7 text-5xl font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-7xl">
+            <h1 className="mt-5 text-4xl font-bold leading-[1.02] tracking-[-0.035em] sm:text-6xl">
               Votre commerce mérite une gestion <span className="text-jokko">plus claire</span><Dot />
             </h1>
-            <p className="mt-7 max-w-xl text-lg leading-8 text-ink/70">
-              Ventes, stock, caisse, clients et fournisseurs : tout votre commerce dans un seul espace, sur ordinateur comme sur téléphone.
+            <p className="mt-6 max-w-xl text-base leading-7 text-ink/70 sm:text-lg sm:leading-8">
+              Ventes, scan code-barres, stock, caisse, factures proforma et réapprovisionnements : tout votre commerce dans un seul espace, sur ordinateur comme sur téléphone.
             </p>
-            <div className="mt-9 flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-              <button onClick={() => navigate("/register")} className="group inline-flex items-center gap-3 rounded-full bg-jokko py-4 pl-7 pr-5 text-sm font-extrabold text-white transition hover:bg-jokko-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-jokko focus-visible:ring-offset-2 focus-visible:ring-offset-cream">
+            <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+              <button
+                type="button"
+                onClick={() => navigate("/register")}
+                className="group inline-flex items-center gap-3 rounded-xl bg-jokko py-3.5 pl-6 pr-4 text-sm font-semibold text-white transition-colors hover:bg-jokko-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-jokko focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
+              >
                 Créer mon compte gratuitement
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sun text-ink transition group-hover:translate-x-1"><ArrowRight size={16} /></span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sun text-ink transition-transform group-hover:translate-x-0.5">
+                  <ArrowRight size={15} />
+                </span>
               </button>
-              <a href="#features" className="text-sm font-extrabold underline decoration-sun decoration-[3px] underline-offset-[6px] transition hover:text-jokko">
+              <a
+                href="#features"
+                className="text-sm font-semibold text-ink underline decoration-sun decoration-2 underline-offset-[6px] transition-colors hover:text-jokko-deep"
+              >
                 Découvrir les fonctionnalités
               </a>
             </div>
-            <p className="mt-8 text-xs font-semibold text-ink/55">Offre gratuite · Sans installation · Sans carte bancaire</p>
+            <p className="mt-6 text-xs font-medium text-ink/55">
+              Forfait gratuit disponible · Installable sur téléphone et PC · Sans carte bancaire
+            </p>
           </div>
 
-          <div className="relative mx-auto h-[32rem] w-full max-w-xl lg:max-w-none">
-            <motion.div style={{ y: photoY }} className="absolute inset-y-0 right-0 w-[82%]">
-              <Photo src={images.hero} className="h-full w-full rounded-[2.5rem] rounded-bl-[7rem]" />
-            </motion.div>
-            <Receipt className="absolute -left-1 bottom-2 w-[17.5rem] -rotate-3 sm:left-2 sm:w-[19rem]" />
-            <span aria-hidden className="absolute right-[8%] top-6 h-14 w-14 rounded-full bg-sun" />
+          <div className="relative mx-auto h-[28rem] w-full max-w-xl sm:h-[31rem] lg:max-w-none">
+            <div className="absolute inset-y-0 right-0 w-[84%]">
+              <Photo src={images.hero} className="h-full w-full rounded-3xl rounded-bl-[5rem]" />
+            </div>
+            <Receipt className="absolute -left-1 bottom-2 w-[17rem] -rotate-2 sm:left-2 sm:w-[18.5rem]" />
           </div>
         </div>
       </section>
 
-      {/* ─── BANDEAU DÉFILANT ─── */}
-      <div className="overflow-hidden bg-ink py-5 text-white" aria-label="Types de commerces">
-        <div className="flex w-max animate-marquee motion-reduce:animate-none">
-          {marquee.map((s, i) => (
-            <span key={i} aria-hidden={i >= sectors.length} className="flex items-center gap-8 pr-8 text-lg font-extrabold tracking-tight">
-              {s.name}
-              <span className="h-2.5 w-2.5 rounded-full bg-sun" />
-            </span>
-          ))}
-        </div>
+      {/* ─── REPÈRES TERRAIN (statique, sobre) ─── */}
+      <div className="border-y border-white/10 bg-ink py-5 text-white" aria-label="Points clés">
+        <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-3 px-5 text-xs font-medium text-white/85 sm:px-8 lg:grid-cols-4 lg:text-sm">
+          <li className="flex items-center gap-2.5">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sun" />
+            Zone UEMOA · Tarifs en FCFA
+          </li>
+          <li className="flex items-center gap-2.5">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sun" />
+            Espèces, Wave & Orange Money
+          </li>
+          <li className="flex items-center gap-2.5">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sun" />
+            Scan code-barres caméra & douchette
+          </li>
+          <li className="flex items-center gap-2.5">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sun" />
+            Application installable (PWA)
+          </li>
+        </ul>
       </div>
 
       {/* ─── SECTEURS ─── */}
@@ -146,13 +161,13 @@ export default function LandingPage() {
             {features.map(({ title, description, points }, i) => (
               <Reveal key={title}>
                 <li className="group grid gap-x-8 gap-y-3 border-t border-ink/15 py-8 transition-colors hover:bg-cream/70 sm:grid-cols-[3.5rem_1fr] sm:px-4">
-                  <span className="text-sm font-extrabold tabular-nums text-jokko">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="text-sm font-semibold tabular-nums text-jokko">{String(i + 1).padStart(2, "0")}</span>
                   <div>
-                    <h3 className="text-2xl font-extrabold tracking-[-0.025em]">{title}</h3>
+                    <h3 className="text-xl font-bold tracking-[-0.02em] sm:text-2xl">{title}</h3>
                     <p className="mt-1 text-base text-ink/65">{description}</p>
                     <ul className="mt-4 flex flex-wrap gap-2">
                       {points.map((p) => (
-                        <li key={p} className="rounded-full border border-ink/15 px-3.5 py-1.5 text-xs font-semibold text-ink/75">{p}</li>
+                        <li key={p} className="rounded-lg border border-ink/12 bg-cream/60 px-3 py-1.5 text-xs font-medium text-ink/80">{p}</li>
                       ))}
                     </ul>
                   </div>
@@ -179,10 +194,10 @@ export default function LandingPage() {
               {workflow.map(({ time, title, text }, i) => (
                 <Reveal key={title} delay={i * 0.08}>
                   <li>
-                    <span className="relative z-10 flex h-[2.3rem] w-[2.3rem] items-center justify-center rounded-full bg-sun text-xs font-extrabold text-ink">{i + 1}</span>
-                    <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-white/55">{time}</p>
-                    <h3 className="mt-2 text-2xl font-extrabold tracking-[-0.025em]">{title}</h3>
-                    <p className="mt-3 text-sm leading-7 text-white/70">{text}</p>
+                    <span className="relative z-10 flex h-9 w-9 items-center justify-center rounded-xl bg-sun text-xs font-bold tabular-nums text-ink">{i + 1}</span>
+                    <p className="mt-5 text-xs font-medium text-sun/90">{time}</p>
+                    <h3 className="mt-1.5 text-xl font-bold tracking-[-0.02em] sm:text-2xl">{title}</h3>
+                    <p className="mt-2.5 text-sm leading-7 text-white/75">{text}</p>
                   </li>
                 </Reveal>
               ))}
@@ -197,17 +212,17 @@ export default function LandingPage() {
         <div className="relative mx-auto grid max-w-7xl items-end gap-12 px-5 sm:px-8 lg:grid-cols-[1.2fr_0.8fr]">
           <div>
             <Eyebrow dark>Moyens de paiement</Eyebrow>
-            <ul className="mt-6 text-5xl font-extrabold leading-[1.02] tracking-[-0.045em] sm:text-7xl">
+            <ul className="mt-6 text-4xl font-bold leading-[1.06] tracking-[-0.035em] sm:text-6xl">
               {paymentMethods.slice(0, 4).map((m, i) => (
-                <Reveal key={m} delay={i * 0.07}><li className={i % 2 ? "text-white/55" : ""}>{m}<Dot /></li></Reveal>
+                <Reveal key={m} delay={i * 0.07}><li className={i % 2 ? "text-white/60" : ""}>{m}<Dot /></li></Reveal>
               ))}
             </ul>
           </div>
           <Reveal delay={0.15}>
             <p className="max-w-md text-lg leading-8 text-white/85">
-              Chaque encaissement et chaque décaissement est classé par moyen de paiement. À la fermeture de la caisse, le rapport vous donne la répartition de la journée.
+              Chaque encaissement et chaque décaissement est classé par moyen de paiement. À la fermeture de la caisse, l'écart physique est calculé automatiquement et le bilan est prêt à partager.
             </p>
-            <p className="mt-5 text-sm font-bold text-sun">Sans installation · navigateur sur ordinateur, tablette et téléphone</p>
+            <p className="mt-5 text-sm font-medium text-sun">Installable en 1 clic · ordinateur, tablette et smartphone</p>
           </Reveal>
         </div>
       </section>
@@ -220,57 +235,61 @@ export default function LandingPage() {
             <h2 className={`mt-4 ${h2}`}>Commencez gratuitement, grandissez à votre rythme<Dot /></h2>
           </div>
           <div className="flex flex-col items-start gap-3 lg:items-end">
-            <div className="inline-flex items-center rounded-full border border-ink/15 bg-paper p-1 text-xs font-bold">
+            <div className="inline-flex items-center rounded-xl border border-ink/15 bg-paper p-1 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setBillingCycle("MONTHLY")}
-                className={`rounded-full px-4 py-2 transition ${!isAnnual ? "bg-ink text-white" : "text-ink/70 hover:text-ink"}`}
+                className={`rounded-lg px-4 py-2 transition-colors ${!isAnnual ? "bg-ink text-white" : "text-ink/70 hover:text-ink"}`}
               >
                 Mensuel
               </button>
               <button
                 type="button"
                 onClick={() => setBillingCycle("ANNUAL")}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 transition ${isAnnual ? "bg-jokko text-white" : "text-ink/70 hover:text-ink"}`}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 transition-colors ${isAnnual ? "bg-jokko text-white" : "text-ink/70 hover:text-ink"}`}
               >
                 Annuel
-                <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${isAnnual ? "bg-sun text-ink" : "bg-jokko/15 text-jokko-deep"}`}>
+                <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${isAnnual ? "bg-sun text-ink" : "bg-jokko/12 text-jokko-deep"}`}>
                   2 mois offerts
                 </span>
               </button>
             </div>
-            <p className="max-w-xs text-xs font-semibold text-ink/65 lg:text-right">14 jours d'essai sur les formules payantes. Tarifs en FCFA.</p>
+            <p className="max-w-xs text-xs font-medium text-ink/65 lg:text-right">14 jours d'essai sur les formules payantes · Tarifs en FCFA</p>
           </div>
         </Reveal>
 
         <div className="mt-14 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {plans.map((plan, i) => (
             <Reveal key={plan.id} delay={i * 0.06} className="h-full">
-              <article className={`flex h-full flex-col rounded-[1.75rem] p-7 ${plan.highlighted ? "bg-jokko text-white" : "border border-ink/15 bg-paper"}`}>
-                <p className={`min-h-9 text-xs font-bold uppercase tracking-[0.14em] ${plan.highlighted ? "text-sun" : "text-jokko"}`}>{plan.eyebrow}</p>
-                <h3 className="mt-3 text-2xl font-extrabold tracking-tight">{plan.name}</h3>
-                <p className="mt-6 flex items-baseline gap-2">
-                  <span className="text-4xl font-extrabold tracking-[-0.045em] sm:text-5xl">
+              <article className={`flex h-full flex-col rounded-2xl p-6 ${plan.highlighted ? "bg-jokko text-white" : "border border-ink/12 bg-paper"}`}>
+                <p className={`min-h-6 text-xs font-medium ${plan.highlighted ? "text-sun" : "text-jokko-deep"}`}>{plan.eyebrow}</p>
+                <h3 className="mt-2 text-2xl font-bold tracking-tight">{plan.name}</h3>
+                <p className="mt-5 flex items-baseline gap-2">
+                  <span className="text-4xl font-bold tabular-nums tracking-[-0.03em] sm:text-5xl">
                     {isAnnual && plan.annualPrice > 0 ? plan.annualPriceFormatted : plan.price}
                   </span>
-                  <span className={`text-xs font-bold ${plan.highlighted ? "text-white/75" : "text-ink/55"}`}>
+                  <span className={`text-xs font-medium ${plan.highlighted ? "text-white/75" : "text-ink/55"}`}>
                     {plan.annualPrice === 0 ? "FCFA" : isAnnual ? "FCFA / an" : "FCFA / mois"}
                   </span>
                 </p>
                 {isAnnual && plan.annualPrice > 0 && (
-                  <p className={`mt-2 text-xs font-bold ${plan.highlighted ? "text-sun" : "text-jokko-deep"}`}>
+                  <p className={`mt-2 text-xs font-semibold tabular-nums ${plan.highlighted ? "text-sun" : "text-jokko-deep"}`}>
                     Économisez {plan.annualSavingsFormatted} FCFA (2 mois offerts)
                   </p>
                 )}
-                <ul className="mt-7 flex-1 space-y-3 border-t border-current/15 pt-6">
+                <ul className="mt-6 flex-1 space-y-2.5 border-t border-current/15 pt-5">
                   {plan.features.slice(0, 4).map((f) => (
-                    <li key={f} className={`flex items-start gap-3 text-sm leading-6 ${plan.highlighted ? "text-white/90" : "text-ink/75"}`}>
+                    <li key={f} className={`flex items-start gap-2.5 text-sm leading-6 ${plan.highlighted ? "text-white/90" : "text-ink/75"}`}>
                       <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sun" />{f}
                     </li>
                   ))}
                 </ul>
-                <button onClick={() => navigate(`/register?plan=${plan.id}`)} className={`mt-8 inline-flex items-center justify-between rounded-full px-5 py-3 text-sm font-extrabold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sun focus-visible:ring-offset-2 ${plan.highlighted ? "bg-white text-jokko-deep hover:bg-cream focus-visible:ring-offset-jokko" : "bg-ink text-white hover:bg-jokko-deep focus-visible:ring-offset-paper"}`}>
-                  {plan.action} <ArrowRight size={16} />
+                <button
+                  type="button"
+                  onClick={() => navigate(`/register?plan=${plan.id}`)}
+                  className={`mt-7 inline-flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sun focus-visible:ring-offset-2 ${plan.highlighted ? "bg-white text-jokko-deep hover:bg-cream focus-visible:ring-offset-jokko" : "bg-ink text-white hover:bg-jokko-deep focus-visible:ring-offset-paper"}`}
+                >
+                  {plan.action} <ArrowRight size={15} />
                 </button>
               </article>
             </Reveal>
@@ -307,16 +326,40 @@ export default function LandingPage() {
 
       {/* ─── APPEL À L'ACTION ─── */}
       <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
-        <Photo src={images.cta} tone="ink" className="rounded-[2.5rem] text-white">
+        <Photo src={images.cta} tone="ink" className="rounded-3xl text-white">
           <Curve className="absolute -bottom-16 right-8 h-[26rem] w-[26rem] text-white/10" />
-          <div className="relative px-8 py-20 sm:px-16 sm:py-24">
-            <h2 className="max-w-3xl text-4xl font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-6xl">Prêt à y voir plus clair<span className="text-sun">&nbsp;?</span></h2>
-            <p className="mt-6 max-w-lg text-base leading-8 text-white/80">Créez votre compte en quelques secondes et organisez votre commerce dès aujourd'hui.</p>
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <button onClick={() => navigate("/register")} className="inline-flex items-center justify-center gap-2 rounded-full bg-sun px-7 py-4 text-sm font-extrabold text-ink transition hover:bg-white">Démarrer gratuitement <ArrowRight size={17} /></button>
-              <button onClick={() => navigate("/contact")} className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 px-7 py-4 text-sm font-extrabold transition hover:bg-white/10"><Mail size={15} /> Nous contacter</button>
-              <a href={`tel:${LEGAL_INFO.publisher.phones[0].replace(/\s+/g, "")}`} className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 px-7 py-4 text-sm font-extrabold transition hover:bg-white/10"><Phone size={15} /> Nous appeler</a>
+          <div className="relative px-8 py-16 sm:px-14 sm:py-20">
+            <h2 className="max-w-3xl text-3xl font-bold leading-[1.06] tracking-[-0.03em] sm:text-5xl">
+              Prêt à y voir plus clair<span className="text-sun">&nbsp;?</span>
+            </h2>
+            <p className="mt-5 max-w-lg text-base leading-7 text-white/80">
+              Créez votre compte gratuitement et commencez à suivre vos ventes, stocks et encaissements dès aujourd'hui.
+            </p>
+            <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+              <button
+                type="button"
+                onClick={() => navigate("/register")}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-sun px-6 py-3.5 text-sm font-semibold text-ink transition-colors hover:bg-white"
+              >
+                Démarrer gratuitement <ArrowRight size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/contact")}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/35 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                <Mail size={15} /> Nous contacter
+              </button>
             </div>
+            <p className="mt-5 text-xs text-white/70">
+              Besoin d'aide ? Appelez-nous au{" "}
+              <a
+                href={`tel:${LEGAL_INFO.publisher.phones[0].replace(/\s+/g, "")}`}
+                className="font-semibold text-white underline underline-offset-4 hover:text-sun"
+              >
+                {LEGAL_INFO.publisher.phones[0]}
+              </a>
+            </p>
           </div>
         </Photo>
       </section>

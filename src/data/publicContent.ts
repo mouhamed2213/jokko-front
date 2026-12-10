@@ -19,14 +19,14 @@ export const sectors: Sector[] = [
 export interface Feature { icon: LucideIcon; title: string; description: string; points: string[]; }
 
 export const features: Feature[] = [
-  { icon: Package, title: "Produits & stock", description: "Un catalogue clair, un stock fiable.", points: ["Photo et catégorie par produit", "Jusqu'à 3 niveaux de prix : détail, demi-gros, gros", "Alertes de stock faible et de rupture"] },
-  { icon: ShoppingCart, title: "Ventes & facturation", description: "Vendez vite, justifiez chaque vente.", points: ["Tickets de caisse et factures", "Historique des ventes", "Exports PDF / Excel"] },
-  { icon: Wallet, title: "Caisse journalière", description: "Chaque mouvement d'argent est tracé.", points: ["Ouverture avec fond de caisse", "Espèces, Wave, Orange Money, Free Money, virement", "Rapport automatique à la fermeture"] },
-  { icon: Users, title: "Clients", description: "Connaissez vos clients et leurs dettes.", points: ["Fiches clients", "Historique d'achats", "Suivi des soldes"] },
-  { icon: Truck, title: "Fournisseurs", description: "Gardez la main sur vos achats.", points: ["Approvisionnements", "Dettes et paiements fournisseurs", "Analyse par fournisseur"] },
-  { icon: BarChart3, title: "Statistiques", description: "Décidez avec des chiffres.", points: ["Chiffre d'affaires", "Produits les plus vendus", "Rapports avancés selon la formule"] },
-  { icon: Building2, title: "Multi-boutiques & équipe", description: "Faites grandir votre commerce.", points: ["Plusieurs boutiques, un seul compte", "Rôles et permissions par utilisateur"] },
-  { icon: Bell, title: "Notifications", description: "Ne ratez plus l'essentiel.", points: ["Stocks faibles", "Factures impayées", "Échéances importantes"] },
+  { icon: Package, title: "Produits, stock & code-barres", description: "Un catalogue clair, un stock fiable en temps réel", points: ["Scan code-barres caméra & douchette USB", "3 niveaux de prix : détail, demi-gros, gros", "Alertes de stock faible et de rupture"] },
+  { icon: ShoppingCart, title: "Ventes, factures & proformas", description: "Encaissez vite, remettez un justificatif propre", points: ["Tickets 58/80mm & factures A4 (4 modèles)", "Factures Proforma converties en vente en 1 clic", "Partage PDF sur WhatsApp"] },
+  { icon: Wallet, title: "Caisse journalière", description: "Chaque mouvement d'argent est tracé du matin au soir", points: ["Paiements simples ou mixtes (Espèces, Wave, OM)", "Comptage physique et calcul d'écart à la clôture", "Rapport e-mail automatique au propriétaire"] },
+  { icon: Users, title: "Clients & créances", description: "Sachez exactement qui vous doit combien", points: ["Fiches clients et historique d'achats", "Relance des impayés en 1 clic sur WhatsApp", "Suivi des règlements partiels"] },
+  { icon: Truck, title: "Fournisseurs & réapprovisionnement", description: "Préparez vos commandes et réceptionnez sans erreur", points: ["Liste à réapprovisionner imprimable en A4 à cocher", "Bons de commande WhatsApp & réception groupée", "Suivi des dettes fournisseurs"] },
+  { icon: BarChart3, title: "Statistiques & bénéfices", description: "Décidez avec vos vrais chiffres", points: ["Chiffre d'affaires et marges réelles", "Produits les plus vendus", "Vue consolidée multi-boutiques"] },
+  { icon: Building2, title: "Multi-boutiques & équipe", description: "Pilotez plusieurs points de vente sur un seul compte", points: ["Jusqu'à 5 boutiques sous un même abonnement", "Rôles Administrateur et Employé"] },
+  { icon: Bell, title: "Notifications & alertes", description: "Ne ratez plus l'essentiel au comptoir", points: ["Alertes rupture de stock", "Factures impayées", "Échéances d'abonnement"] },
 ];
 
 export const workflow = [
@@ -36,13 +36,13 @@ export const workflow = [
   { time: "Soir", title: "Je ferme et je vérifie", text: "Je ferme la caisse : le rapport donne l'encaissé et le décaissé par moyen de paiement.", icon: FileText },
 ];
 
-export const paymentMethods = ["Espèces", "Wave", "Orange Money", "Free Money", "Virement"];
+export const paymentMethods = ["Espèces", "Wave", "Orange Money", "Paiements mixtes", "Virement"];
 
 export const faqs = [
-  { q: "Faut-il installer un logiciel ?", a: "Non. Jokko Business est accessible depuis un navigateur web, sur ordinateur, tablette ou smartphone." },
-  { q: "Puis-je gérer ma boutique depuis mon téléphone ?", a: "Oui. Vous pouvez accéder à votre espace depuis un navigateur mobile pour consulter et gérer votre activité." },
-  { q: "Puis-je commencer sans payer ?", a: "Oui. Un plan Gratuit est disponible pour démarrer et découvrir les fonctions essentielles de gestion commerciale." },
-  { q: "Puis-je faire évoluer mon abonnement ?", a: "Oui. Les offres permettent de choisir un niveau adapté à la taille de votre activité et à vos besoins." },
-  { q: "Puis-je gérer plusieurs boutiques ?", a: "Oui, avec les formules qui incluent la gestion multi-boutiques (voir la page Tarifs)." },
-  { q: "Comment payer mon abonnement ?", a: "Les abonnements payants se règlent notamment par Wave ou Orange Money." },
+  { q: "Faut-il installer un logiciel ?", a: "Non. Jokko Business fonctionne depuis votre navigateur et peut aussi s'installer en 1 clic sur l'écran d'accueil de votre téléphone, tablette ou PC (PWA)." },
+  { q: "Puis-je l'utiliser hors du Sénégal ?", a: "Oui. Jokko Business est conçu pour le Sénégal et toute la zone UEMOA en FCFA (Côte d'Ivoire, Mali, Burkina Faso, Bénin, Togo, Niger, Guinée-Bissau)." },
+  { q: "Puis-je scanner les codes-barres de mes produits ?", a: "Oui, dès le forfait Gratuit : directement avec la caméra de votre smartphone ou avec une douchette USB / Bluetooth." },
+  { q: "Puis-je commencer gratuitement ?", a: "Oui. Le forfait Gratuit permet de tester Jokko Business en conditions réelles, sans carte bancaire." },
+  { q: "Puis-je gérer plusieurs boutiques ?", a: "Oui, jusqu'à 2 boutiques sur le forfait Pro et jusqu'à 5 boutiques sur Signature, avec suivi consolidé." },
+  { q: "Comment payer mon abonnement ?", a: "Les abonnements se règlent directement par Wave, Orange Money ou virement bancaire, en mensuel ou en annuel (2 mois offerts)." },
 ];
