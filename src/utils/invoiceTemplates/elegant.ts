@@ -3,6 +3,7 @@ import {
   escapeHtml,
   renderNoteBlock,
   renderPaymentHistoryTable,
+  renderProformaDisclaimer,
   renderSignatureBox,
   renderWatermarkLabel,
   wrapA4Document,
@@ -42,9 +43,9 @@ export function renderElegantA4(ctx: InvoiceRenderContext): string {
 
       <div style="width:48px;height:2px;background:${cfg.primaryColor};margin:16px auto 14px"></div>
       <div style="font-family:Georgia,'Times New Roman',serif;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:${cfg.primaryColor};font-weight:700">
-        Facture N° ${escapeHtml(ctx.num)}
+        ${ctx.documentTitle} N° ${escapeHtml(ctx.num)}
       </div>
-      <div style="font-size:12px;color:#64748b;margin-top:4px">${ctx.dateLong}</div>
+      <div style="font-size:12px;color:#64748b;margin-top:4px">${ctx.dateLong}${ctx.validUntilLabel ? ` · ${escapeHtml(ctx.validUntilLabel)}` : ""}</div>
     </div>
 
     <!-- Symmetrical 2-column client & status strip -->
@@ -84,17 +85,16 @@ export function renderElegantA4(ctx: InvoiceRenderContext): string {
         <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;color:#64748b">
           <span>Sous-total</span><span>${invoice.totalAmount.toLocaleString("fr-FR")} FCFA</span>
         </div>
-        <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;color:#059669">
-          <span>Réglé</span><span>+${invoice.paidAmount.toLocaleString("fr-FR")} FCFA</span>
-        </div>
-        ${invoice.remaining > 0 ? `<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;color:#dc2626"><span>Solde dû</span><span>${invoice.remaining.toLocaleString("fr-FR")} FCFA</span></div>` : ""}
+        ${!ctx.isProforma ? `<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;color:#059669"><span>Réglé</span><span>+${invoice.paidAmount.toLocaleString("fr-FR")} FCFA</span></div>` : ""}
+        ${!ctx.isProforma && invoice.remaining > 0 ? `<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;color:#dc2626"><span>Solde dû</span><span>${invoice.remaining.toLocaleString("fr-FR")} FCFA</span></div>` : ""}
         <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid ${cfg.primaryColor};margin-top:8px;padding-top:10px">
-          <span style="font-family:Georgia,'Times New Roman',serif;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#0f172a">Total</span>
+          <span style="font-family:Georgia,'Times New Roman',serif;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#0f172a">${ctx.isProforma ? "Total Proforma" : "Total"}</span>
           <span style="font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:700;color:${cfg.primaryColor}">${invoice.totalAmount.toLocaleString("fr-FR")} FCFA</span>
         </div>
       </div>
     </div>
 
+    ${renderProformaDisclaimer(ctx)}
     ${renderPaymentHistoryTable(ctx)}
     ${renderNoteBlock(ctx)}
 

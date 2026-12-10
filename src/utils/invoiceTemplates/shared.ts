@@ -37,9 +37,25 @@ export type ResolvedBranding = {
   showJokkoWatermark: boolean;
 };
 
+export type DocumentType = "INVOICE" | "PROFORMA";
+
+export type InvoiceRenderOptions = {
+  documentType?: DocumentType;
+  validUntil?: string | null;
+  statusOverride?: {
+    text: string;
+    color: string;
+    bg: string;
+  };
+};
+
 export type InvoiceRenderContext = {
   invoice: Sale;
   cfg: ResolvedBranding;
+  documentType: DocumentType;
+  isProforma: boolean;
+  documentTitle: string;
+  validUntilLabel: string;
   num: string;
   dateLong: string;
   dateShort: string;
@@ -116,11 +132,29 @@ export function buildInvoiceContext(
   logoUrl?: string,
   branding?: Partial<ShopInvoiceBranding>,
   userPlan?: string,
+  options?: InvoiceRenderOptions,
 ): InvoiceRenderContext {
   const cfg = resolveEffectiveBranding(shopName, logoUrl, branding, userPlan);
+  const documentType: DocumentType = options?.documentType ?? "INVOICE";
+  const isProforma = documentType === "PROFORMA";
+  const documentTitle = isProforma ? "FACTURE PROFORMA" : "FACTURE";
+
   const num =
-    invoice.invoiceNumber || `FAC-${String(invoice.id).padStart(5, "0")}`;
+    invoice.invoiceNumber ||
+    `${isProforma ? "PRO" : "FAC"}-${String(invoice.id).padStart(5, "0")}`;
   const created = new Date(invoice.createdAt);
+
+  let validUntilLabel = "";
+  if (isProforma && options?.validUntil) {
+    const vd = new Date(options.validUntil);
+    if (!Number.isNaN(vd.getTime())) {
+      validUntilLabel = `Valable jusqu'au ${vd.toLocaleDateString("fr-FR", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+      })}`;
+    }
+  }
 
   const dateLong = created.toLocaleString("fr-FR", {
     day: "2-digit",
@@ -138,29 +172,38 @@ export function buildInvoiceContext(
   });
 
   const statusColor =
-    invoice.status === "PAID"
-      ? "#059669"
-      : invoice.status === "PARTIAL"
-        ? "#d97706"
-        : invoice.status === "CANCELLED"
-          ? "#64748b"
-          : "#dc2626";
+    options?.statusOverride?.color ??
+    (isProforma
+      ? "#0369a1"
+      : invoice.status === "PAID"
+        ? "#059669"
+        : invoice.status === "PARTIAL"
+          ? "#d97706"
+          : invoice.status === "CANCELLED"
+            ? "#64748b"
+            : "#dc2626");
   const statusBg =
-    invoice.status === "PAID"
-      ? "#d1fae5"
-      : invoice.status === "PARTIAL"
-        ? "#fef3c7"
-        : invoice.status === "CANCELLED"
-          ? "#e2e8f0"
-          : "#fee2e2";
+    options?.statusOverride?.bg ??
+    (isProforma
+      ? "#e0f2fe"
+      : invoice.status === "PAID"
+        ? "#d1fae5"
+        : invoice.status === "PARTIAL"
+          ? "#fef3c7"
+          : invoice.status === "CANCELLED"
+            ? "#e2e8f0"
+            : "#fee2e2");
   const statusText =
-    invoice.status === "PAID"
-      ? "PAYÉE"
-      : invoice.status === "PARTIAL"
-        ? "PARTIELLE"
-        : invoice.status === "CANCELLED"
-          ? "ANNULÉE"
-          : "NON RÉGLÉE";
+    options?.statusOverride?.text ??
+    (isProforma
+      ? "PROFORMA"
+      : invoice.status === "PAID"
+        ? "PAYÉE"
+        : invoice.status === "PARTIAL"
+          ? "PARTIELLE"
+          : invoice.status === "CANCELLED"
+            ? "ANNULÉE"
+            : "NON RÉGLÉE");
 
   const legalIds = [
     cfg.ninea ? `NINEA : ${escapeHtml(cfg.ninea)}` : "",
@@ -172,12 +215,17 @@ export function buildInvoiceContext(
   return {
     invoice,
     cfg,
+    documentType,
+    isProforma,
+    documentTitle,
+    validUntilLabel,
     num,
     dateLong,
     dateShort,
     clientName:
       invoice.client?.name || invoice.customerName || "Client non précisé",
-    clientPhone: invoice.client?.phone || "",
+    clientPhone:
+      invoice.client?.phone || (invoice as any).customerPhone || "",
     clientAddress: (invoice.client as any)?.address || "",
     shopPhone: cfg.phone || invoice.shop?.phone || "",
     cashierName: (invoice as any).user?.name || "",
@@ -189,8 +237,16 @@ export function buildInvoiceContext(
   };
 }
 
+export function renderProformaDisclaimer(ctx: InvoiceRenderContext): string {
+  if (!ctx.isProforma) return "";
+  return `
+  <div style="margin-bottom:16px;padding:10px 14px;border-radius:10px;background:#f8fafc;border:1px dashed #cbd5e1;font-size:11.5px;color:#475569">
+    <strong>Document proforma :</strong> ce document est une offre tarifaire et ne constitue pas une facture définitive.${ctx.validUntilLabel ? ` ${escapeHtml(ctx.validUntilLabel)}.` : ""}
+  </div>`;
+}
+
 export function renderPaymentHistoryTable(ctx: InvoiceRenderContext): string {
-  if (ctx.invoice.payments.length === 0) return "";
+  if (ctx.isProforma || ctx.invoice.payments.length === 0) return "";
   const rows = ctx.invoice.payments
     .map(
       (p) => `

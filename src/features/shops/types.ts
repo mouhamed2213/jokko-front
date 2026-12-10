@@ -12,7 +12,8 @@ export type FeatureCode =
   | "MULTI_STORE"
   | "API_ACCESS"
   | "OUT_OF_STOCK_ALERT"
-  | "TOTAL_SUPPLIER_DEPT";
+  | "TOTAL_SUPPLIER_DEPT"
+  | "PROFORMA_INVOICES";
 
 export type SubscriptionInfo = {
   id: number;

@@ -1,10 +1,12 @@
 import {
   CreditCard,
+  FileText,
   Filter,
   Loader2,
   Lock,
   MessageCircle,
   Pencil,
+  Plus,
   Printer,
   Search,
   Share2,
@@ -16,7 +18,9 @@ import { showModal } from "../components/upgradeModal";
 import { InvoiceDetailModal } from "../features/invoices/components/InvoiceDetailModal";
 import { InvoiceEditModal } from "../features/invoices/components/InvoiceEditModal";
 import { InvoicePaymentCard } from "../features/invoices/components/InvoicePaymentCard";
+import { ProformaTab } from "../features/proformas/components/ProformaTab";
 import { SALE_STATUS_BADGE, SALE_STATUS_LABEL } from "../features/sales/types";
+import { useSubscription } from "../hooks/useSubscription";
 import {
   getClients,
   getCurrentCash,
@@ -25,7 +29,7 @@ import {
   remindClient,
 } from "../services/index";
 import { useAuth } from "../contexts/AuthContext";
-import type { Client, Product, Sale } from "../types/index";
+import type { Client, Product, Sale, SubscriptionInfo } from "../types/index";
 import { buildDebtReminderWhatsAppUrl } from "../utils/debtReminder";
 import { formatMoney } from "../utils/format";
 import { PAYMENT_METHOD_OPTIONS } from "../utils/paymentMethods";
@@ -35,6 +39,8 @@ import {
 } from "../utils/printInvoice";
 import { api } from "../services/api";
 import type { ShopInvoiceBranding } from "../types/invoiceBranding";
+import { hasFeature } from "../utils/subscription.checker";
+import type { UpgradeFeature } from "../utils/upgradeFeaturesData";
 
 export default function Invoices() {
   const [invoices, setInvoices] = useState<Sale[]>([]);
@@ -69,8 +75,36 @@ export default function Invoices() {
   const [printMenuFor, setPrintMenuFor] = useState<number | null>(null);
   const [sharingInvoiceId, setSharingInvoiceId] = useState<number | null>(null);
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
+  const [upgradeFeatureKey, setUpgradeFeatureKey] =
+    useState<UpgradeFeature>("exportPdfOrExcel");
+  const [activeTab, setActiveTab] = useState<"invoices" | "proformas">(() =>
+    new URLSearchParams(window.location.search).get("tab") === "proformas"
+      ? "proformas"
+      : "invoices",
+  );
+  const [openProformaCreateSignal, setOpenProformaCreateSignal] = useState(0);
 
   const { user, isAdmin: admin } = useAuth();
+  const { subscription } = useSubscription();
+
+  const canUseProforma =
+    hasFeature(subscription as SubscriptionInfo, "PROFORMA_INVOICES") ||
+    subscription?.plan?.code === "PRO" ||
+    subscription?.plan?.code === "PREMIUM" ||
+    user?.plan === "PRO" ||
+    user?.plan === "PREMIUM";
+
+  const openProformaTab = (triggerCreate = false) => {
+    if (!canUseProforma) {
+      setUpgradeFeatureKey("proformaInvoices");
+      setIsUpgradeModalOpen(true);
+      return;
+    }
+    setActiveTab("proformas");
+    if (triggerCreate) {
+      setOpenProformaCreateSignal((n) => n + 1);
+    }
+  };
 
   const checkCash = async () => {
     try {
@@ -205,6 +239,71 @@ export default function Invoices() {
 
   return (
     <section className="space-y-6">
+      {/* Sous-onglets Factures / Proformas + bouton raccourci */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-2.5 shadow-sm">
+        <div className="inline-flex rounded-xl bg-slate-100 p-1">
+          <button
+            type="button"
+            onClick={() => setActiveTab("invoices")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+              activeTab === "invoices"
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            Factures
+          </button>
+          <button
+            type="button"
+            onClick={() => openProformaTab(false)}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+              activeTab === "proformas" && canUseProforma
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <FileText size={15} />
+            Proformas
+            {!canUseProforma && (
+              <Lock size={13} className="text-amber-600" />
+            )}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => openProformaTab(true)}
+          className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition sm:w-auto sm:text-sm ${
+            canUseProforma
+              ? "bg-jokko text-white hover:bg-jokko-deep"
+              : "border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
+          }`}
+        >
+          {canUseProforma ? (
+            <Plus size={15} />
+          ) : (
+            <Lock size={14} className="text-amber-600" />
+          )}
+          Nouvelle proforma
+        </button>
+      </div>
+
+      {activeTab === "proformas" && canUseProforma ? (
+        <ProformaTab
+          cashOpen={cashOpen === true}
+          shopBranding={shopBranding}
+          openCreateSignal={openProformaCreateSignal}
+          onSaleCreated={() => {
+            void fetchInvoices();
+          }}
+          onJumpToInvoice={(invoiceNumber) => {
+            setSearch(invoiceNumber);
+            setPage(1);
+            setActiveTab("invoices");
+          }}
+        />
+      ) : (
+        <>
       {/* Alerte caisse fermée */}
       {cashOpen === false && (
         <div className="rounded-2xl bg-red-50 border border-red-200 px-5 py-4 flex items-center justify-between gap-4">
@@ -670,12 +769,14 @@ export default function Invoices() {
           Suivant →
         </button>
       </div>
+        </>
+      )}
 
       {isUpgradeModalOpen &&
         showModal(
           isUpgradeModalOpen,
           () => setIsUpgradeModalOpen(false),
-          "exportPdfOrExcel",
+          upgradeFeatureKey,
         )}
     </section>
   );

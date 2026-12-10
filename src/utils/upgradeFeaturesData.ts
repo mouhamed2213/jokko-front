@@ -126,6 +126,21 @@ export const upgradeFeatures = {
     cta: "Découvrir les plans",
     redirect: "/settings",
   },
+
+  // Proforma invoices & 1-click conversion (PROFORMA_INVOICES)
+  proformaInvoices: {
+    title: "Factures Proforma & Devis",
+    description:
+      "Créez des proformas professionnelles A4 sans impacter votre stock, partagez-les en PDF sur WhatsApp et convertissez-les en vente en 1 clic dès validation.",
+    requiredPlan: "Pro • Signature",
+    benefits: [
+      "Numérotation dédiée (PRO-2026-XXXXX) et date de validité",
+      "Partage PDF A4 avec votre logo, NINEA et cachet",
+      "Conversion en vente & facture définitive en 1 clic",
+    ],
+    cta: "Passer au plan Pro",
+    redirect: "/settings",
+  },
 } as const;
 
 export type UpgradeFeature = keyof typeof upgradeFeatures;

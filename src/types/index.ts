@@ -2,6 +2,7 @@ export type * from "../features/cash/types";
 export type * from "../features/clients/types";
 export type * from "../features/dashboard/types";
 export type * from "../features/products/types";
+export type * from "../features/proformas/types";
 export type { Sale, SaleItem, SalePayment } from "../features/sales/types";
 export type * from "../features/shops/types";
 export type * from "../features/stock/types";

@@ -8,7 +8,11 @@ import { renderClassicA4 } from "./classic.ts";
 import { renderCompactA4 } from "./compact.ts";
 import { renderElegantA4 } from "./elegant.ts";
 import { renderModernA4 } from "./modern.ts";
-import { buildInvoiceContext, type InvoiceRenderContext } from "./shared.ts";
+import {
+  buildInvoiceContext,
+  type InvoiceRenderContext,
+  type InvoiceRenderOptions,
+} from "./shared.ts";
 import { renderThermalReceipt } from "./thermal.ts";
 
 /**
@@ -34,6 +38,7 @@ export function buildInvoiceHtml(
   format: InvoicePrintFormat = "A4",
   logoUrl?: string,
   branding?: Partial<ShopInvoiceBranding>,
+  options?: InvoiceRenderOptions,
 ): string {
   const shopName = branding?.shopName || user?.shopName || "Jokko Business";
   const ctx = buildInvoiceContext(
@@ -42,6 +47,7 @@ export function buildInvoiceHtml(
     logoUrl,
     branding,
     user?.plan,
+    options,
   );
 
   if (format === "THERMAL") {

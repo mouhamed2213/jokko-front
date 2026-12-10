@@ -3,6 +3,7 @@ import {
   escapeHtml,
   renderNoteBlock,
   renderPaymentHistoryTable,
+  renderProformaDisclaimer,
   renderSignatureBox,
   renderWatermarkLabel,
   wrapA4Document,
@@ -44,9 +45,10 @@ export function renderCompactA4(ctx: InvoiceRenderContext): string {
         </div>
       </div>
       <div style="text-align:right;border-left:2px solid ${cfg.primaryColor};padding-left:16px">
-        <div style="font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:${cfg.primaryColor}">FACTURE N°</div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:${cfg.primaryColor}">${ctx.documentTitle} N°</div>
         <div style="font-size:18px;font-weight:800;color:#0f172a;margin-top:2px">${escapeHtml(ctx.num)}</div>
         <div style="font-size:11px;color:#64748b;margin-top:2px">${ctx.dateLong}</div>
+        ${ctx.validUntilLabel ? `<div style="font-size:10.5px;color:#0369a1;font-weight:600;margin-top:2px">${escapeHtml(ctx.validUntilLabel)}</div>` : ""}
       </div>
     </div>
 
@@ -86,21 +88,19 @@ export function renderCompactA4(ctx: InvoiceRenderContext): string {
     <div style="display:flex;justify-content:flex-end;margin-bottom:18px">
       <table style="width:290px;border-collapse:collapse;font-size:12.5px">
         <tr>
-          <td style="border:1px solid #cbd5e1;padding:7px 12px;color:#475569">Total HT / TTC</td>
+          <td style="border:1px solid #cbd5e1;padding:7px 12px;color:#475569">Total</td>
           <td style="border:1px solid #cbd5e1;padding:7px 12px;text-align:right;font-weight:700">${invoice.totalAmount.toLocaleString("fr-FR")} FCFA</td>
         </tr>
-        <tr>
-          <td style="border:1px solid #cbd5e1;padding:7px 12px;color:#059669">Montant réglé</td>
-          <td style="border:1px solid #cbd5e1;padding:7px 12px;text-align:right;color:#059669;font-weight:700">${invoice.paidAmount.toLocaleString("fr-FR")} FCFA</td>
-        </tr>
-        ${invoice.remaining > 0 ? `<tr><td style="border:1px solid #cbd5e1;padding:7px 12px;color:#dc2626">Solde restant</td><td style="border:1px solid #cbd5e1;padding:7px 12px;text-align:right;color:#dc2626;font-weight:700">${invoice.remaining.toLocaleString("fr-FR")} FCFA</td></tr>` : ""}
+        ${!ctx.isProforma ? `<tr><td style="border:1px solid #cbd5e1;padding:7px 12px;color:#059669">Montant réglé</td><td style="border:1px solid #cbd5e1;padding:7px 12px;text-align:right;color:#059669;font-weight:700">${invoice.paidAmount.toLocaleString("fr-FR")} FCFA</td></tr>` : ""}
+        ${!ctx.isProforma && invoice.remaining > 0 ? `<tr><td style="border:1px solid #cbd5e1;padding:7px 12px;color:#dc2626">Solde restant</td><td style="border:1px solid #cbd5e1;padding:7px 12px;text-align:right;color:#dc2626;font-weight:700">${invoice.remaining.toLocaleString("fr-FR")} FCFA</td></tr>` : ""}
         <tr style="background:#f8fafc">
-          <td style="border:2px solid #0f172a;padding:9px 12px;font-weight:800;color:#0f172a">NET À PAYER</td>
+          <td style="border:2px solid #0f172a;padding:9px 12px;font-weight:800;color:#0f172a">${ctx.isProforma ? "TOTAL PROFORMA" : "NET À PAYER"}</td>
           <td style="border:2px solid #0f172a;padding:9px 12px;text-align:right;font-weight:900;font-size:15px;color:${cfg.primaryColor}">${invoice.totalAmount.toLocaleString("fr-FR")} FCFA</td>
         </tr>
       </table>
     </div>
 
+    ${renderProformaDisclaimer(ctx)}
     ${renderPaymentHistoryTable(ctx)}
     ${renderNoteBlock(ctx)}
 

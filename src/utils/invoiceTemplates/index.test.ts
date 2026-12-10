@@ -149,5 +149,41 @@ describe("invoiceTemplates modular renderer", () => {
       }),
       "Facture-FAC-2026-00008.pdf",
     );
+    assert.equal(
+      getInvoicePdfFileName(
+        {
+          ...SAMPLE_PREVIEW_INVOICE,
+          invoiceNumber: "PRO-2026-00004",
+        },
+        true,
+      ),
+      "Proforma-PRO-2026-00004.pdf",
+    );
+  });
+
+  it("renders FACTURE PROFORMA cleanly across all 4 A4 templates without payment balance rows", () => {
+    const templates = ["CLASSIC", "MODERN", "COMPACT", "ELEGANT"] as const;
+    for (const tpl of templates) {
+      const html = buildInvoiceHtml(
+        {
+          ...SAMPLE_PREVIEW_INVOICE,
+          invoiceNumber: "PRO-2026-00004",
+          paidAmount: 0,
+          remaining: 0,
+          payments: [],
+        },
+        { shopName: "Quincaillerie Sandaga", plan: "PRO" },
+        "A4",
+        undefined,
+        { invoiceTemplate: tpl, effectivePlanCode: "PRO" },
+        { documentType: "PROFORMA", validUntil: "2026-12-31T00:00:00Z" },
+      );
+
+      assert.match(html, /FACTURE PROFORMA/);
+      assert.match(html, /PRO-2026-00004/);
+      assert.match(html, /Valable jusqu(&#39;|')au/);
+      assert.match(html, /ne constitue pas une facture définitive/);
+      assert.doesNotMatch(html, /Reste à payer/);
+    }
   });
 });

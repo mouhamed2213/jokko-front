@@ -1,10 +1,11 @@
 import type { AuthUser } from "../types/auth";
-import type { Sale } from "../types/index";
+import type { Proforma, Sale } from "../types/index";
 import type { ShopInvoiceBranding } from "../types/invoiceBranding";
 import {
   buildInvoiceHtml,
   type InvoicePrintFormat,
 } from "./invoiceTemplates/index.ts";
+import type { InvoiceRenderOptions } from "./invoiceTemplates/shared.ts";
 import { getPaymentMethodLabel } from "./paymentMethods.ts";
 
 export { buildInvoiceHtml, SAMPLE_PREVIEW_INVOICE } from "./invoiceTemplates/index.ts";
@@ -89,11 +90,15 @@ export function shareInvoiceWhatsApp(invoice: Sale, shopName: string) {
   window.open(url, "_blank", "noopener,noreferrer");
 }
 
-export function getInvoicePdfFileName(invoice: Sale): string {
+export function getInvoicePdfFileName(
+  invoice: Sale,
+  isProforma = false,
+): string {
   const raw =
-    invoice.invoiceNumber || `FAC-${String(invoice.id).padStart(5, "0")}`;
+    invoice.invoiceNumber ||
+    `${isProforma ? "PRO" : "FAC"}-${String(invoice.id).padStart(5, "0")}`;
   const safe = raw.replace(/[^a-zA-Z0-9_-]/g, "-");
-  return `Facture-${safe}.pdf`;
+  return `${isProforma ? "Proforma" : "Facture"}-${safe}.pdf`;
 }
 
 function triggerBlobDownload(blob: Blob, filename: string) {
@@ -116,14 +121,25 @@ export async function generateInvoicePdfBlob(
   user: Pick<AuthUser, "shopName" | "plan">,
   logoUrl?: string,
   branding?: Partial<ShopInvoiceBranding>,
+  options?: InvoiceRenderOptions,
 ): Promise<{ blob: Blob; file: File; filename: string }> {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
     import("html2canvas"),
     import("jspdf"),
   ]);
 
-  const html = buildInvoiceHtml(invoice, user, "A4", logoUrl, branding);
-  const filename = getInvoicePdfFileName(invoice);
+  const html = buildInvoiceHtml(
+    invoice,
+    user,
+    "A4",
+    logoUrl,
+    branding,
+    options,
+  );
+  const filename = getInvoicePdfFileName(
+    invoice,
+    options?.documentType === "PROFORMA",
+  );
 
   const iframe = document.createElement("iframe");
   iframe.setAttribute("aria-hidden", "true");
@@ -234,16 +250,21 @@ export async function shareInvoicePdf(
   user: Pick<AuthUser, "shopName" | "plan">,
   logoUrl?: string,
   branding?: Partial<ShopInvoiceBranding>,
+  options?: InvoiceRenderOptions,
 ): Promise<"shared" | "downloaded" | "cancelled"> {
   const { blob, file, filename } = await generateInvoicePdfBlob(
     invoice,
     user,
     logoUrl,
     branding,
+    options,
   );
 
+  const isProforma = options?.documentType === "PROFORMA";
+  const docLabel = isProforma ? "Proforma" : "Facture";
   const num =
-    invoice.invoiceNumber || `FAC-${String(invoice.id).padStart(5, "0")}`;
+    invoice.invoiceNumber ||
+    `${isProforma ? "PRO" : "FAC"}-${String(invoice.id).padStart(5, "0")}`;
   const shopName = user.shopName || "Ma Boutique";
 
   const canShareFiles =
@@ -255,8 +276,8 @@ export async function shareInvoicePdf(
   if (canShareFiles) {
     try {
       await navigator.share({
-        title: `Facture ${num} — ${shopName}`,
-        text: `Facture ${num} (${fmtFcfa(invoice.totalAmount)}) — ${shopName}`,
+        title: `${docLabel} ${num} — ${shopName}`,
+        text: `${docLabel} ${num} (${fmtFcfa(invoice.totalAmount)}) — ${shopName}`,
         files: [file],
       });
       return "shared";
@@ -282,8 +303,16 @@ export function printInvoice(
   format: InvoicePrintFormat = "A4",
   logoUrl?: string,
   branding?: Partial<ShopInvoiceBranding>,
+  options?: InvoiceRenderOptions,
 ) {
-  const html = buildInvoiceHtml(invoice, user, format, logoUrl, branding);
+  const html = buildInvoiceHtml(
+    invoice,
+    user,
+    format,
+    logoUrl,
+    branding,
+    options,
+  );
 
   const iframe = document.createElement("iframe");
   iframe.setAttribute("aria-hidden", "true");
@@ -348,4 +377,88 @@ export function printInvoice(
 
   // Garde-fou si une image externe met trop longtemps
   window.setTimeout(oncePrint, 1500);
+}
+
+function adaptProformaToPrintableSale(proforma: Proforma): Sale {
+  return {
+    id: proforma.id,
+    shopId: proforma.shopId,
+    userId: proforma.userId,
+    clientId: proforma.clientId,
+    invoiceNumber: proforma.proformaNumber,
+    customerName: proforma.customerName,
+    totalAmount: proforma.totalAmount,
+    paidAmount: 0,
+    remaining: 0,
+    status: "UNPAID",
+    note: proforma.note,
+    createdAt: proforma.createdAt,
+    updatedAt: proforma.updatedAt,
+    client: proforma.client
+      ? proforma.client
+      : proforma.customerPhone
+        ? ({
+            id: 0,
+            shopId: proforma.shopId,
+            name: proforma.customerName || "Client",
+            phone: proforma.customerPhone,
+            createdAt: proforma.createdAt,
+            customerCount: null,
+          } as Sale["client"])
+        : null,
+    items: proforma.items.map((item) => ({
+      id: item.id,
+      saleId: proforma.id,
+      productId: item.productId,
+      productName: item.productName,
+      productImageUrl: item.productImageUrl,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      soldUnit: item.soldUnit,
+      soldQuantity: item.soldQuantity,
+      soldUnitPrice: item.soldUnitPrice,
+      totalAmount: item.totalAmount,
+      product: item.product,
+    })),
+    payments: [],
+    meta: {},
+    ...(proforma.user ? { user: proforma.user } : {}),
+  } as Sale;
+}
+
+export function printProforma(
+  proforma: Proforma,
+  user: Pick<AuthUser, "shopName" | "plan">,
+  logoUrl?: string,
+  branding?: Partial<ShopInvoiceBranding>,
+) {
+  return printInvoice(
+    adaptProformaToPrintableSale(proforma),
+    user,
+    "A4",
+    logoUrl,
+    branding,
+    {
+      documentType: "PROFORMA",
+      validUntil: proforma.validUntil,
+    },
+  );
+}
+
+export function shareProformaPdf(
+  proforma: Proforma,
+  user: Pick<AuthUser, "shopName" | "plan">,
+  logoUrl?: string,
+  branding?: Partial<ShopInvoiceBranding>,
+) {
+  return shareInvoicePdf(
+    adaptProformaToPrintableSale(proforma),
+    user,
+    logoUrl,
+    branding,
+    {
+      documentType: "PROFORMA",
+      validUntil: proforma.validUntil,
+    },
+  );
 }
