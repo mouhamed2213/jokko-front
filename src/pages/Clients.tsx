@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   Download,
   Lock,
+  MessageCircle,
   Plus,
   Search,
   X,
@@ -11,17 +12,23 @@ import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
 import { showModal } from "../components/upgradeModal";
 import {
+  api,
   createClient,
   deleteClient,
   getClientById,
   getClients,
+  remindClient,
   updateClient,
 } from "../services/index";
 import { useAuth } from "../contexts/AuthContext";
 import { useSubscription } from "../hooks/useSubscription";
 import type { Client, Sale, SubscriptionInfo } from "../types/index";
+import {
+  buildDebtReminderWhatsAppUrl,
+  formatLastRemindedLabel,
+} from "../utils/debtReminder";
 import { exportClientsToExcel } from "../utils/exportExcel";
-import { formatMoney } from "../utils/format";
+import { formatDateTime, formatMoney } from "../utils/format";
 import { hasFeature } from "../utils/subscription.checker";
 
 const emptyForm = { name: "", phone: "", email: "", address: "" };
@@ -48,6 +55,75 @@ export default function Clients() {
   const [page, setPage] = useState(1);
   const [totalClients, setTotalClients] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
+  const [remindingClientId, setRemindingClientId] = useState<number | null>(null);
+  const [shopContact, setShopContact] = useState<{ name: string; phone?: string | null }>({
+    name: user?.shopName || "Jokko Business",
+    phone: null,
+  });
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get("/shop/settings")
+      .then((res) => {
+        if (!active || !res.data) return;
+        setShopContact({
+          name: res.data.name || user?.shopName || "Jokko Business",
+          phone: res.data.phone || null,
+        });
+      })
+      .catch(() => {
+        // Fallback silencieux sur le nom de boutique du contexte
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.shopName]);
+
+  const handleRemindWhatsApp = async (
+    client: Client,
+    specificInvoice?: { invoiceNumber: string; remaining: number },
+  ) => {
+    const amount = specificInvoice
+      ? specificInvoice.remaining
+      : (client.totalRemaining ?? 0);
+    if (amount <= 0) {
+      toast.error("Ce client n'a aucune créance en cours.");
+      return;
+    }
+
+    // Ouverture synchrone de WhatsApp au clic pour éviter tout blocage popup sur mobile
+    const waUrl = buildDebtReminderWhatsAppUrl({
+      clientName: client.name,
+      clientPhone: client.phone,
+      totalRemaining: amount,
+      shopName: shopContact.name,
+      shopPhone: shopContact.phone,
+      invoiceNumbers: specificInvoice ? [specificInvoice.invoiceNumber] : undefined,
+      unpaidInvoicesCount: specificInvoice ? 1 : client.unpaidInvoicesCount,
+    });
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+
+    setRemindingClientId(client.id);
+    try {
+      const res = await remindClient(client.id);
+      const updatedFields = {
+        lastRemindedAt: res.client.lastRemindedAt,
+        reminderCount: res.client.reminderCount,
+      };
+      setClients((prev) =>
+        prev.map((c) => (c.id === client.id ? { ...c, ...updatedFields } : c)),
+      );
+      setHistoryClient((prev) =>
+        prev && prev.id === client.id ? { ...prev, ...updatedFields } : prev,
+      );
+      toast.success("Relance WhatsApp enregistrée");
+    } catch {
+      // WhatsApp est déjà ouvert ; on ne bloque pas l'utilisateur si le suivi échoue
+    } finally {
+      setRemindingClientId(null);
+    }
+  };
 
   // Calcul des seuils critiques
   const isLimitCustomerReached =
@@ -388,21 +464,44 @@ export default function Clients() {
                       {client.phone}
                       {client.email ? ` • ${client.email}` : ""}
                     </p>
-                    <span
-                      className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
-                        (client.totalRemaining ?? 0) > 0
-                          ? "bg-red-100 text-red-700"
-                          : "bg-emerald-100 text-emerald-700"
-                      }`}
-                    >
-                      {(client.totalRemaining ?? 0) > 0
-                        ? "Compte à régler"
-                        : "En règle"}
-                    </span>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          (client.totalRemaining ?? 0) > 0
+                            ? "bg-red-100 text-red-700"
+                            : "bg-emerald-100 text-emerald-700"
+                        }`}
+                      >
+                        {(client.totalRemaining ?? 0) > 0
+                          ? `Reste dû : ${formatMoney(client.totalRemaining!)}`
+                          : "En règle"}
+                      </span>
+                      {(client.totalRemaining ?? 0) > 0 &&
+                        formatLastRemindedLabel(client.lastRemindedAt) && (
+                          <span
+                            title={`Dernière relance : ${formatDateTime(client.lastRemindedAt)}${client.reminderCount ? ` (${client.reminderCount} au total)` : ""}`}
+                            className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                          >
+                            {formatLastRemindedLabel(client.lastRemindedAt)}
+                          </span>
+                        )}
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                  {(client.totalRemaining ?? 0) > 0 && (
+                    <button
+                      type="button"
+                      disabled={remindingClientId === client.id}
+                      onClick={() => handleRemindWhatsApp(client)}
+                      title="Relancer ce client sur WhatsApp"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                    >
+                      <MessageCircle size={14} />
+                      Relancer
+                    </button>
+                  )}
                   <button
                     onClick={() => handleEdit(client)}
                     className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50"
@@ -456,7 +555,7 @@ export default function Clients() {
       {historyClient && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white shadow-xl">
-            <div className="sticky top-0 flex items-center justify-between border-b bg-white px-6 py-4">
+            <div className="sticky top-0 flex flex-wrap items-center justify-between gap-3 border-b bg-white px-6 py-4">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">
                   Historique de {historyClient.name}
@@ -466,9 +565,22 @@ export default function Clients() {
                   {historyClient.email ? ` • ${historyClient.email}` : ""}
                 </p>
               </div>
-              <button onClick={() => setHistoryClient(null)}>
-                <X size={20} className="text-slate-600" />
-              </button>
+              <div className="flex items-center gap-2">
+                {(historyClient.totalRemaining ?? 0) > 0 && (
+                  <button
+                    type="button"
+                    disabled={remindingClientId === historyClient.id}
+                    onClick={() => handleRemindWhatsApp(historyClient)}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    <MessageCircle size={14} />
+                    Relancer sur WhatsApp
+                  </button>
+                )}
+                <button onClick={() => setHistoryClient(null)}>
+                  <X size={20} className="text-slate-600" />
+                </button>
+              </div>
             </div>
             <div className="space-y-3 p-6">
               <div className="flex items-center justify-between gap-3">
@@ -538,6 +650,23 @@ export default function Clients() {
                       >
                         Voir la facture
                       </button>
+                      {sale.remaining > 0 && sale.status !== "CANCELLED" && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleRemindWhatsApp(historyClient, {
+                              invoiceNumber:
+                                sale.invoiceNumber ||
+                                `FAC-${String(sale.id).padStart(5, "0")}`,
+                              remaining: sale.remaining,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 font-medium text-white transition hover:bg-emerald-700"
+                        >
+                          <MessageCircle size={13} />
+                          Relancer
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))

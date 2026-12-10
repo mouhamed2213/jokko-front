@@ -1,5 +1,5 @@
 import { api } from "../../services/api";
-import type { Client } from "../../types/index";
+import type { Client, ClientReminderResponse } from "../../types/index";
 
 export type ClientPayload = {
   name: string;
@@ -47,3 +47,8 @@ export const updateClient = async (
 export const deleteClient = async (id: number): Promise<void> => {
   await api.delete(`/clients/${id}`);
 };
+
+export const remindClient = async (
+  id: number,
+): Promise<ClientReminderResponse> =>
+  (await api.post(`/clients/${id}/remind`)).data;

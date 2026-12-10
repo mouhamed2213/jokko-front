@@ -3,6 +3,7 @@ import {
   Filter,
   Loader2,
   Lock,
+  MessageCircle,
   Pencil,
   Printer,
   Search,
@@ -21,9 +22,11 @@ import {
   getCurrentCash,
   getInvoices,
   getProducts,
+  remindClient,
 } from "../services/index";
 import { useAuth } from "../contexts/AuthContext";
 import type { Client, Product, Sale } from "../types/index";
+import { buildDebtReminderWhatsAppUrl } from "../utils/debtReminder";
 import { formatMoney } from "../utils/format";
 import { PAYMENT_METHOD_OPTIONS } from "../utils/paymentMethods";
 import {
@@ -574,24 +577,68 @@ export default function Invoices() {
                     )}
                     {invoice.status !== "PAID" &&
                       invoice.status !== "CANCELLED" && (
-                        <button
-                          onClick={() => {
-                            if (!cashOpen) {
-                              toast.error("La caisse est fermée.", {
-                                duration: 4000,
-                              });
-                              return;
-                            }
-                            setPayingInvoice(invoice);
-                          }}
-                          className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-white transition ${
-                            cashOpen
-                              ? "bg-jokko hover:bg-jokko-deep"
-                              : "bg-gray-400 cursor-not-allowed"
-                          }`}
-                        >
-                          <CreditCard size={13} /> Payer
-                        </button>
+                        <>
+                          {invoice.remaining > 0 && invoice.client?.phone && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const invoiceNum =
+                                  invoice.invoiceNumber ||
+                                  `FAC-${String(invoice.id).padStart(5, "0")}`;
+                                const waUrl = buildDebtReminderWhatsAppUrl({
+                                  clientName:
+                                    invoice.client?.name ||
+                                    invoice.customerName ||
+                                    "Client",
+                                  clientPhone: invoice.client?.phone,
+                                  totalRemaining: invoice.remaining,
+                                  shopName:
+                                    shopBranding?.shopName ||
+                                    user?.shopName ||
+                                    "Jokko Business",
+                                  shopPhone: shopBranding?.phone,
+                                  invoiceNumbers: [invoiceNum],
+                                });
+                                window.open(
+                                  waUrl,
+                                  "_blank",
+                                  "noopener,noreferrer",
+                                );
+                                if (invoice.clientId) {
+                                  remindClient(invoice.clientId)
+                                    .then(() =>
+                                      toast.success(
+                                        "Relance WhatsApp enregistrée",
+                                      ),
+                                    )
+                                    .catch(() => {});
+                                }
+                              }}
+                              title="Relancer le client sur WhatsApp pour cette facture"
+                              className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-medium text-white transition hover:bg-emerald-700"
+                            >
+                              <MessageCircle size={13} /> Relancer
+                            </button>
+                          )}
+                          <button
+                            onClick={() => {
+                              if (!cashOpen) {
+                                toast.error("La caisse est fermée.", {
+                                  duration: 4000,
+                                });
+                                return;
+                              }
+                              setPayingInvoice(invoice);
+                            }}
+                            className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-white transition ${
+                              cashOpen
+                                ? "bg-jokko hover:bg-jokko-deep"
+                                : "bg-gray-400 cursor-not-allowed"
+                            }`}
+                          >
+                            <CreditCard size={13} /> Payer
+                          </button>
+                        </>
                       )}
                   </div>
                 </div>
