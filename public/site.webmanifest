@@ -1,11 +1,72 @@
 {
+  "id": "/",
   "name": "Jokko Business",
   "short_name": "Jokko",
-  "icons": [
-    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
-  ],
+  "description": "Gestion commerciale, caisse (Espèces, Wave, Orange Money), stocks, factures et réapprovisionnements pour les commerçants.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/dashboard?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
   "theme_color": "#0b7a5a",
   "background_color": "#f5f1e6",
-  "display": "standalone"
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nouvelle vente",
+      "short_name": "Ventes",
+      "description": "Ouvrir directement la caisse de vente",
+      "url": "/sales?source=pwa-shortcut",
+      "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Caisse du jour",
+      "short_name": "Caisse",
+      "description": "Suivre et clôturer la caisse",
+      "url": "/cash?source=pwa-shortcut",
+      "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Stocks & Produits",
+      "short_name": "Produits",
+      "description": "Consulter le catalogue et scanner un produit",
+      "url": "/products?source=pwa-shortcut",
+      "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Réapprovisionnements",
+      "short_name": "Réappro.",
+      "description": "Voir les produits à commander et réceptions",
+      "url": "/stock/restock?source=pwa-shortcut",
+      "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192" }]
+    }
+  ]
 }

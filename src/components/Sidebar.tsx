@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Crown,
+  Download,
   Eye,
   EyeOff,
   FileText,
@@ -37,6 +38,7 @@ import {
   invalidateSubscriptionCache,
   useSubscription,
 } from "../hooks/useSubscription";
+import { usePwa } from "../hooks/usePwa";
 import type { FeatureCode, NewShopForm } from "../types";
 import { hasFeature, hasFeatures } from "../utils/subscription.checker";
 import {
@@ -829,6 +831,7 @@ function SidebarContent({
   const currentShopId = storedUser.shopId as number;
 
   const { subscription } = useSubscription();
+  const { canPromptNativeInstall, install: installPwa } = usePwa();
   const [shopLogo, setShopLogo] = useState<string>(
     localStorage.getItem("shopLogo") || "",
   );
@@ -1017,6 +1020,24 @@ function SidebarContent({
           );
         })}
       </nav>
+
+      {canPromptNativeInstall && (
+        <div className="shrink-0 border-t border-white/10 px-3 py-2">
+          <button
+            type="button"
+            onClick={() => {
+              void installPwa();
+            }}
+            title="Installer Jokko Business sur cet appareil"
+            className={`flex w-full items-center gap-2.5 rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/15 ${
+              collapsed ? "justify-center" : ""
+            }`}
+          >
+            <Download size={15} className="shrink-0 text-sun" />
+            {!collapsed && <span>Installer l'application</span>}
+          </button>
+        </div>
+      )}
 
       {shopList.length > 0 && !collapsed && (
         <div className="shrink-0 border-t border-white/10 py-2">

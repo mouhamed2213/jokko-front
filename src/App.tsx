@@ -8,6 +8,7 @@ import SuperAdminLayout from "./layouts/SuperAdminLayout";
 import PublicLayout from "./layouts/PublicLayout";
 import MaintenanceGate from "./components/MaintenanceGate";
 import RouteSeo from "./components/RouteSeo";
+import { PwaManager } from "./components/PwaManager";
 import { AuthProvider } from "./contexts/AuthContext";
 
 // Public pages (lazy loaded)
@@ -83,6 +84,7 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
       <RouteSeo />
+      <PwaManager />
       <Toaster
         position="top-right"
         toastOptions={{
