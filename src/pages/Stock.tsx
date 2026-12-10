@@ -1,10 +1,13 @@
-import { Download } from "lucide-react";
+import { Download, ScanBarcode } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import { BarcodeScannerModal } from "../components/BarcodeScannerModal";
+import { useBarcodeScanner } from "../hooks/useBarcodeScanner";
 import { getProducts, getStockMovements } from "../services/index";
 import { useAuth } from "../contexts/AuthContext";
 import type { Product, StockMovement } from "../types/index";
+import { findProductByBarcode, playScanBeep } from "../utils/barcode";
 import { exportStockToExcel } from "../utils/exportExcel";
 
 const fmt = (v: number) => v.toLocaleString("fr-FR");
@@ -26,6 +29,28 @@ export default function Stock() {
   const [loading, setLoading] = useState(true);
   const [productFilter, setProductFilter] = useState<number | "">("");
   const [typeFilter, setTypeFilter] = useState("");
+  const [showScannerModal, setShowScannerModal] = useState(false);
+
+  const handleBarcodeFilter = useCallback(
+    (code: string) => {
+      const found = findProductByBarcode(products, code);
+      if (!found) {
+        playScanBeep(false);
+        toast.error(`Aucun produit trouvé pour le code "${code}".`);
+        return;
+      }
+      playScanBeep(true);
+      setProductFilter(found.id);
+      setPage(1);
+      toast.success(`Mouvements filtrés : ${found.name}`);
+    },
+    [products],
+  );
+
+  useBarcodeScanner({
+    enabled: !showScannerModal,
+    onScan: handleBarcodeFilter,
+  });
 
   const fetchMovements = useCallback(async () => {
     setLoading(true);
@@ -104,6 +129,16 @@ export default function Stock() {
         </select>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowScannerModal(true)}
+            title="Scanner un produit pour voir ses mouvements de stock"
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 text-sm font-semibold text-jokko-deep transition-colors hover:bg-emerald-100"
+          >
+            <ScanBarcode size={16} />
+            <span>Scanner</span>
+          </button>
+
           <select
             value={typeFilter}
             onChange={(e) => {
@@ -267,6 +302,14 @@ export default function Stock() {
             </div>
           )}
         </>
+      )}
+      {showScannerModal && (
+        <BarcodeScannerModal
+          title="Scanner un produit"
+          subtitle="Scannez le code-barres pour filtrer son historique de stock."
+          onScan={handleBarcodeFilter}
+          onClose={() => setShowScannerModal(false)}
+        />
       )}
     </section>
   );

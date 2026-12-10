@@ -7,6 +7,7 @@ export type Product = {
   name: string;
   description?: string | null;
   reference?: string | null;
+  barcode?: string | null;
   unitType?: PackagingUnit;
   unitsPerPack?: number;
   quantity: number;

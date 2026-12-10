@@ -1,9 +1,11 @@
-import { Trash2, Upload, X } from "lucide-react";
+import { ScanBarcode, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { BarcodeScannerModal } from "../../../components/BarcodeScannerModal";
 import SupplierDebtSection, {
   type SupplierDebtFormState,
 } from "../../../components/SupplierDebtSection";
+import { useBarcodeScanner } from "../../../hooks/useBarcodeScanner";
 import { createProduct, updateProduct } from "../api";
 import { getSuppliers } from "../../suppliers/api";
 import type {
@@ -19,6 +21,7 @@ const emptyForm = {
   name: "",
   description: "",
   reference: "",
+  barcode: "",
   categoryId: "" as string | number,
   unitType: "PIECE" as PackagingUnit,
   unitsPerPack: 24,
@@ -52,6 +55,7 @@ function buildInitialForm(editingProduct: Product | null) {
     name: editingProduct.name,
     description: editingProduct.description || "",
     reference: editingProduct.reference || "",
+    barcode: editingProduct.barcode || "",
     categoryId: editingProduct.categoryId || "",
     unitType,
     unitsPerPack: isPack ? unitsPerPack : 24,
@@ -107,6 +111,15 @@ export function ProductForm({
   const [supplierSearch, setSupplierSearch] = useState("");
   const [showSupplierSection, setShowSupplierSection] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [showBarcodeModal, setShowBarcodeModal] = useState(false);
+
+  useBarcodeScanner({
+    enabled: !showBarcodeModal,
+    onScan: (code) => {
+      setForm((p) => ({ ...p, barcode: code }));
+      toast.success(`Code-barres capturé : ${code}`);
+    },
+  });
 
   useEffect(() => {
     setForm(buildInitialForm(editingProduct));
@@ -334,11 +347,13 @@ export function ProductForm({
       if (editingId) {
         formDataToSend.append("description", form.description);
         formDataToSend.append("reference", form.reference);
+        formDataToSend.append("barcode", form.barcode);
         formDataToSend.append("categoryId", String(form.categoryId));
       } else {
         if (form.description)
           formDataToSend.append("description", form.description);
         if (form.reference) formDataToSend.append("reference", form.reference);
+        if (form.barcode) formDataToSend.append("barcode", form.barcode);
         if (form.categoryId)
           formDataToSend.append("categoryId", String(form.categoryId));
         if (form.quantity)
@@ -632,6 +647,48 @@ export function ProductForm({
               placeholder="Ex: REF-001"
             />
           </div>
+
+          {/* Code-barres (optionnel) */}
+          <div>
+            <label className="mb-1 block text-sm font-medium text-gray-700">
+              Code-barres{" "}
+              <span className="text-xs font-normal text-slate-500">
+                (optionnel)
+              </span>
+            </label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={form.barcode}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, barcode: e.target.value }))
+                }
+                className="flex-1 rounded-xl border border-gray-300 px-4 py-3 font-mono text-sm outline-none focus:border-jokko"
+                placeholder="Scannez l'emballage ou saisissez le code"
+              />
+              <button
+                type="button"
+                onClick={() => setShowBarcodeModal(true)}
+                title="Scanner le code-barres avec la caméra"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-xs font-semibold text-jokko-deep transition hover:bg-emerald-100"
+              >
+                <ScanBarcode size={16} />
+                <span className="hidden sm:inline">Scanner</span>
+              </button>
+            </div>
+          </div>
+
+          {showBarcodeModal && (
+            <BarcodeScannerModal
+              title="Associer un code-barres"
+              subtitle="Scannez le code-barres imprimé sur le produit."
+              onScan={(code) => {
+                setForm((p) => ({ ...p, barcode: code }));
+                toast.success(`Code-barres associé : ${code}`);
+              }}
+              onClose={() => setShowBarcodeModal(false)}
+            />
+          )}
 
           {/* Catégorie */}
           <div>

@@ -4,20 +4,24 @@ import {
   Ban,
   History,
   Lock,
+  ScanBarcode,
   Search,
   ShoppingCart,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { BarcodeScannerModal } from "../components/BarcodeScannerModal";
 import { showModal } from "../components/upgradeModal";
 import { AddToCartModal } from "../features/sales/components/AddToCartModal";
 import { ProductCatalogCard } from "../features/sales/components/ProductCatalogCard";
 import { RecentSalesModal } from "../features/sales/components/RecentSalesModal";
 import { SalesCartPanel } from "../features/sales/components/SalesCartPanel";
 import { cartLineKey, type CartItem } from "../features/sales/types";
+import { useBarcodeScanner } from "../hooks/useBarcodeScanner";
 import {
   getCategories,
   getCurrentCash,
+  getProductByBarcode,
   getProducts,
   getSales,
 } from "../services/index";
@@ -29,6 +33,7 @@ import type {
   Product,
   Sale,
 } from "../types/index";
+import { findProductByBarcode, playScanBeep } from "../utils/barcode";
 import { formatMoney } from "../utils/format";
 import {
   computeUnitPrice,
@@ -55,6 +60,7 @@ export default function Sales() {
   const [recentSales, setRecentSales] = useState<Sale[]>([]);
   const [recentLoading, setRecentLoading] = useState(true);
   const [showRecentModal, setShowRecentModal] = useState(false);
+  const [showScannerModal, setShowScannerModal] = useState(false);
 
   const checkCash = async () => {
     try {
@@ -226,6 +232,57 @@ export default function Sales() {
     setModalProduct(null);
   };
 
+  const handleBarcodeScan = useCallback(
+    async (rawCode: string) => {
+      if (cashOpen === false) {
+        playScanBeep(false);
+        toast.error("La caisse est fermée.");
+        return;
+      }
+      if (isLimitReached) {
+        playScanBeep(false);
+        toast.error("Limite mensuelle de ventes atteinte.");
+        return;
+      }
+
+      let found = findProductByBarcode(products, rawCode);
+      if (!found) {
+        try {
+          found = await getProductByBarcode(rawCode);
+        } catch {
+          playScanBeep(false);
+          toast.error(`Code-barres "${rawCode}" introuvable dans vos produits.`);
+          return;
+        }
+      }
+
+      if (found.quantity <= 0) {
+        playScanBeep(false);
+        toast.error(`"${found.name}" est en rupture de stock.`);
+        return;
+      }
+
+      const defaultUnit: PackagingUnit = found.unitType || "PIECE";
+      const priced = computeUnitPrice(found, 1, defaultUnit);
+      playScanBeep(true);
+      handleConfirmAddToCart(found, defaultUnit, 1, priced.price);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [products, cart, cashOpen, isLimitReached],
+  );
+
+  useBarcodeScanner({
+    enabled:
+      !showScannerModal &&
+      !modalProduct &&
+      !showRecentModal &&
+      cashOpen === true &&
+      !isLimitReached,
+    onScan: (code) => {
+      void handleBarcodeScan(code);
+    },
+  });
+
   const removeFromCart = (productId: number, soldUnit: PackagingUnit) => {
     const key = cartLineKey(productId, soldUnit);
     setCart((prev) =>
@@ -374,7 +431,7 @@ export default function Sales() {
           />
           <input
             type="search"
-            placeholder="Rechercher un produit ou une référence..."
+            placeholder="Rechercher par nom, référence ou code-barres..."
             value={productSearch}
             onChange={(e) => setProductSearch(e.target.value)}
             className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 outline-none placeholder:text-slate-500 focus:border-jokko focus:ring-2 focus:ring-jokko/20"
@@ -382,6 +439,16 @@ export default function Sales() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowScannerModal(true)}
+            disabled={cashOpen === false || isLimitReached}
+            title="Scanner un produit avec la caméra (ou bippez directement avec une douchette USB)"
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 text-sm font-semibold text-jokko-deep transition-colors hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <ScanBarcode size={17} />
+            <span>Scanner</span>
+          </button>
           <select
             value={categoryFilter}
             onChange={(e) =>
@@ -505,6 +572,18 @@ export default function Sales() {
           loading={recentLoading}
           sales={recentSales}
           onClose={() => setShowRecentModal(false)}
+        />
+      )}
+
+      {showScannerModal && (
+        <BarcodeScannerModal
+          title="Scanner en caisse"
+          subtitle="Scannez un ou plusieurs articles pour les ajouter au panier."
+          continuous
+          onScan={(code) => {
+            void handleBarcodeScan(code);
+          }}
+          onClose={() => setShowScannerModal(false)}
         />
       )}
 

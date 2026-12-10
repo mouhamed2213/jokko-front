@@ -4,17 +4,20 @@ import {
   Minus,
   Pen,
   Plus,
+  ScanBarcode,
   Search,
   Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
+import { BarcodeScannerModal } from "../components/BarcodeScannerModal";
 import { showModal } from "../components/upgradeModal";
 import { HighlightedProductBanner } from "../features/products/components/HighlightedProductBanner";
 import { ProductForm } from "../features/products/components/ProductForm";
 import { StockMovementModal } from "../features/products/components/StockMovementModal";
 import type { ProductStockStatus } from "../features/products/api";
+import { useBarcodeScanner } from "../hooks/useBarcodeScanner";
 import {
   createCategory,
   deleteProduct,
@@ -71,6 +74,7 @@ export default function Products() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState("");
+  const [showScannerModal, setShowScannerModal] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<number | undefined>();
   const [loading, setLoading] = useState(true);
 
@@ -85,6 +89,15 @@ export default function Products() {
     product: Product;
     mode: "ENTRY" | "OUT";
   } | null>(null);
+
+  useBarcodeScanner({
+    enabled: !showForm && !showScannerModal && !stockModal,
+    onScan: (code) => {
+      setSearch(code);
+      setPage(1);
+      toast.success(`Recherche code-barres : ${code}`);
+    },
+  });
 
   const [searchParams, setSearchParams] = useSearchParams();
   const highlightId = searchParams.get("highlight");
@@ -300,7 +313,7 @@ export default function Products() {
           />
           <input
             type="search"
-            placeholder="Rechercher un produit ou une référence..."
+            placeholder="Rechercher par nom, référence ou code-barres..."
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -309,6 +322,15 @@ export default function Products() {
             className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 outline-none placeholder:text-slate-500 focus:border-jokko focus:ring-2 focus:ring-jokko/20"
           />
         </div>
+        <button
+          type="button"
+          onClick={() => setShowScannerModal(true)}
+          title="Scanner un produit par code-barres"
+          className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 text-sm font-semibold text-jokko-deep transition-colors hover:bg-emerald-100"
+        >
+          <ScanBarcode size={16} />
+          <span>Scanner</span>
+        </button>
 
         <div className="flex flex-wrap items-center gap-2">
           <select
@@ -716,6 +738,17 @@ export default function Products() {
               getProductById(Number(highlightId)).then(setHighlightedProduct);
             }
           }}
+        />
+      )}
+      {showScannerModal && (
+        <BarcodeScannerModal
+          title="Rechercher par code-barres"
+          subtitle="Scannez le code-barres pour retrouver le produit."
+          onScan={(code) => {
+            setSearch(code);
+            setPage(1);
+          }}
+          onClose={() => setShowScannerModal(false)}
         />
       )}
     </section>

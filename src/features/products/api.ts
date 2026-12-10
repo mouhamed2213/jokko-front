@@ -40,6 +40,9 @@ export const getProducts = async (params?: {
 export const getProductById = async (id: number): Promise<Product> =>
   (await api.get(`/products/${id}`)).data;
 
+export const getProductByBarcode = async (code: string): Promise<Product> =>
+  (await api.get(`/products/barcode/${encodeURIComponent(code.trim())}`)).data;
+
 export const createProduct = async (
   formData: FormData,
 ): Promise<{ message: string; product: Product }> => {
