@@ -27,11 +27,16 @@ import { useSubscription } from "../hooks/useSubscription";
 import { showModal } from "../components/upgradeModal";
 import { api } from "../services/api";
 import type { InvoiceTemplate } from "../types/invoiceBranding";
+import {
+  BUSINESS_TYPE_OPTIONS,
+  type ShopBusinessType,
+} from "../utils/businessTypes";
 
 type ShopInfo = {
   id: number;
   name: string;
   ownerName: string;
+  businessType?: ShopBusinessType;
   email: string;
   phone: string | null;
   address: string | null;
@@ -86,6 +91,7 @@ export default function Settings() {
   const [form, setForm] = useState({
     name: "",
     ownerName: "",
+    businessType: "GENERAL_STORE" as ShopBusinessType,
     phone: "",
     address: "",
     ninea: "",
@@ -152,6 +158,7 @@ export default function Settings() {
       setForm({
         name: res.data.name,
         ownerName: res.data.ownerName,
+        businessType: (res.data.businessType || "GENERAL_STORE") as ShopBusinessType,
         phone: res.data.phone || "",
         address: res.data.address || "",
         ninea: res.data.ninea || "",
@@ -186,6 +193,7 @@ export default function Settings() {
       setForm({
         name: res.data.shop.name,
         ownerName: res.data.shop.ownerName,
+        businessType: (res.data.shop.businessType || "GENERAL_STORE") as ShopBusinessType,
         phone: res.data.shop.phone || "",
         address: res.data.shop.address || "",
         ninea: res.data.shop.ninea || "",
@@ -489,6 +497,30 @@ export default function Settings() {
                   {formErrors.ownerName}
                 </p>
               )}
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-sm font-medium text-gray-700">
+                <Store size={14} className="inline mr-1.5 text-slate-600" />
+                Type de boutique
+              </label>
+              <select
+                value={form.businessType}
+                onChange={(e) =>
+                  setForm((p) => ({
+                    ...p,
+                    businessType: e.target.value as ShopBusinessType,
+                  }))
+                }
+                disabled={!isAdmin}
+                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-jokko disabled:bg-gray-50 disabled:text-gray-500"
+              >
+                {BUSINESS_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt.code} value={opt.code}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>

@@ -5,6 +5,10 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { registerShop } from "../services/index";
 import type { PlanCode } from "../types";
 import AuthShell from "../components/public/AuthShell";
+import {
+  BUSINESS_TYPE_OPTIONS,
+  type ShopBusinessType,
+} from "../utils/businessTypes";
 
 const SENEGAL_REGIONS = [
   "Dakar",
@@ -26,6 +30,7 @@ const SENEGAL_REGIONS = [
 const emptyForm = {
   shopName: "",
   ownerName: "",
+  businessType: "GENERAL_STORE" as ShopBusinessType,
   email: "",
   phone: "",
   address: "",
@@ -252,6 +257,29 @@ export default function Register() {
                   {errors.ownerName}
                 </p>
               )}
+            </div>
+
+            {/* Type de boutique */}
+            <div className="sm:col-span-2">
+              <label className="mb-2 block text-sm font-medium text-gray-700">
+                Type de boutique *
+              </label>
+              <select
+                className="w-full rounded-xl border border-gray-300 bg-paper px-4 py-3 outline-none transition focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15 cursor-pointer"
+                value={form.businessType}
+                onChange={(e) =>
+                  handleChange("businessType", e.target.value as ShopBusinessType)
+                }
+              >
+                {BUSINESS_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt.code} value={opt.code}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-xs text-slate-500">
+                Des catégories de produits adaptées à votre activité seront pré-configurées automatiquement.
+              </p>
             </div>
 
             {/* Email */}

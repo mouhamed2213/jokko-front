@@ -12,13 +12,18 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { extendTrialPeriod, getShopsWithPagination } from "../../services";
+import {
+  BUSINESS_TYPE_OPTIONS,
+  getBusinessTypeLabel,
+} from "../../utils/businessTypes";
 
 type ShopRow = {
   id: number;
   name: string;
   ownerName: string;
+  businessType?: string;
   email: string;
   phone: string;
   status: string;
@@ -83,12 +88,16 @@ const shopStatusLabel = (status: string) =>
           : status;
 
 export default function SuperAdminShops() {
+  const [searchParams] = useSearchParams();
   const [result, setResult] = useState<ShopsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [planFilter, setPlanFilter] = useState("");
+  const [businessTypeFilter, setBusinessTypeFilter] = useState(
+    () => searchParams.get("businessType") || "",
+  );
   const [page, setPage] = useState(1);
   const [renewalShop, setRenewalShop] = useState<ShopRow | null>(null);
   const [renewalDays, setRenewalDays] = useState(30);
@@ -103,7 +112,7 @@ export default function SuperAdminShops() {
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, statusFilter, planFilter]);
+  }, [debouncedSearch, statusFilter, planFilter, businessTypeFilter]);
 
   const fetchShops = useCallback(() => {
     setLoading(true);
@@ -113,10 +122,11 @@ export default function SuperAdminShops() {
       q: debouncedSearch || undefined,
       status: statusFilter || undefined,
       plan: planFilter || undefined,
+      businessType: businessTypeFilter || undefined,
     })
       .then(setResult)
       .finally(() => setLoading(false));
-  }, [page, debouncedSearch, statusFilter, planFilter]);
+  }, [page, debouncedSearch, statusFilter, planFilter, businessTypeFilter]);
 
   useEffect(() => {
     fetchShops();
@@ -166,7 +176,21 @@ export default function SuperAdminShops() {
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={businessTypeFilter}
+            onChange={(e) => setBusinessTypeFilter(e.target.value)}
+            aria-label="Filtrer par secteur"
+            className="h-11 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 sm:w-44 sm:flex-none"
+          >
+            <option value="">Tous les secteurs</option>
+            {BUSINESS_TYPE_OPTIONS.map((opt) => (
+              <option key={opt.code} value={opt.code}>
+                {opt.shortLabel}
+              </option>
+            ))}
+          </select>
+
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -242,9 +266,14 @@ export default function SuperAdminShops() {
                             <p className="truncate font-semibold text-slate-900">
                               {shop.name}
                             </p>
-                            <p className="truncate text-xs text-slate-600">
-                              {shop.ownerName}
-                            </p>
+                            <div className="mt-0.5 flex items-center gap-1.5">
+                              <p className="truncate text-xs text-slate-600">
+                                {shop.ownerName}
+                              </p>
+                              <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                                {getBusinessTypeLabel(shop.businessType, true)}
+                              </span>
+                            </div>
                           </div>
                         </div>
                       </td>
@@ -369,7 +398,10 @@ export default function SuperAdminShops() {
                       {shop.name}
                     </p>
                     <p className="truncate text-xs text-slate-600">
-                      {shop.ownerName}
+                      {shop.ownerName} ·{" "}
+                      <span className="font-medium text-slate-700">
+                        {getBusinessTypeLabel(shop.businessType, true)}
+                      </span>
                     </p>
                   </div>
                   <span

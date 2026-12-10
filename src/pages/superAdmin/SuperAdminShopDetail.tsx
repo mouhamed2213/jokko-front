@@ -32,12 +32,14 @@ import {
   purgeShopPermanently,
   restoreShop,
 } from "../../services";
+import { getBusinessTypeLabel } from "../../utils/businessTypes";
 
 type ShopDetail = {
   id: number;
   name: string;
   ownerId: number | null;
   ownerName: string;
+  businessType?: string;
   email: string;
   phone: string;
   address: string | null;
@@ -425,6 +427,8 @@ export default function SuperAdminShopDetail() {
             {shop.currentShop === "PRIMARY"
               ? "Boutique principale"
               : "Boutique secondaire"}
+            {" · "}
+            {getBusinessTypeLabel(shop.businessType)}
             {shop.primaryShop && ` · rattachée à ${shop.primaryShop.name}`}
           </p>
         </div>
@@ -563,6 +567,11 @@ export default function SuperAdminShopDetail() {
                   </button>
                 )}
               </div>
+              <InfoRow
+                icon={Store}
+                label="Secteur"
+                value={getBusinessTypeLabel(shop.businessType)}
+              />
               <InfoRow icon={Mail} label="Email" value={shop.email} />
               <InfoRow icon={Phone} label="Téléphone" value={shop.phone} />
               <InfoRow

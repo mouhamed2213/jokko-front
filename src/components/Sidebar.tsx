@@ -39,6 +39,10 @@ import {
 } from "../hooks/useSubscription";
 import type { FeatureCode, NewShopForm } from "../types";
 import { hasFeature, hasFeatures } from "../utils/subscription.checker";
+import {
+  BUSINESS_TYPE_OPTIONS,
+  type ShopBusinessType,
+} from "../utils/businessTypes";
 
 
 // ── Types ──────────────────────────────────────────────────
@@ -54,6 +58,7 @@ type ShopItem = {
 const emptyShopForm: NewShopForm = {
   shopName: "",
   ownerName: "",
+  businessType: "GENERAL_STORE",
   address: "",
   phone: "",
   email: "",
@@ -143,7 +148,7 @@ function AddShopModal({
   const [form, setForm] = useState<NewShopForm>(emptyShopForm);
   const [submitting, setSubmitting] = useState(false);
 
-  type ShopTextField = Exclude<keyof NewShopForm, "managerEnabled">;
+  type ShopTextField = Exclude<keyof NewShopForm, "managerEnabled" | "businessType">;
   const handleChange = (key: ShopTextField, value: string) => {
     setForm((p) => ({ ...p, [key]: value }));
   };
@@ -248,6 +253,28 @@ function AddShopModal({
               />
             </div>
           ))}
+
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-sm font-medium text-gray-700">
+              Type de boutique *
+            </label>
+            <select
+              value={form.businessType}
+              onChange={(e) =>
+                setForm((p) => ({
+                  ...p,
+                  businessType: e.target.value as ShopBusinessType,
+                }))
+              }
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
+            >
+              {BUSINESS_TYPE_OPTIONS.map((opt) => (
+                <option key={opt.code} value={opt.code}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <div className="sm:col-span-2 rounded-xl border border-slate-200 p-4">
             <label className="flex items-center gap-2 text-sm font-medium text-slate-800">

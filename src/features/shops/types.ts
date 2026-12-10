@@ -1,3 +1,5 @@
+import type { ShopBusinessType } from "../../utils/businessTypes";
+
 export type PlanCode = "FREE" | "BASIC" | "PRO" | "PREMIUM";
 
 export type FeatureCode =
@@ -48,6 +50,7 @@ export type Shop = {
   id: number;
   name: string;
   ownerName: string;
+  businessType?: ShopBusinessType;
   email: string;
   phone?: string | null;
   address?: string | null;
@@ -65,6 +68,7 @@ export type Shop = {
 export type NewShopForm = {
   shopName: string;
   ownerName: string;
+  businessType: ShopBusinessType;
   address: string;
   phone: string;
   email: string;

@@ -14,16 +14,19 @@ import {
   getSubscriptionOverviewStats,
   type SubscriptionOverviewStats,
 } from "../../services";
+import { getBusinessTypeLabel } from "../../utils/businessTypes";
 
 interface PlatformStats {
   totalShops: number;
   shopsByStatus: Record<string, number>;
+  shopsByBusinessType?: Record<string, number>;
   subscriptionsByStatus: Record<string, number>;
   subscriptionsByPlan: Record<string, number>;
   mrr: number;
   recentShops: {
     id: number;
     name: string;
+    businessType?: string;
     email: string;
     createdAt: string;
     status: string;
@@ -140,6 +143,11 @@ export default function SuperAdminDashboard() {
     subscriptionOverview?.recentSubscriptions ?? stats.recentSubscriptions;
   const planEntries = Object.entries(subscriptionsByPlan);
   const maxPlanCount = Math.max(...planEntries.map(([, c]) => c), 1);
+
+  const sectorEntries = Object.entries(stats.shopsByBusinessType ?? {}).sort(
+    ([, a], [, b]) => b - a,
+  );
+  const maxSectorCount = Math.max(...sectorEntries.map(([, c]) => c), 1);
 
   const todo = [
     {
@@ -299,8 +307,8 @@ export default function SuperAdminDashboard() {
         ))}
       </dl>
 
-      {/* Répartition + Nouvelles boutiques */}
-      <div className="grid gap-5 lg:grid-cols-[0.85fr_1.15fr]">
+      {/* Répartitions : Formules + Secteurs d'activité */}
+      <div className="grid gap-5 lg:grid-cols-2">
         <section className="rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="border-b border-slate-100 pb-3 text-sm font-semibold text-slate-900 sm:text-base">
             Répartition par formule
@@ -330,6 +338,59 @@ export default function SuperAdminDashboard() {
         </section>
 
         <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <h2 className="text-sm font-semibold text-slate-900 sm:text-base">
+              Répartition par secteur d'activité
+            </h2>
+            <span className="text-xs font-medium tabular-nums text-slate-500">
+              {totalShops} boutique(s)
+            </span>
+          </div>
+          {sectorEntries.length === 0 ? (
+            <p className="mt-4 text-sm text-slate-500">
+              Aucune donnée sectorielle disponible.
+            </p>
+          ) : (
+            <ul className="mt-4 space-y-3">
+              {sectorEntries.map(([code, count]) => {
+                const share =
+                  totalShops > 0 ? Math.round((count / totalShops) * 100) : 0;
+                return (
+                  <li key={code}>
+                    <Link
+                      to={`/admin/shops?businessType=${encodeURIComponent(code)}`}
+                      className="group block"
+                    >
+                      <div className="mb-1 flex items-center justify-between text-sm">
+                        <span className="truncate font-medium text-slate-800 group-hover:text-jokko-deep">
+                          {getBusinessTypeLabel(code)}
+                        </span>
+                        <span className="shrink-0 pl-2 font-semibold tabular-nums text-slate-900">
+                          {count}{" "}
+                          <span className="text-xs font-normal text-slate-500">
+                            ({share}%)
+                          </span>
+                        </span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div
+                          className="h-full rounded-full bg-jokko transition-all group-hover:bg-jokko-deep"
+                          style={{
+                            width: `${Math.max((count / maxSectorCount) * 100, count > 0 ? 4 : 0)}%`,
+                          }}
+                        />
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      {/* Nouvelles boutiques */}
+      <section className="rounded-xl border border-slate-200 bg-white p-5">
           <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h2 className="text-sm font-semibold text-slate-900 sm:text-base">
@@ -354,6 +415,7 @@ export default function SuperAdminDashboard() {
               <thead>
                 <tr className="border-b border-slate-200 text-xs font-semibold text-slate-600">
                   <th className="pb-2.5 pr-3">Boutique</th>
+                  <th className="pb-2.5 pr-3">Secteur</th>
                   <th className="pb-2.5 pr-3">E-mail</th>
                   <th className="pb-2.5 pr-3">Statut</th>
                   <th className="pb-2.5 text-right">Créée le</th>
@@ -369,6 +431,11 @@ export default function SuperAdminDashboard() {
                       >
                         {shop.name}
                       </Link>
+                    </td>
+                    <td className="py-2.5 pr-3">
+                      <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+                        {getBusinessTypeLabel(shop.businessType, true)}
+                      </span>
                     </td>
                     <td className="py-2.5 pr-3 text-slate-600">{shop.email}</td>
                     <td className="py-2.5 pr-3">
@@ -400,7 +467,7 @@ export default function SuperAdminDashboard() {
                     {shop.name}
                   </p>
                   <p className="truncate text-xs text-slate-600">
-                    {shop.email}
+                    {getBusinessTypeLabel(shop.businessType, true)} · {shop.email}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
@@ -416,8 +483,7 @@ export default function SuperAdminDashboard() {
               </Link>
             ))}
           </div>
-        </section>
-      </div>
+      </section>
 
       {/* Abonnements récents */}
       <section className="rounded-xl border border-slate-200 bg-white p-5">
