@@ -9,6 +9,7 @@ export * from "../features/clients/api";
 export * from "../features/dashboard/api";
 export * from "../features/products/api";
 export * from "../features/proformas/api";
+export * from "../features/purchase-orders/api";
 export * from "../features/sales/api";
 export * from "../features/shops/api";
 export * from "../features/stock/api";

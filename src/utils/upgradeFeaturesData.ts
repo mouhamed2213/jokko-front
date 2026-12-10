@@ -156,6 +156,21 @@ export const upgradeFeatures = {
     cta: "Passer au plan Pro",
     redirect: "/settings",
   },
+
+  // Purchase orders & batch stock replenishment (PURCHASE_ORDERS)
+  purchaseOrders: {
+    title: "Commandes fournisseurs & Réapprovisionnement groupé",
+    description:
+      "Préparez vos commandes fournisseurs en 1 clic depuis vos alertes de stock, envoyez-les sur WhatsApp et réceptionnez plusieurs produits en une seule facture avec dette unique.",
+    requiredPlan: "Pro • Signature",
+    benefits: [
+      "Bons de commande (CMD-2026-XXXX) envoyés sur WhatsApp ou imprimés en A4",
+      "Réception multi-produits en 1 clic avec mise à jour automatique des prix d'achat",
+      "Paiement comptant, mixte (Espèces/Wave/OM) ou 1 seule dette fournisseur",
+    ],
+    cta: "Passer au plan Pro",
+    redirect: "/settings",
+  },
 } as const;
 
 export type UpgradeFeature = keyof typeof upgradeFeatures;

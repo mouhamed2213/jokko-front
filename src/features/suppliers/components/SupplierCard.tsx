@@ -1,6 +1,7 @@
-import { AlertTriangle, ChevronDown, ChevronUp, CreditCard, Lightbulb } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronUp, CreditCard, Lightbulb, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { Link } from "react-router-dom";
 import { addSupplierDebt } from "../api";
 import type { Supplier, SupplierDebt } from "../../../types/index";
 import { formatMoney } from "../../../utils/format";
@@ -118,6 +119,12 @@ export function SupplierCard({
             </button>
           )}
 
+          <Link
+            to={`/stock/restock?supplierId=${s.id}`}
+            className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-jokko-deep hover:bg-emerald-100"
+          >
+            <ShoppingBag size={12} /> Réapprovisionner
+          </Link>
           <button
             onClick={() => onEdit(s)}
             className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50"

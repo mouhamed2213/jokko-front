@@ -111,7 +111,10 @@ const allLinks: NavLinkItem[] = [
     path: "/products",
     icon: Package,
     adminOnly: false,
-    children: [{ name: "Mouvements de stock", path: "/stock" }],
+    children: [
+      { name: "Mouvements de stock", path: "/stock" },
+      { name: "Réapprovisionnements", path: "/stock/restock" },
+    ],
   },
   { name: "Clients", path: "/clients", icon: Users, adminOnly: false },
   {

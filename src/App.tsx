@@ -33,6 +33,7 @@ const Products = lazy(() => import("./pages/Products"));
 const Clients = lazy(() => import("./pages/Clients"));
 const Suppliers = lazy(() => import("./pages/Suppliers"));
 const Stock = lazy(() => import("./pages/Stock"));
+const Restock = lazy(() => import("./pages/Restock"));
 const Sales = lazy(() => import("./pages/Sales"));
 const SalesHistory = lazy(() => import("./pages/SalesHistory"));
 const Invoices = lazy(() => import("./pages/Invoices"));
@@ -157,6 +158,7 @@ export default function App() {
               }
             />
             <Route path="/stock" element={<Stock />} />
+            <Route path="/stock/restock" element={<Restock />} />
             <Route path="/sales" element={<Sales />} />
             <Route path="/sales/history" element={<SalesHistory />} />
             <Route path="/invoices" element={<Invoices />} />

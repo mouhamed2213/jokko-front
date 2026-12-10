@@ -23,6 +23,8 @@ export const hasFeatures = (subscription: SubscriptionInfo) => {
     accounting: "ACCOUNTING",
     multiStore: "MULTI_STORE",
     apiAccess: "API_ACCESS",
+    proformaInvoices: "PROFORMA_INVOICES",
+    purchaseOrders: "PURCHASE_ORDERS",
    };
 
   if (!features) {
