@@ -1,29 +1,53 @@
-import { BarChart3 } from "lucide-react";
+import { BarChart3, MessageCircle } from "lucide-react";
+import { buildCashCloseWhatsAppUrl } from "../../../utils/cashCloseWhatsApp";
 import { formatMoney } from "../../../utils/format";
 import { METHOD_CONFIG, MethodIcon } from "../constants";
 
 interface ClosureSummaryCardProps {
   summary: any;
+  shopName?: string;
   onClose: () => void;
 }
 
 export function ClosureSummaryCard({
   summary,
+  shopName = "Ma Boutique",
   onClose,
 }: ClosureSummaryCardProps) {
+  const hasCounted =
+    summary.countedAmount !== undefined &&
+    summary.countedAmount !== null &&
+    summary.discrepancy !== undefined &&
+    summary.discrepancy !== null;
+  const discrepancy = Number(summary.discrepancy ?? 0);
+
+  const handleShareWhatsApp = () => {
+    const url = buildCashCloseWhatsAppUrl(summary, shopName);
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
   return (
     <div className="rounded-2xl bg-white shadow-sm overflow-hidden">
-      <div className="bg-jokko px-6 py-4 flex items-center justify-between">
+      <div className="bg-jokko px-5 py-4 flex flex-wrap items-center justify-between gap-2 sm:px-6">
         <h3 className="flex items-center gap-2 text-lg font-bold text-white">
           <BarChart3 size={20} /> Rapport de clôture
         </h3>
-        <button
-          type="button"
-          onClick={onClose}
-          className="text-white/70 hover:text-white text-2xl leading-none"
-        >
-          ×
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleShareWhatsApp}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
+          >
+            <MessageCircle size={14} /> Partager WhatsApp
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-white/70 hover:text-white text-2xl leading-none"
+          >
+            ×
+          </button>
+        </div>
       </div>
       <div className="p-6 space-y-5">
         <p className="text-sm text-gray-500">
@@ -73,6 +97,29 @@ export function ClosureSummaryCard({
             </div>
           ))}
         </div>
+        {hasCounted && (
+          <div
+            className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-sm ${
+              discrepancy === 0
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : discrepancy < 0
+                  ? "border-red-200 bg-red-50 text-red-800"
+                  : "border-amber-200 bg-amber-50 text-amber-900"
+            }`}
+          >
+            <span>
+              Montant réel compté :{" "}
+              <strong>{formatMoney(summary.countedAmount)}</strong>
+            </span>
+            <span className="font-bold">
+              {discrepancy === 0
+                ? "Caisse conforme (0 FCFA)"
+                : discrepancy < 0
+                  ? `Manque : ${formatMoney(discrepancy)}`
+                  : `Surplus : +${formatMoney(discrepancy)}`}
+            </span>
+          </div>
+        )}
         {summary.paymentMethodSummary?.length > 0 && (
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-3">

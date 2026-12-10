@@ -141,6 +141,21 @@ export const upgradeFeatures = {
     cta: "Passer au plan Pro",
     redirect: "/settings",
   },
+
+  // Automatic cash-close email report to owner (PRO / PREMIUM)
+  cashCloseEmailReport: {
+    title: "Rapport e-mail automatique de clôture",
+    description:
+      "Recevez automatiquement par e-mail le bilan complet de chaque clôture de caisse (Espèces, Wave, Orange Money, écarts et alertes stock) dès le forfait Pro.",
+    requiredPlan: "Pro • Signature",
+    benefits: [
+      "Contrôle de votre caisse à distance chaque soir",
+      "Alerte immédiate en cas d'écart de caisse",
+      "Ventilation Espèces / Wave / Orange Money + ruptures de stock",
+    ],
+    cta: "Passer au plan Pro",
+    redirect: "/settings",
+  },
 } as const;
 
 export type UpgradeFeature = keyof typeof upgradeFeatures;

@@ -24,6 +24,7 @@ import {
 } from "../features/shops/components/SubscriptionPlanCard";
 import { useAuth } from "../contexts/AuthContext";
 import { useSubscription } from "../hooks/useSubscription";
+import { showModal } from "../components/upgradeModal";
 import { api } from "../services/api";
 import type { InvoiceTemplate } from "../types/invoiceBranding";
 
@@ -60,7 +61,7 @@ type ShopInfo = {
 type SettingsTab = "shop" | "invoices" | "privacy";
 
 export default function Settings() {
-  const { isAdmin, updateUser } = useAuth();
+  const { user, isAdmin, updateUser } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab") as SettingsTab | null;
   const activeTab: SettingsTab =
@@ -89,7 +90,9 @@ export default function Settings() {
     address: "",
     ninea: "",
     rccm: "",
+    cashCloseEmailEnabled: true,
   });
+  const [cashCloseUpgradeOpen, setCashCloseUpgradeOpen] = useState(false);
   const [formErrors, setFormErrors] = useState<
     Partial<Record<keyof typeof form, string>>
   >({});
@@ -153,6 +156,7 @@ export default function Settings() {
         address: res.data.address || "",
         ninea: res.data.ninea || "",
         rccm: res.data.rccm || "",
+        cashCloseEmailEnabled: res.data.cashCloseEmailEnabled ?? true,
       });
       setLogoPreview(res.data.logoUrl || "");
       if (res.data.logoUrl) {
@@ -186,6 +190,7 @@ export default function Settings() {
         address: res.data.shop.address || "",
         ninea: res.data.shop.ninea || "",
         rccm: res.data.shop.rccm || "",
+        cashCloseEmailEnabled: res.data.shop.cashCloseEmailEnabled ?? true,
       });
       localStorage.setItem("shopName", res.data.shop.name);
       updateUser({ shopName: res.data.shop.name });
@@ -597,6 +602,44 @@ export default function Settings() {
           </div>
 
           {isAdmin && (
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">
+                    Rapport automatique de clôture de caisse par e-mail
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    Recevez automatiquement par e-mail le bilan complet (Espèces, Wave, Orange Money, écarts et alertes stock) à chaque fermeture de caisse.
+                  </p>
+                </div>
+                {(shop?.effectivePlanCode || user?.plan) === "PRO" ||
+                (shop?.effectivePlanCode || user?.plan) === "PREMIUM" ? (
+                  <input
+                    type="checkbox"
+                    checked={form.cashCloseEmailEnabled}
+                    onChange={(e) =>
+                      setForm((p) => ({
+                        ...p,
+                        cashCloseEmailEnabled: e.target.checked,
+                      }))
+                    }
+                    className="mt-1 h-5 w-5 accent-jokko cursor-pointer"
+                    aria-label="Activer le rapport e-mail de clôture de caisse"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setCashCloseUpgradeOpen(true)}
+                    className="shrink-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+                  >
+                    Plan Pro
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {isAdmin && (
             <button
               type="submit"
               disabled={saving}
@@ -608,6 +651,12 @@ export default function Settings() {
           )}
         </form>
       </div>
+      {cashCloseUpgradeOpen &&
+        showModal(
+          cashCloseUpgradeOpen,
+          () => setCashCloseUpgradeOpen(false),
+          "cashCloseEmailReport",
+        )}
         </>
       )}
 

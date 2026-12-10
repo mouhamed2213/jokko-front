@@ -3,12 +3,14 @@ import {
   ChevronUp,
   Download,
   Lock,
+  MessageCircle,
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { showModal } from "../../../components/upgradeModal";
 import type { CashRegister, CashTransaction } from "../../../types/index";
+import { buildCashCloseWhatsAppUrl } from "../../../utils/cashCloseWhatsApp";
 import { exportCashReportPDF } from "../../../utils/exportPDF";
 import { formatMoney } from "../../../utils/format";
 import { getMethodBreakdown, METHOD_CONFIG, MethodIcon } from "../constants";
@@ -92,6 +94,68 @@ export function CashHistorySection({
                     >
                       {session.status === "OPEN" ? "En cours" : "Clôturée"}
                     </span>
+                    {session.status === "CLOSED" &&
+                      session.discrepancy !== undefined &&
+                      session.discrepancy !== null && (
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                            session.discrepancy === 0
+                              ? "bg-emerald-50 text-emerald-700"
+                              : session.discrepancy < 0
+                                ? "bg-red-100 text-red-700"
+                                : "bg-amber-100 text-amber-800"
+                          }`}
+                        >
+                          {session.discrepancy === 0
+                            ? "Écart 0 F"
+                            : session.discrepancy < 0
+                              ? `Manque ${formatMoney(session.discrepancy)}`
+                              : `Surplus +${formatMoney(session.discrepancy)}`}
+                        </span>
+                      )}
+                    {session.status === "CLOSED" && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const breakdown = session.transactions?.length
+                            ? getMethodBreakdown(session.transactions).map(
+                                (m) => ({
+                                  method: m.method,
+                                  label: m.config.name,
+                                  totalIn: m.totalIn,
+                                  totalOut: m.totalOut,
+                                  net: m.net,
+                                }),
+                              )
+                            : [];
+                          const url = buildCashCloseWhatsAppUrl(
+                            {
+                              openedAt: session.openedAt,
+                              closedAt: session.closedAt,
+                              openingAmount: session.openingAmount,
+                              totalIn: session.totalIn,
+                              totalOut: session.totalOut,
+                              closingAmount:
+                                session.closingAmount ??
+                                session.openingAmount +
+                                  session.totalIn -
+                                  session.totalOut,
+                              countedAmount: session.countedAmount,
+                              discrepancy: session.discrepancy,
+                              note: session.note,
+                              paymentMethodSummary: breakdown,
+                            },
+                            user?.shopName || "Ma Boutique",
+                          );
+                          window.open(url, "_blank", "noopener,noreferrer");
+                        }}
+                        title="Partager ce résumé de clôture sur WhatsApp"
+                        className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                      >
+                        <MessageCircle size={12} /> WhatsApp
+                      </button>
+                    )}
                   </div>
                   <p className="text-xs text-slate-600 mt-0.5">
                     Ouvert{" "}

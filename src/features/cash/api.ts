@@ -17,8 +17,10 @@ export const openCash = async (data: {
   note?: string;
 }) => (await api.post("/cash/open", data)).data;
 
-export const closeCash = async (id: number, data?: { note?: string }) =>
-  (await api.patch(`/cash/${id}/close`, data || {})).data;
+export const closeCash = async (
+  id: number,
+  data?: { note?: string; countedAmount?: number | null },
+) => (await api.patch(`/cash/${id}/close`, data || {})).data;
 
 export const addCashTransaction = async (data: {
   type: "IN" | "OUT";

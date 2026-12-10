@@ -14,6 +14,8 @@ export type CashRegister = {
   userId?: number | null;
   openingAmount: number;
   closingAmount?: number | null;
+  countedAmount?: number | null;
+  discrepancy?: number | null;
   totalIn: number;
   totalOut: number;
   currentBalance?: number;

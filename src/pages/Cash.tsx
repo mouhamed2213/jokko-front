@@ -49,6 +49,9 @@ export default function Cash() {
   const [openAmount, setOpenAmount] = useState("");
   const [openNote, setOpenNote] = useState("");
   const [showOpenForm, setShowOpenForm] = useState(false);
+  const [showCloseModal, setShowCloseModal] = useState(false);
+  const [closeCountedAmount, setCloseCountedAmount] = useState("");
+  const [closeNote, setCloseNote] = useState("");
   const [showTxForm, setShowTxForm] = useState(false);
   const [txType, setTxType] = useState<"IN" | "OUT">("IN");
   const [txAmount, setTxAmount] = useState("");
@@ -104,17 +107,44 @@ export default function Cash() {
     }
   };
 
-  const handleCloseCash = async () => {
+  const handleCloseCash = () => {
     if (!cashState.cashRegister) return;
-    if (!confirm("Fermer la caisse ? Un rapport de clôture sera généré."))
+    setCloseCountedAmount("");
+    setCloseNote("");
+    setShowCloseModal(true);
+  };
+
+  const handleConfirmCloseCash = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cashState.cashRegister) return;
+    const trimmedCounted = closeCountedAmount.trim();
+    const countedValue =
+      trimmedCounted !== "" ? Number(trimmedCounted) : undefined;
+    if (
+      countedValue !== undefined &&
+      (!Number.isFinite(countedValue) || countedValue < 0)
+    ) {
+      toast.error("Montant compté invalide");
       return;
+    }
+
+    setSubmitting(true);
     try {
-      const res = await closeCash(cashState.cashRegister.id);
+      const res = await closeCash(cashState.cashRegister.id, {
+        note: closeNote.trim() || undefined,
+        countedAmount: countedValue,
+      });
       toast.success("Caisse fermée");
+      setShowCloseModal(false);
+      setCloseCountedAmount("");
+      setCloseNote("");
       if (res.summary) setClosureSummary(res.summary);
       await fetchData();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur");
+    } catch (error: unknown) {
+      const apiErr = error as { response?: { data?: { message?: string } } };
+      toast.error(apiErr?.response?.data?.message || "Erreur");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -189,6 +219,7 @@ export default function Cash() {
       {closureSummary && (
         <ClosureSummaryCard
           summary={closureSummary}
+          shopName={user.shopName || "Ma Boutique"}
           onClose={() => setClosureSummary(null)}
         />
       )}
@@ -571,6 +602,104 @@ export default function Cash() {
         onOpenUpgradeModal={() => setIsUpgradeModalOpen(true)}
         onCloseUpgradeModal={() => setIsUpgradeModalOpen(false)}
       />
+
+      {/* Modale de clôture avec contrôle d'écart anti-vol */}
+      {showCloseModal && cr && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-4">
+          <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white shadow-xl">
+            <div className="border-b px-5 py-4">
+              <h3 className="text-lg font-bold text-slate-900">
+                Clôturer la caisse
+              </h3>
+              <p className="text-xs text-slate-500">
+                Vérifiez le montant physique dans le tiroir avant de confirmer.
+              </p>
+            </div>
+            <form
+              onSubmit={handleConfirmCloseCash}
+              className="space-y-4 p-5"
+            >
+              <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
+                <span className="text-xs font-medium text-slate-600">
+                  Solde théorique en caisse
+                </span>
+                <span className="text-lg font-bold tabular-nums text-slate-900">
+                  {formatMoney(cr.currentBalance ?? 0)}
+                </span>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Montant réel compté en caisse (FCFA · optionnel)
+                </label>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={closeCountedAmount}
+                  onChange={(e) => setCloseCountedAmount(e.target.value)}
+                  placeholder={`Ex: ${Math.round(cr.currentBalance ?? 0)}`}
+                  className="h-11 w-full rounded-xl border border-slate-300 px-3.5 text-sm font-semibold tabular-nums outline-none focus:border-jokko"
+                />
+                {closeCountedAmount.trim() !== "" &&
+                  Number.isFinite(Number(closeCountedAmount)) && (
+                    <p
+                      className={`mt-1.5 text-xs font-semibold ${
+                        Number(closeCountedAmount) - (cr.currentBalance ?? 0) ===
+                        0
+                          ? "text-emerald-700"
+                          : Number(closeCountedAmount) -
+                                (cr.currentBalance ?? 0) <
+                              0
+                            ? "text-red-600"
+                            : "text-amber-700"
+                      }`}
+                    >
+                      {Number(closeCountedAmount) - (cr.currentBalance ?? 0) ===
+                      0
+                        ? "✓ Caisse conforme (0 FCFA d'écart)"
+                        : Number(closeCountedAmount) -
+                              (cr.currentBalance ?? 0) <
+                            0
+                          ? `⚠ Manque détecté : ${formatMoney(Number(closeCountedAmount) - (cr.currentBalance ?? 0))}`
+                          : `Surplus détecté : +${formatMoney(Number(closeCountedAmount) - (cr.currentBalance ?? 0))}`}
+                    </p>
+                  )}
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Note de clôture (optionnel)
+                </label>
+                <input
+                  type="text"
+                  value={closeNote}
+                  onChange={(e) => setCloseNote(e.target.value)}
+                  placeholder="Ex: Ras, monnaie laissée pour demain..."
+                  className="h-11 w-full rounded-xl border border-slate-300 px-3.5 text-sm outline-none focus:border-jokko"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2.5 border-t pt-4">
+                <button
+                  type="button"
+                  onClick={() => setShowCloseModal(false)}
+                  className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+                >
+                  {submitting ? "Clôture..." : "Confirmer la clôture"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
