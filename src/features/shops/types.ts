@@ -1,4 +1,5 @@
 import type { ShopBusinessType } from "../../utils/businessTypes";
+import type { UemoaCountryCode } from "../../utils/uemoaCountries";
 
 export type PlanCode = "FREE" | "BASIC" | "PRO" | "PREMIUM";
 
@@ -50,6 +51,7 @@ export type Shop = {
   id: number;
   name: string;
   ownerName: string;
+  countryCode?: UemoaCountryCode;
   businessType?: ShopBusinessType;
   email: string;
   phone?: string | null;
@@ -68,6 +70,7 @@ export type Shop = {
 export type NewShopForm = {
   shopName: string;
   ownerName: string;
+  countryCode?: UemoaCountryCode;
   businessType: ShopBusinessType;
   address: string;
   phone: string;

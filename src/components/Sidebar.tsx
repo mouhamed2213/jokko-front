@@ -43,6 +43,12 @@ import {
   BUSINESS_TYPE_OPTIONS,
   type ShopBusinessType,
 } from "../utils/businessTypes";
+import {
+  DEFAULT_COUNTRY_CODE,
+  UEMOA_COUNTRIES,
+  type UemoaCountryCode,
+} from "../utils/uemoaCountries";
+import { PhoneInput } from "./PhoneInput";
 
 
 // ── Types ──────────────────────────────────────────────────
@@ -58,6 +64,7 @@ type ShopItem = {
 const emptyShopForm: NewShopForm = {
   shopName: "",
   ownerName: "",
+  countryCode: DEFAULT_COUNTRY_CODE,
   businessType: "GENERAL_STORE",
   address: "",
   phone: "",
@@ -148,7 +155,10 @@ function AddShopModal({
   const [form, setForm] = useState<NewShopForm>(emptyShopForm);
   const [submitting, setSubmitting] = useState(false);
 
-  type ShopTextField = Exclude<keyof NewShopForm, "managerEnabled" | "businessType">;
+  type ShopTextField = Exclude<
+    keyof NewShopForm,
+    "managerEnabled" | "businessType" | "countryCode"
+  >;
   const handleChange = (key: ShopTextField, value: string) => {
     setForm((p) => ({ ...p, [key]: value }));
   };
@@ -242,19 +252,52 @@ function AddShopModal({
               <label className="mb-1 block text-sm font-medium text-gray-700">
                 {label}
               </label>
-              <input
-                type={type}
-                inputMode={type === "tel" ? "tel" : undefined}
-                required={key === "email"}
-                value={form[key]}
-                onChange={(e) => handleChange(key, e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
-                placeholder={placeholder}
-              />
+              {key === "phone" ? (
+                <PhoneInput
+                  size="sm"
+                  value={form.phone}
+                  countryCode={form.countryCode ?? DEFAULT_COUNTRY_CODE}
+                  onCountryChange={(nextCode) =>
+                    setForm((p) => ({ ...p, countryCode: nextCode }))
+                  }
+                  onChange={(val) => handleChange("phone", val)}
+                />
+              ) : (
+                <input
+                  type={type}
+                  required={key === "email"}
+                  value={form[key]}
+                  onChange={(e) => handleChange(key, e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
+                  placeholder={placeholder}
+                />
+              )}
             </div>
           ))}
 
-          <div className="sm:col-span-2">
+          <div>
+            <label className="mb-1 block text-sm font-medium text-gray-700">
+              Pays *
+            </label>
+            <select
+              value={form.countryCode ?? DEFAULT_COUNTRY_CODE}
+              onChange={(e) =>
+                setForm((p) => ({
+                  ...p,
+                  countryCode: e.target.value as UemoaCountryCode,
+                }))
+              }
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
+            >
+              {UEMOA_COUNTRIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.flag} {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">
               Type de boutique *
             </label>

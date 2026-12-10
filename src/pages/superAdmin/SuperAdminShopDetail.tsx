@@ -33,12 +33,14 @@ import {
   restoreShop,
 } from "../../services";
 import { getBusinessTypeLabel } from "../../utils/businessTypes";
+import { getCountryConfig } from "../../utils/uemoaCountries";
 
 type ShopDetail = {
   id: number;
   name: string;
   ownerId: number | null;
   ownerName: string;
+  countryCode?: string;
   businessType?: string;
   email: string;
   phone: string;
@@ -428,6 +430,9 @@ export default function SuperAdminShopDetail() {
               ? "Boutique principale"
               : "Boutique secondaire"}
             {" · "}
+            {getCountryConfig(shop.countryCode).flag}{" "}
+            {getCountryConfig(shop.countryCode).name}
+            {" · "}
             {getBusinessTypeLabel(shop.businessType)}
             {shop.primaryShop && ` · rattachée à ${shop.primaryShop.name}`}
           </p>
@@ -567,6 +572,11 @@ export default function SuperAdminShopDetail() {
                   </button>
                 )}
               </div>
+              <InfoRow
+                icon={MapPin}
+                label="Pays"
+                value={`${getCountryConfig(shop.countryCode).flag} ${getCountryConfig(shop.countryCode).name}`}
+              />
               <InfoRow
                 icon={Store}
                 label="Secteur"

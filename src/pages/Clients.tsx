@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
 import { showModal } from "../components/upgradeModal";
+import { PhoneInput } from "../components/PhoneInput";
 import {
   api,
   createClient,
@@ -395,15 +396,22 @@ export default function Clients() {
                 <label className="mb-1 block text-sm font-medium text-gray-700">
                   {label}
                 </label>
-                <input
-                  type={type}
-                  value={form[key as keyof typeof form]}
-                  onChange={(e) =>
-                    setForm((p) => ({ ...p, [key]: e.target.value }))
-                  }
-                  className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
-                  placeholder={placeholder}
-                />
+                {key === "phone" ? (
+                  <PhoneInput
+                    value={form.phone}
+                    onChange={(val) => setForm((p) => ({ ...p, phone: val }))}
+                  />
+                ) : (
+                  <input
+                    type={type}
+                    value={form[key as keyof typeof form]}
+                    onChange={(e) =>
+                      setForm((p) => ({ ...p, [key]: e.target.value }))
+                    }
+                    className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
+                    placeholder={placeholder}
+                  />
+                )}
               </div>
             ))}
             <div className="flex gap-3 sm:col-span-2">

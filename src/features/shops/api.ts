@@ -31,6 +31,7 @@ export const createNewShop = async (shopData: NewShopForm) => {
   const payload = {
     shopName: shopData.shopName,
     ownerName: shopData.ownerName,
+    countryCode: shopData.countryCode,
     businessType: shopData.businessType,
     address: shopData.address,
     phone: shopData.phone,

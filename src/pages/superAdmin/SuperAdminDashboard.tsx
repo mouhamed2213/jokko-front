@@ -15,17 +15,20 @@ import {
   type SubscriptionOverviewStats,
 } from "../../services";
 import { getBusinessTypeLabel } from "../../utils/businessTypes";
+import { getCountryConfig } from "../../utils/uemoaCountries";
 
 interface PlatformStats {
   totalShops: number;
   shopsByStatus: Record<string, number>;
   shopsByBusinessType?: Record<string, number>;
+  shopsByCountry?: Record<string, number>;
   subscriptionsByStatus: Record<string, number>;
   subscriptionsByPlan: Record<string, number>;
   mrr: number;
   recentShops: {
     id: number;
     name: string;
+    countryCode?: string;
     businessType?: string;
     email: string;
     createdAt: string;
@@ -148,6 +151,11 @@ export default function SuperAdminDashboard() {
     ([, a], [, b]) => b - a,
   );
   const maxSectorCount = Math.max(...sectorEntries.map(([, c]) => c), 1);
+
+  const countryEntries = Object.entries(stats.shopsByCountry ?? {}).sort(
+    ([, a], [, b]) => b - a,
+  );
+  const maxCountryCount = Math.max(...countryEntries.map(([, c]) => c), 1);
 
   const todo = [
     {
@@ -307,8 +315,8 @@ export default function SuperAdminDashboard() {
         ))}
       </dl>
 
-      {/* Répartitions : Formules + Secteurs d'activité */}
-      <div className="grid gap-5 lg:grid-cols-2">
+      {/* Répartitions : Formules + Pays + Secteurs d'activité */}
+      <div className="grid gap-5 lg:grid-cols-3">
         <section className="rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="border-b border-slate-100 pb-3 text-sm font-semibold text-slate-900 sm:text-base">
             Répartition par formule
@@ -335,6 +343,58 @@ export default function SuperAdminDashboard() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <h2 className="text-sm font-semibold text-slate-900 sm:text-base">
+              Inscriptions par pays
+            </h2>
+            <span className="text-xs font-medium tabular-nums text-slate-500">
+              {countryEntries.length} pays
+            </span>
+          </div>
+          {countryEntries.length === 0 ? (
+            <p className="mt-4 text-sm text-slate-500">
+              Aucune donnée géographique disponible.
+            </p>
+          ) : (
+            <ul className="mt-4 space-y-3">
+              {countryEntries.map(([code, count]) => {
+                const country = getCountryConfig(code);
+                const share =
+                  totalShops > 0 ? Math.round((count / totalShops) * 100) : 0;
+                return (
+                  <li key={code}>
+                    <Link
+                      to={`/admin/shops?countryCode=${encodeURIComponent(code)}`}
+                      className="group block"
+                    >
+                      <div className="mb-1 flex items-center justify-between text-sm">
+                        <span className="truncate font-medium text-slate-800 group-hover:text-jokko-deep">
+                          {country.flag} {country.name}
+                        </span>
+                        <span className="shrink-0 pl-2 font-semibold tabular-nums text-slate-900">
+                          {count}{" "}
+                          <span className="text-xs font-normal text-slate-500">
+                            ({share}%)
+                          </span>
+                        </span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div
+                          className="h-full rounded-full bg-ink/80 transition-all group-hover:bg-jokko-deep"
+                          style={{
+                            width: `${Math.max((count / maxCountryCount) * 100, count > 0 ? 4 : 0)}%`,
+                          }}
+                        />
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </section>
 
         <section className="rounded-xl border border-slate-200 bg-white p-5">
@@ -415,6 +475,7 @@ export default function SuperAdminDashboard() {
               <thead>
                 <tr className="border-b border-slate-200 text-xs font-semibold text-slate-600">
                   <th className="pb-2.5 pr-3">Boutique</th>
+                  <th className="pb-2.5 pr-3">Pays</th>
                   <th className="pb-2.5 pr-3">Secteur</th>
                   <th className="pb-2.5 pr-3">E-mail</th>
                   <th className="pb-2.5 pr-3">Statut</th>
@@ -431,6 +492,10 @@ export default function SuperAdminDashboard() {
                       >
                         {shop.name}
                       </Link>
+                    </td>
+                    <td className="py-2.5 pr-3 whitespace-nowrap text-xs font-medium text-slate-700">
+                      {getCountryConfig(shop.countryCode).flag}{" "}
+                      {getCountryConfig(shop.countryCode).name}
                     </td>
                     <td className="py-2.5 pr-3">
                       <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">

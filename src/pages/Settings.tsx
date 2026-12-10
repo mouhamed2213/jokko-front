@@ -25,17 +25,24 @@ import {
 import { useAuth } from "../contexts/AuthContext";
 import { useSubscription } from "../hooks/useSubscription";
 import { showModal } from "../components/upgradeModal";
+import { PhoneInput } from "../components/PhoneInput";
 import { api } from "../services/api";
 import type { InvoiceTemplate } from "../types/invoiceBranding";
 import {
   BUSINESS_TYPE_OPTIONS,
   type ShopBusinessType,
 } from "../utils/businessTypes";
+import {
+  DEFAULT_COUNTRY_CODE,
+  UEMOA_COUNTRIES,
+  type UemoaCountryCode,
+} from "../utils/uemoaCountries";
 
 type ShopInfo = {
   id: number;
   name: string;
   ownerName: string;
+  countryCode?: UemoaCountryCode;
   businessType?: ShopBusinessType;
   email: string;
   phone: string | null;
@@ -91,6 +98,7 @@ export default function Settings() {
   const [form, setForm] = useState({
     name: "",
     ownerName: "",
+    countryCode: DEFAULT_COUNTRY_CODE as UemoaCountryCode,
     businessType: "GENERAL_STORE" as ShopBusinessType,
     phone: "",
     address: "",
@@ -158,6 +166,7 @@ export default function Settings() {
       setForm({
         name: res.data.name,
         ownerName: res.data.ownerName,
+        countryCode: (res.data.countryCode || DEFAULT_COUNTRY_CODE) as UemoaCountryCode,
         businessType: (res.data.businessType || "GENERAL_STORE") as ShopBusinessType,
         phone: res.data.phone || "",
         address: res.data.address || "",
@@ -193,6 +202,7 @@ export default function Settings() {
       setForm({
         name: res.data.shop.name,
         ownerName: res.data.shop.ownerName,
+        countryCode: (res.data.shop.countryCode || DEFAULT_COUNTRY_CODE) as UemoaCountryCode,
         businessType: (res.data.shop.businessType || "GENERAL_STORE") as ShopBusinessType,
         phone: res.data.shop.phone || "",
         address: res.data.shop.address || "",
@@ -499,7 +509,31 @@ export default function Settings() {
               )}
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700">
+                <MapPin size={14} className="inline mr-1.5 text-slate-600" />
+                Pays
+              </label>
+              <select
+                value={form.countryCode}
+                onChange={(e) =>
+                  setForm((p) => ({
+                    ...p,
+                    countryCode: e.target.value as UemoaCountryCode,
+                  }))
+                }
+                disabled={!isAdmin}
+                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-jokko disabled:bg-gray-50 disabled:text-gray-500"
+              >
+                {UEMOA_COUNTRIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.flag} {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">
                 <Store size={14} className="inline mr-1.5 text-slate-600" />
                 Type de boutique
@@ -526,20 +560,13 @@ export default function Settings() {
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">
                 <Phone size={14} className="inline mr-1.5 text-slate-600" />
-                Téléphone (format international) *
+                Téléphone *
               </label>
-              <input
-                type="tel" inputMode="tel"
-                maxLength={22}
+              <PhoneInput
                 value={form.phone}
-                onChange={(e) => updateField("phone", e.target.value)}
+                onChange={(val) => updateField("phone", val)}
                 disabled={!isAdmin}
-                className={`w-full rounded-xl border px-4 py-3 text-sm outline-none disabled:bg-gray-50 disabled:text-gray-500 ${
-                  formErrors.phone
-                    ? "border-red-400 focus:border-red-500"
-                    : "border-gray-300 focus:border-jokko"
-                }`}
-                placeholder="Ex: +221 77 123 45 67"
+                error={Boolean(formErrors.phone)}
               />
               {formErrors.phone && (
                 <p className="mt-1 text-xs text-red-600">{formErrors.phone}</p>
@@ -574,7 +601,7 @@ export default function Settings() {
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">
                 <FileBadge2 size={14} className="inline mr-1.5 text-slate-600" />
-                NINEA (affiché sur vos factures)
+                NINEA / IFU / NIF (affiché sur vos factures)
               </label>
               <input
                 type="text"

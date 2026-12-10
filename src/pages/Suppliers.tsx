@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import ConsolidatedSuppliersTab from "../components/ConsolidatedSuppliersTab";
 import SupplierAnalyticsTab from "../components/SupplierAnalyticsTab";
 import { showModal } from "../components/upgradeModal";
+import { PhoneInput } from "../components/PhoneInput";
 import { SupplierCard } from "../features/suppliers/components/SupplierCard";
 import { SupplierDebtPaymentCard } from "../features/suppliers/components/SupplierDebtPaymentCard";
 import { SupplierHistoryModal } from "../features/suppliers/components/SupplierHistoryModal";
@@ -403,15 +404,24 @@ export default function Suppliers() {
                     <label className="mb-1 block text-sm font-medium text-gray-700">
                       {label}
                     </label>
-                    <input
-                      type="text"
-                      value={form[key as keyof typeof form]}
-                      onChange={(e) =>
-                        setForm((p) => ({ ...p, [key]: e.target.value }))
-                      }
-                      className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
-                      placeholder={placeholder}
-                    />
+                    {key === "phone" ? (
+                      <PhoneInput
+                        value={form.phone}
+                        onChange={(val) =>
+                          setForm((p) => ({ ...p, phone: val }))
+                        }
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        value={form[key as keyof typeof form]}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, [key]: e.target.value }))
+                        }
+                        className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-jokko"
+                        placeholder={placeholder}
+                      />
+                    )}
                   </div>
                 ))}
                 <div className="flex gap-3 sm:col-span-2">

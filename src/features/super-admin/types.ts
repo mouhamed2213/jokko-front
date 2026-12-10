@@ -4,12 +4,14 @@ export type PlatformStats = {
   totalShops: number;
   shopsByStatus: Record<string, number>;
   shopsByBusinessType?: Record<string, number>;
+  shopsByCountry?: Record<string, number>;
   subscriptionsByStatus: Record<string, number>;
   subscriptionsByPlan: Record<string, number>;
   mrr: number;
   recentShops: Array<{
     id: number;
     name: string;
+    countryCode?: string;
     businessType?: string;
     email: string;
     createdAt: string;
@@ -39,6 +41,7 @@ export type ShopDetailResponse = {
     id: number;
     name: string;
     ownerName: string;
+    countryCode?: string;
     businessType?: string;
     email: string;
     phone: string;

@@ -5,27 +5,20 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { registerShop } from "../services/index";
 import type { PlanCode } from "../types";
 import AuthShell from "../components/public/AuthShell";
+import { PhoneInput } from "../components/PhoneInput";
 import {
   BUSINESS_TYPE_OPTIONS,
   type ShopBusinessType,
 } from "../utils/businessTypes";
-
-const SENEGAL_REGIONS = [
-  "Dakar",
-  "Thiès",
-  "Diourbel",
-  "Fatick",
-  "Kaffrine",
-  "Kaolack",
-  "Kédougou",
-  "Kolda",
-  "Louga",
-  "Matam",
-  "Saint-Louis",
-  "Sédhiou",
-  "Tambacounda",
-  "Ziguinchor",
-];
+import {
+  DEFAULT_COUNTRY_CODE,
+  formatInternationalPhone,
+  getCountryConfig,
+  parseInternationalPhone,
+  UEMOA_COUNTRIES,
+  validatePhoneForCountry,
+  type UemoaCountryCode,
+} from "../utils/uemoaCountries";
 
 const emptyForm = {
   shopName: "",
@@ -52,6 +45,8 @@ interface FormErrors {
 export default function Register() {
   const navigate = useNavigate();
   const [form, setForm] = useState(emptyForm);
+  const [countryCode, setCountryCode] =
+    useState<UemoaCountryCode>(DEFAULT_COUNTRY_CODE);
   const [loading, setLoading] = useState(false);
   const [queryParams] = useSearchParams();
   const [selectedPlan, setSelectedPlan] = useState<PlanCode>("FREE");
@@ -89,14 +84,10 @@ export default function Register() {
       localErrors.email = "Format d'email invalide";
     }
 
-    // Validation Téléphone Sénégalais (70, 75, 76, 77, 78 suivi de 7 chiffres)
-    // On retire d'abord les espaces éventuels pour la validation
-    const cleanPhone = form.phone.replace(/\s+/g, "");
-    const phoneRegex = /^(70|75|76|77|78|33)\d{7}$/;
-    if (!form.phone) {
-      localErrors.phone = "Le numéro de téléphone est obligatoire";
-    } else if (!phoneRegex.test(cleanPhone)) {
-      localErrors.phone = "Numéro invalide (Ex: 77 123 45 67)";
+    // Validation Téléphone (format adapté au pays UEMOA sélectionné)
+    const phoneCheck = validatePhoneForCountry(countryCode, form.phone);
+    if (!phoneCheck.valid) {
+      localErrors.phone = phoneCheck.message;
     }
 
     // Validation Mot de passe
@@ -170,16 +161,27 @@ export default function Register() {
 
     setLoading(true);
     try {
-      // Nettoyage final du numéro avant envoi au backend
+      const selectedCountry = getCountryConfig(countryCode);
+      const regionTrimmed = form.address.trim();
+      const formattedAddress =
+        countryCode === "OTHER"
+          ? regionTrimmed
+          : regionTrimmed
+            ? `${regionTrimmed}, ${selectedCountry.name}`
+            : selectedCountry.name;
+
+      // Nettoyage final avant envoi au backend
       const cleanForm = {
         ...form,
-        phone: form.phone.replace(/\s+/g, ""),
+        phone: form.phone.trim(),
+        address: formattedAddress,
       };
 
       // Suppression de la clé confirmPassword pour correspondre au DTO backend attendu
       const { confirmPassword, ...payloadData } = cleanForm;
       const payload = {
         ...payloadData,
+        countryCode,
         planType: selectedPlan,
         acceptedTerms: true,
       };
@@ -310,16 +312,15 @@ export default function Register() {
               <label className="mb-2 block text-sm font-medium text-gray-700">
                 Téléphone *
               </label>
-              <input
-                type="tel" inputMode="tel"
-                placeholder="77 000 00 00"
-                className={`w-full rounded-xl border px-4 py-3 outline-none transition focus:ring-2 ${
-                  errors.phone
-                    ? "border-red-400 focus:border-red-500 focus:ring-red-100"
-                    : "border-gray-300 focus:border-jokko/100 focus:ring-jokko/15"
-                }`}
+              <PhoneInput
                 value={form.phone}
-                onChange={(e) => handleChange("phone", e.target.value)}
+                countryCode={countryCode}
+                onCountryChange={(nextCode) => {
+                  setCountryCode(nextCode);
+                  if (form.address) handleChange("address", "");
+                }}
+                onChange={(val) => handleChange("phone", val)}
+                error={Boolean(errors.phone)}
               />
               {errors.phone && (
                 <p className="mt-1 text-xs font-medium text-red-500">
@@ -328,23 +329,62 @@ export default function Register() {
               )}
             </div>
 
-            {/* Régions Sénégal — Select Dropdown */}
-            <div className="sm:col-span-2">
+            {/* Pays */}
+            <div>
               <label className="mb-2 block text-sm font-medium text-gray-700">
-                Région (Sénégal)
+                Pays *
               </label>
               <select
-                className="w-full rounded-xl border border-gray-300 bg-paper px-4 py-3 outline-none transition focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15 appearance-none cursor-pointer"
-                value={form.address}
-                onChange={(e) => handleChange("address", e.target.value)}
+                className="w-full rounded-xl border border-gray-300 bg-paper px-4 py-3 outline-none transition focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15 cursor-pointer"
+                value={countryCode}
+                onChange={(e) => {
+                  const next = e.target.value as UemoaCountryCode;
+                  setCountryCode(next);
+                  handleChange("address", "");
+                  if (form.phone.trim()) {
+                    const parsed = parseInternationalPhone(form.phone, countryCode);
+                    handleChange(
+                      "phone",
+                      formatInternationalPhone(next, parsed.nationalNumber),
+                    );
+                  }
+                }}
               >
-                <option value="">Sélectionnez votre région</option>
-                {SENEGAL_REGIONS.map((region) => (
-                  <option key={region} value={region}>
-                    {region}
+                {UEMOA_COUNTRIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.flag} {c.name}
                   </option>
                 ))}
               </select>
+            </div>
+
+            {/* Région / Ville selon le pays */}
+            <div>
+              <label className="mb-2 block text-sm font-medium text-gray-700">
+                Région / Ville
+              </label>
+              {getCountryConfig(countryCode).regions.length > 0 ? (
+                <select
+                  className="w-full rounded-xl border border-gray-300 bg-paper px-4 py-3 outline-none transition focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15 cursor-pointer"
+                  value={form.address}
+                  onChange={(e) => handleChange("address", e.target.value)}
+                >
+                  <option value="">Sélectionnez votre région</option>
+                  {getCountryConfig(countryCode).regions.map((region) => (
+                    <option key={region} value={region}>
+                      {region}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="text"
+                  placeholder="Ex: Douala, Cameroun"
+                  className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none transition focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15"
+                  value={form.address}
+                  onChange={(e) => handleChange("address", e.target.value)}
+                />
+              )}
             </div>
 
             {/* Mot de passe admin */}

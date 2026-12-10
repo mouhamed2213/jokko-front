@@ -85,6 +85,7 @@ export const getShopsWithPagination = async (params?: {
   status?: string;
   plan?: string;
   businessType?: string;
+  countryCode?: string;
 }) => (await adminApi.get("/super-admin/shops", { params })).data;
 
 export const getShopDetail = async (id: number) =>

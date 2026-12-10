@@ -18,11 +18,16 @@ import {
   BUSINESS_TYPE_OPTIONS,
   getBusinessTypeLabel,
 } from "../../utils/businessTypes";
+import {
+  getCountryConfig,
+  UEMOA_COUNTRIES,
+} from "../../utils/uemoaCountries";
 
 type ShopRow = {
   id: number;
   name: string;
   ownerName: string;
+  countryCode?: string;
   businessType?: string;
   email: string;
   phone: string;
@@ -98,6 +103,9 @@ export default function SuperAdminShops() {
   const [businessTypeFilter, setBusinessTypeFilter] = useState(
     () => searchParams.get("businessType") || "",
   );
+  const [countryFilter, setCountryFilter] = useState(
+    () => searchParams.get("countryCode") || "",
+  );
   const [page, setPage] = useState(1);
   const [renewalShop, setRenewalShop] = useState<ShopRow | null>(null);
   const [renewalDays, setRenewalDays] = useState(30);
@@ -112,7 +120,7 @@ export default function SuperAdminShops() {
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, statusFilter, planFilter, businessTypeFilter]);
+  }, [debouncedSearch, statusFilter, planFilter, businessTypeFilter, countryFilter]);
 
   const fetchShops = useCallback(() => {
     setLoading(true);
@@ -123,10 +131,11 @@ export default function SuperAdminShops() {
       status: statusFilter || undefined,
       plan: planFilter || undefined,
       businessType: businessTypeFilter || undefined,
+      countryCode: countryFilter || undefined,
     })
       .then(setResult)
       .finally(() => setLoading(false));
-  }, [page, debouncedSearch, statusFilter, planFilter, businessTypeFilter]);
+  }, [page, debouncedSearch, statusFilter, planFilter, businessTypeFilter, countryFilter]);
 
   useEffect(() => {
     fetchShops();
@@ -177,6 +186,20 @@ export default function SuperAdminShops() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={countryFilter}
+            onChange={(e) => setCountryFilter(e.target.value)}
+            aria-label="Filtrer par pays"
+            className="h-11 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 sm:w-40 sm:flex-none"
+          >
+            <option value="">Tous les pays</option>
+            {UEMOA_COUNTRIES.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.flag} {c.name}
+              </option>
+            ))}
+          </select>
+
           <select
             value={businessTypeFilter}
             onChange={(e) => setBusinessTypeFilter(e.target.value)}
@@ -266,10 +289,16 @@ export default function SuperAdminShops() {
                             <p className="truncate font-semibold text-slate-900">
                               {shop.name}
                             </p>
-                            <div className="mt-0.5 flex items-center gap-1.5">
+                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                               <p className="truncate text-xs text-slate-600">
                                 {shop.ownerName}
                               </p>
+                              <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
+                                {getCountryConfig(shop.countryCode).flag}{" "}
+                                {getCountryConfig(shop.countryCode).code === "OTHER"
+                                  ? "Autre"
+                                  : getCountryConfig(shop.countryCode).code}
+                              </span>
                               <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
                                 {getBusinessTypeLabel(shop.businessType, true)}
                               </span>
@@ -399,6 +428,7 @@ export default function SuperAdminShops() {
                     </p>
                     <p className="truncate text-xs text-slate-600">
                       {shop.ownerName} ·{" "}
+                      <span>{getCountryConfig(shop.countryCode).flag}</span>{" "}
                       <span className="font-medium text-slate-700">
                         {getBusinessTypeLabel(shop.businessType, true)}
                       </span>
