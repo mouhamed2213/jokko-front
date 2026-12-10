@@ -44,8 +44,9 @@ export const helpModules: HelpModule[] = [
     highlights: [
       "Ouverture avec un fond de caisse (montant de départ) et une note optionnelle.",
       "Encaissements et décaissements manuels, classés par moyen de paiement (Espèces, Wave, Orange Money, Free Money, Virement, Autre).",
-      "Fermeture de caisse avec génération automatique d'un rapport : total encaissé, décaissé et répartition par moyen de paiement.",
-      "Historique journalier des sessions passées, avec consultation détaillée et export PDF réservés aux abonnements payants.",
+      "Fermeture de caisse avec comptage physique des espèces, calcul automatique de l'écart et partage WhatsApp en 1 clic.",
+      "Rapport e-mail automatique envoyé au propriétaire à chaque clôture de caisse dès le forfait Pro (activable dans les Paramètres).",
+      "Historique journalier des sessions passées, avec consultation détaillée et export PDF.",
     ],
   },
   {
@@ -57,7 +58,8 @@ export const helpModules: HelpModule[] = [
     highlights: [
       "Jusqu'à trois niveaux de prix par article (détail, demi-gros, gros), appliqués automatiquement selon la quantité vendue.",
       "Ajout d'une photo par produit pour une identification visuelle rapide, surtout utile avec un grand catalogue.",
-      "Classement par catégories personnalisées.",
+      "Association d'un code-barres via la caméra du smartphone ou une douchette USB/Bluetooth pour retrouver et vendre chaque article en 1 seconde.",
+      "Classement par catégories personnalisées (pré-configurées automatiquement selon votre secteur d'activité à l'inscription).",
       "Lien optionnel à un fournisseur dès l'ajout du stock initial, avec création automatique d'une dette si l'achat est partiellement ou totalement à crédit.",
       "Le nombre maximum de produits dépend de votre abonnement ; une alerte apparaît en approchant la limite.",
     ],
@@ -70,7 +72,8 @@ export const helpModules: HelpModule[] = [
     icon: Users,
     highlights: [
       "Suivi du total acheté, du total payé et du reste à payer, par client.",
-      "Recherche rapide par nom ou numéro de téléphone.",
+      "Relance des créances impayées en 1 clic sur WhatsApp avec message pré-rempli et suivi de la date de dernière relance.",
+      "Recherche rapide par nom ou numéro de téléphone (format international UEMOA).",
       "Export Excel de la liste des clients, réservé aux abonnements payants.",
       "Le nombre de clients pouvant être enregistrés dépend de votre abonnement.",
     ],
@@ -79,11 +82,12 @@ export const helpModules: HelpModule[] = [
     id: "fournisseurs",
     title: "Fournisseurs",
     shortDescription: "Suivez vos dettes fournisseurs et réglez-les directement depuis la caisse.",
-    description: "Cette fonctionnalité, réservée aux abonnements Pro et Premium, centralise vos fournisseurs et les dettes liées à vos approvisionnements, avec un paiement qui se répercute automatiquement sur votre caisse.",
+    description: "Centralisez vos fournisseurs (jusqu'à 5 en Gratuit et illimités dès Starter), vos commandes de réapprovisionnement et les dettes liées à vos achats.",
     icon: Truck,
     highlights: [
       "Enregistrement d'une dette fournisseur avec montant total et acompte déjà versé.",
-      "Paiement total ou partiel d'une dette existante, décaissé automatiquement de la caisse si elle est ouverte.",
+      "Paiement total ou partiel d'une dette existante (Espèces, Wave, Orange Money ou mixte), décaissé automatiquement de la caisse si elle est ouverte.",
+      "Bons de commande fournisseurs WhatsApp/A4 et réception groupée multi-produits avec dette unique (dès le forfait Pro).",
       "Vue d'ensemble du montant total dû à l'ensemble de vos fournisseurs.",
     ],
   },
@@ -94,8 +98,8 @@ export const helpModules: HelpModule[] = [
     description: "Chaque mouvement de marchandise — entrée, sortie ou vente — est enregistré, pour que la quantité affichée pour chaque produit corresponde toujours à la réalité de votre boutique.",
     icon: Boxes,
     highlights: [
-      "Entrée de stock avec possibilité de lier un fournisseur et de créer une dette si l'approvisionnement est à crédit.",
-      "Sortie de stock avec motif (casse, perte, retour client...) pour ne jamais perdre la trace d'un écart d'inventaire.",
+      "Onglet Réapprovisionnements : liste automatique des produits sous le seuil d'alerte, imprimable en A4 avec cases à cocher (tous forfaits), et commandes groupées WhatsApp / réception multi-produits dès le forfait Pro.",
+      "Entrée et sortie de stock par scan code-barres (caméra ou douchette), avec motif et traçabilité complète.",
       "Historique complet des mouvements, avec export Excel réservé aux abonnements payants.",
     ],
   },
@@ -106,6 +110,7 @@ export const helpModules: HelpModule[] = [
     description: "Le point de vente permet de constituer un panier multi-produits et d'enregistrer une vente rapidement, avec suggestion automatique du tarif adapté à la quantité choisie.",
     icon: ShoppingCart,
     highlights: [
+      "Ajout ultra-rapide au panier par scan de code-barres (caméra smartphone ou douchette USB/Bluetooth) ou recherche instantanée.",
       "Suggestion automatique du tarif détail, demi-gros ou gros selon la quantité, sans calcul manuel.",
       "Vente à un client déjà enregistré ou à un client passager, en saisissant simplement son nom.",
       "Paiement total ou partiel à la vente, avec possibilité d'ajouter un paiement complémentaire plus tard.",
@@ -121,8 +126,9 @@ export const helpModules: HelpModule[] = [
     icon: FileText,
     highlights: [
       "Filtrage par statut (payée, partielle, non réglée) et par période.",
-      "Encaissement d'un paiement directement depuis une facture, avec mise à jour automatique de la caisse.",
-      "Impression au format ticket thermique (80mm) pour tous les plans, ou au format A4 professionnel pour les abonnements payants.",
+      "Sous-onglet Factures Proforma / Devis (forfaits Pro & Signature) : création sans impacter le stock, partage PDF A4 sur WhatsApp et conversion en vente en 1 clic.",
+      "Encaissement d'un paiement (simple ou mixte) et relance des impayés sur WhatsApp directement depuis la liste des factures.",
+      "Impression au format ticket thermique (58mm / 80mm) ou au format A4 professionnel personnalisable (4 modèles, logo, NINEA/IFU/NIF, cachet).",
     ],
   },
   {
@@ -144,8 +150,9 @@ export const helpModules: HelpModule[] = [
     icon: Settings,
     highlights: [
       "Logo de la boutique, visible dans le menu latéral et sur vos factures.",
-      "Nom de la boutique, propriétaire, téléphone et adresse — modifiables uniquement par un administrateur.",
-      "Affichage du plan actuel, de ses limites, et du nombre de jours restants en cas de période d'essai.",
+      "Identité de la boutique : secteur d'activité, pays (zone UEMOA), téléphone international, NINEA / IFU / NIF, RCCM et logo.",
+      "Activation/désactivation du rapport automatique de clôture de caisse par e-mail (forfaits Pro & Signature).",
+      "Installation directe en application (PWA) depuis la barre latérale ou votre navigateur mobile/PC.",
     ],
   },
 ];

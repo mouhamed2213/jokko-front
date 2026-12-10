@@ -40,11 +40,11 @@ const PLANS_INFO = [
     color: "slate",
     features: [
       "1 utilisateur · 1 boutique",
-      "Jusqu'à 20 produits",
-      "Jusqu'à 10 ventes / mois",
-      "Clients illimités",
-      "Jusqu'à 2 fournisseurs",
-      "Caisse, alertes stock & exports PDF / Excel",
+      "Jusqu'à 20 produits · 10 ventes / mois",
+      "Scan code-barres (téléphone & douchette)",
+      "Clients illimités & relance créances WhatsApp (1 clic)",
+      "Jusqu'à 5 fournisseurs & liste réappro. A4 à cocher",
+      "Caisse physique, alertes stock & exports PDF / Excel",
     ],
   },
   {
@@ -58,7 +58,7 @@ const PLANS_INFO = [
       "Produits illimités",
       "Ventes illimitées",
       "Clients illimités",
-      "Jusqu'à 5 fournisseurs",
+      "Fournisseurs illimités",
     ],
   },
   {
@@ -68,11 +68,12 @@ const PLANS_INFO = [
     color: "blue",
     features: [
       "Tout le forfait Starter, plus :",
-      "Jusqu'à 5 utilisateurs",
-      "Jusqu'à 2 boutiques",
-      "Fournisseurs illimités",
-      "Analytics & rapports avancés",
+      "Jusqu'à 5 utilisateurs · 2 boutiques",
       "Performance & classement fournisseurs",
+      "Factures Proforma / Devis (conversion en vente 1 clic)",
+      "Commandes fournisseurs WhatsApp & réapprovisionnement groupé",
+      "Rapport e-mail automatique de clôture de caisse",
+      "Analytics & rapports avancés",
     ],
   },
   {

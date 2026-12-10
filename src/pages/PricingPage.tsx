@@ -21,6 +21,14 @@ const comparisonRows = [
     values: ["1 utilisateur", "Jusqu'à 3", "Jusqu'à 5", "Illimités"],
   },
   {
+    label: "Scan code-barres (caméra & douchette)",
+    values: [true, true, true, true],
+  },
+  {
+    label: "Relance créances WhatsApp & liste réappro. A4",
+    values: [true, true, true, true],
+  },
+  {
     label: "Factures A4 marque blanche (4 modèles)",
     values: [false, true, true, true],
   },
@@ -29,8 +37,20 @@ const comparisonRows = [
     values: [false, false, true, true],
   },
   {
-    label: "Gestion fournisseurs & dettes",
+    label: "Factures Proforma / Devis (conversion 1 clic)",
     values: [false, false, true, true],
+  },
+  {
+    label: "Commandes fournisseurs & réapprovisionnement groupé",
+    values: [false, false, true, true],
+  },
+  {
+    label: "Rapport e-mail automatique de clôture de caisse",
+    values: [false, false, true, true],
+  },
+  {
+    label: "Fournisseurs & suivi des dettes",
+    values: ["Jusqu'à 5", "Illimités", "Illimités", "Illimités"],
   },
   {
     label: "Rapports avancés & vue multi-boutiques",
