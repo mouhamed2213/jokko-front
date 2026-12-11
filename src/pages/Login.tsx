@@ -78,7 +78,7 @@ export default function Login() {
 
   return (
     <AuthShell>
-      <div className="w-full max-w-md rounded-3xl border border-ink/10 bg-white p-6 shadow-xl shadow-ink/[0.06] sm:p-9">
+      <div className="w-full max-w-md rounded-3xl border border-ink/10 bg-[#FCFBF8] p-6 shadow-md shadow-ink/[0.04] sm:p-9">
         <div className="mb-8 flex flex-col items-center text-center">
           <h1 className="text-3xl font-extrabold tracking-tight text-ink">Connexion</h1>
           <p className="mt-2 text-sm text-gray-500">Connectez-vous à votre espace de gestion</p>

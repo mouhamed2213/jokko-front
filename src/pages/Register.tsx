@@ -200,7 +200,7 @@ export default function Register() {
 
   return (
     <AuthShell>
-      <div className="w-full max-w-2xl rounded-3xl border border-ink/10 bg-white p-6 shadow-xl shadow-ink/[0.06] sm:p-10">
+      <div className="w-full max-w-2xl rounded-3xl border border-ink/10 bg-[#FCFBF8] p-6 shadow-md shadow-ink/[0.04] sm:p-10">
         <div className="mb-8 flex flex-col items-center text-center">
           <h1 className="text-2xl font-bold text-ink sm:text-3xl">
             Créer votre compte
@@ -220,7 +220,7 @@ export default function Register() {
               <input
                 type="text"
                 placeholder="Ex: Boutique Sandaga"
-                className={`w-full rounded-xl border px-4 py-3 outline-none transition focus:ring-2 ${
+                className={`w-full rounded-xl border bg-white px-4 py-3 outline-none transition focus:ring-2 ${
                   errors.shopName
                     ? "border-red-400 focus:border-red-500 focus:ring-red-100"
                     : "border-gray-300 focus:border-jokko/100 focus:ring-jokko/15"
@@ -243,7 +243,7 @@ export default function Register() {
               <input
                 type="text"
                 placeholder="Prénom Nom"
-                className={`w-full rounded-xl border px-4 py-3 outline-none transition focus:ring-2 ${
+                className={`w-full rounded-xl border bg-white px-4 py-3 outline-none transition focus:ring-2 ${
                   errors.ownerName
                     ? "border-red-400 focus:border-red-500 focus:ring-red-100"
                     : "border-gray-300 focus:border-jokko/100 focus:ring-jokko/15"
@@ -271,7 +271,7 @@ export default function Register() {
                 }
               >
                 {BUSINESS_TYPE_OPTIONS.map((opt) => (
-                  <option key={opt.code} value={opt.code}>
+                  <option key={opt.code} value={opt.code} className="bg-white text-ink">
                     {opt.label}
                   </option>
                 ))}
@@ -348,7 +348,7 @@ export default function Register() {
                 }}
               >
                 {UEMOA_COUNTRIES.map((c) => (
-                  <option key={c.code} value={c.code}>
+                  <option key={c.code} value={c.code} className="bg-white text-ink">
                     {c.flag} {c.name}
                   </option>
                 ))}
@@ -362,13 +362,13 @@ export default function Register() {
               </label>
               {getCountryConfig(countryCode).regions.length > 0 ? (
                 <select
-                  className="w-full rounded-xl border border-gray-300 bg-paper px-4 py-3 outline-none transition focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15 cursor-pointer"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 outline-none transition focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15 cursor-pointer"
                   value={form.address}
                   onChange={(e) => handleChange("address", e.target.value)}
                 >
-                  <option value="">Sélectionnez votre région</option>
+                  <option value="" className="bg-white text-ink">Sélectionnez votre région</option>
                   {getCountryConfig(countryCode).regions.map((region) => (
-                    <option key={region} value={region}>
+                    <option key={region} value={region} className="bg-white text-ink">
                       {region}
                     </option>
                   ))}
@@ -377,7 +377,7 @@ export default function Register() {
                 <input
                   type="text"
                   placeholder="Ex: Douala, Cameroun"
-                  className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none transition focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 outline-none transition focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15"
                   value={form.address}
                   onChange={(e) => handleChange("address", e.target.value)}
                 />
