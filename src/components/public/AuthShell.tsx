@@ -12,7 +12,7 @@ const benefits = [
 /** Pages d'authentification : panneau de marque (≥ lg) + zone de formulaire. */
 export default function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="grid min-h-[calc(100vh-4.5rem)] lg:grid-cols-[0.9fr_1.1fr]">
+    <div className="grid min-h-[calc(100vh-4.5rem)] lg:grid-cols-[0.78fr_1.22fr]">
       <Photo src={images.hero} tone="green" className="hidden text-white lg:block">
         <svg aria-hidden viewBox="0 0 200 200" className="pointer-events-none overflow-visible absolute -bottom-20 -right-24 h-[36rem] w-[36rem] text-white/10">
           <path d="M120 10V120A70 70 0 0 1 50 190H40" fill="none" stroke="currentColor" strokeWidth="46" strokeLinecap="round" />
@@ -33,7 +33,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </Photo>
-      <div className="flex items-center justify-center bg-cream px-4 py-10 sm:px-8">{children}</div>
+      <div className="flex items-center justify-center bg-cream px-4 py-8 sm:px-8 lg:px-10 lg:py-12">{children}</div>
     </div>
   );
 }

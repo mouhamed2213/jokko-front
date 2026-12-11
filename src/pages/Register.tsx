@@ -1,5 +1,5 @@
 import { Eye, EyeOff } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import toast from "react-hot-toast";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { registerShop } from "../services/index";
@@ -49,7 +49,15 @@ export default function Register() {
     useState<UemoaCountryCode>(DEFAULT_COUNTRY_CODE);
   const [loading, setLoading] = useState(false);
   const [queryParams] = useSearchParams();
-  const [selectedPlan, setSelectedPlan] = useState<PlanCode>("FREE");
+  const planParam = queryParams.get("plan");
+  const selectedPlan: PlanCode =
+    planParam === "starter"
+      ? "BASIC"
+      : planParam === "pro"
+        ? "PRO"
+        : planParam === "premium"
+          ? "PREMIUM"
+          : "FREE";
 
   // États de contrôle pour l'affichage des mots de passe
   const [showPassword, setShowPassword] = useState(false);
@@ -117,31 +125,6 @@ export default function Register() {
     return Object.keys(localErrors).length === 0;
   };
 
-  const planMapper = (selectedPlan: any) => {
-    switch (selectedPlan) {
-      case "free":
-        setSelectedPlan("FREE");
-        break;
-      case "starter":
-        setSelectedPlan("BASIC");
-        break;
-      case "pro":
-        setSelectedPlan("PRO");
-        break;
-      case "premium":
-        setSelectedPlan("PREMIUM");
-        break;
-      default:
-        setSelectedPlan("FREE");
-    }
-  };
-
-  useEffect(() => {
-    // if (localStorage.getItem("token"))
-    //   navigate("/dashboard", { replace: true });
-    planMapper(queryParams.get("plan"));
-  }, [queryParams]);
-
   const handleChange = (key: keyof typeof emptyForm, value: string) => {
     setForm((p) => ({ ...p, [key]: value }));
     // On efface l'erreur du champ dès que l'utilisateur modifie sa valeur
@@ -178,7 +161,8 @@ export default function Register() {
       };
 
       // Suppression de la clé confirmPassword pour correspondre au DTO backend attendu
-      const { confirmPassword, ...payloadData } = cleanForm;
+      const { confirmPassword: _confirmPassword, ...payloadData } = cleanForm;
+      void _confirmPassword;
       const payload = {
         ...payloadData,
         countryCode,
@@ -194,8 +178,21 @@ export default function Register() {
         navigate("/login", { replace: true });
       }
 
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Une erreur est survenue");
+    } catch (error: unknown) {
+      const message =
+        typeof error === "object" &&
+        error !== null &&
+        "response" in error &&
+        typeof error.response === "object" &&
+        error.response !== null &&
+        "data" in error.response &&
+        typeof error.response.data === "object" &&
+        error.response.data !== null &&
+        "message" in error.response.data &&
+        typeof error.response.data.message === "string"
+          ? error.response.data.message
+          : "Une erreur est survenue";
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -203,9 +200,9 @@ export default function Register() {
 
   return (
     <AuthShell>
-      <div className="w-full max-w-lg rounded-3xl bg-paper p-8 shadow-lg">
+      <div className="w-full max-w-2xl rounded-3xl border border-ink/10 bg-white p-6 shadow-xl shadow-ink/[0.06] sm:p-10">
         <div className="mb-8 flex flex-col items-center text-center">
-          <h1 className="text-3xl font-bold text-ink">
+          <h1 className="text-2xl font-bold text-ink sm:text-3xl">
             Créer votre compte
           </h1>
           <p className="mt-2 text-sm text-gray-500">
@@ -213,8 +210,8 @@ export default function Register() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+          <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
             {/* Nom de la boutique */}
             <div>
               <label className="mb-2 block text-sm font-medium text-gray-700">
@@ -267,7 +264,7 @@ export default function Register() {
                 Type de boutique *
               </label>
               <select
-                className="w-full rounded-xl border border-gray-300 bg-paper px-4 py-3 outline-none transition focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15 cursor-pointer"
+                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 outline-none transition focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15 cursor-pointer"
                 value={form.businessType}
                 onChange={(e) =>
                   handleChange("businessType", e.target.value as ShopBusinessType)
@@ -291,8 +288,8 @@ export default function Register() {
               </label>
               <input
                 type="email"
-                placeholder="admin@boutique.com"
-                className={`w-full rounded-xl border px-4 py-3 outline-none transition focus:ring-2 ${
+                placeholder="contact@maboutique.com"
+                className={`w-full rounded-xl border bg-white px-4 py-3 outline-none transition focus:ring-2 ${
                   errors.email
                     ? "border-red-400 focus:border-red-500 focus:ring-red-100"
                     : "border-gray-300 focus:border-jokko/100 focus:ring-jokko/15"
@@ -335,7 +332,7 @@ export default function Register() {
                 Pays *
               </label>
               <select
-                className="w-full rounded-xl border border-gray-300 bg-paper px-4 py-3 outline-none transition focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15 cursor-pointer"
+                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 outline-none transition focus:border-jokko/100 focus:ring-2 focus:ring-jokko/15 cursor-pointer"
                 value={countryCode}
                 onChange={(e) => {
                   const next = e.target.value as UemoaCountryCode;
@@ -388,15 +385,15 @@ export default function Register() {
             </div>
 
             {/* Mot de passe admin */}
-            <div className="sm:col-span-2">
+            <div>
               <label className="mb-2 block text-sm font-medium text-gray-700">
-                Mot de passe admin *
+                Mot de passe *
               </label>
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
-                  className={`w-full rounded-xl border pl-4 pr-11 py-3 outline-none transition focus:ring-2 ${
+                  className={`w-full rounded-xl border bg-white pl-4 pr-11 py-3 outline-none transition focus:ring-2 ${
                     errors.adminPassword
                       ? "border-red-400 focus:border-red-500 focus:ring-red-100"
                       : "border-gray-300 focus:border-jokko/100 focus:ring-jokko/15"
@@ -422,7 +419,7 @@ export default function Register() {
             </div>
 
             {/* Confirmation Mot de passe */}
-            <div className="sm:col-span-2">
+            <div>
               <label className="mb-2 block text-sm font-medium text-gray-700">
                 Confirmer le mot de passe *
               </label>
@@ -430,7 +427,7 @@ export default function Register() {
                 <input
                   type={showConfirmPassword ? "text" : "password"}
                   placeholder="••••••••"
-                  className={`w-full rounded-xl border pl-4 pr-11 py-3 outline-none transition focus:ring-2 ${
+                  className={`w-full rounded-xl border bg-white pl-4 pr-11 py-3 outline-none transition focus:ring-2 ${
                     errors.confirmPassword
                       ? "border-red-400 focus:border-red-500 focus:ring-red-100"
                       : "border-gray-300 focus:border-jokko/100 focus:ring-jokko/15"

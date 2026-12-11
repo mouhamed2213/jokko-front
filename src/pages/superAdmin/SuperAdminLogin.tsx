@@ -23,8 +23,21 @@ export default function SuperAdminLogin() {
       localStorage.removeItem("sa_user");
       toast.success("Connexion Super Admin réussie");
       navigate("/admin/dash");
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Identifiants invalides");
+    } catch (error: unknown) {
+      const message =
+        typeof error === "object" &&
+        error !== null &&
+        "response" in error &&
+        typeof error.response === "object" &&
+        error.response !== null &&
+        "data" in error.response &&
+        typeof error.response.data === "object" &&
+        error.response.data !== null &&
+        "message" in error.response.data &&
+        typeof error.response.data.message === "string"
+          ? error.response.data.message
+          : "Identifiants invalides";
+      toast.error(message);
     } finally {
       setLoginLoading(false);
     }
@@ -44,7 +57,7 @@ export default function SuperAdminLogin() {
       </header>
 
       <main className="relative flex flex-1 items-center justify-center pb-16">
-        <div className="w-full max-w-md rounded-[2rem] bg-app-bg p-8 shadow-2xl sm:p-10">
+        <div className="w-full max-w-md rounded-[2rem] bg-white p-8 shadow-2xl sm:p-10">
           <h1 className="text-3xl font-semibold tracking-[-0.03em]">
             Super administration<span className="-ml-[0.04em] text-sun">.</span>
           </h1>
@@ -53,7 +66,7 @@ export default function SuperAdminLogin() {
           <form onSubmit={handleLogin} className="mt-8 space-y-4">
             <div>
               <label htmlFor="sa-email" className="mb-1.5 block text-sm font-bold">E-mail</label>
-              <input id="sa-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} placeholder="superadmin@jokkobusiness.com" required autoComplete="username" />
+              <input id="sa-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} placeholder="prenom.nom@exemple.com" required autoComplete="username" />
             </div>
             <div>
               <label htmlFor="sa-password" className="mb-1.5 block text-sm font-bold">Mot de passe</label>

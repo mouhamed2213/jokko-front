@@ -128,7 +128,7 @@ export default function SuperAdminUsers() {
               <input value={name} onChange={(event) => setName(event.target.value)} required minLength={2} maxLength={100} autoComplete="name" className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 outline-none focus:border-slate-500" placeholder="Nom de l'administrateur" />
             </label>
             <label className="text-sm font-medium text-slate-700">Adresse email
-              <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} autoComplete="email" className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 outline-none focus:border-slate-500" placeholder="admin@exemple.com" />
+              <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} autoComplete="email" className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 outline-none focus:border-slate-500" placeholder="prenom.nom@exemple.com" />
             </label>
           </div>
           <div className="mt-5 flex justify-end gap-2">
