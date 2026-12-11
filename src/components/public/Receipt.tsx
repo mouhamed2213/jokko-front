@@ -25,27 +25,27 @@ export default function Receipt({ className = "" }: { className?: string }) {
 
   return (
     <div className={className} style={{ filter: "drop-shadow(0 24px 28px rgba(15,32,26,0.28))" }}>
-      <div className="bg-paper px-6 pb-10 pt-6 text-ink" style={{ clipPath: clip }}>
+      <div className="bg-paper px-4 pb-8 pt-5 text-ink sm:px-6 sm:pb-10 sm:pt-6" style={{ clipPath: clip }}>
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-base font-bold tracking-tight">Boutique Sandaga</p>
-            <p className="text-xs font-medium tabular-nums text-ink/55">Ticket n° 0148 · exemple</p>
+            <p className="text-sm font-bold tracking-tight sm:text-base">Boutique Sandaga</p>
+            <p className="text-[11px] font-medium tabular-nums text-ink/55 sm:text-xs">Ticket n° 0148 · exemple</p>
           </div>
-          <span className="mt-1 h-3 w-3 rounded-full bg-sun" aria-hidden />
+          <span className="mt-1 h-2.5 w-2.5 rounded-full bg-sun sm:h-3 sm:w-3" aria-hidden />
         </div>
-        <div className="my-4 border-t border-dashed border-ink/25" />
-        <ul className="space-y-2.5 font-mono text-[13px]">
+        <div className="my-3.5 border-t border-dashed border-ink/25 sm:my-4" />
+        <ul className="space-y-2 font-mono text-xs sm:space-y-2.5 sm:text-[13px]">
           {lines.map((l, i) => (
-            <motion.li key={l.label} className="flex items-baseline justify-between gap-3" {...item(i)}>
-              <span>{l.qty} × {l.label}</span>
+            <motion.li key={l.label} className="flex items-baseline justify-between gap-2 sm:gap-3" {...item(i)}>
+              <span className="truncate">{l.qty} × {l.label}</span>
               <span className="shrink-0 tabular-nums">{fcfa(l.qty * l.price)}</span>
             </motion.li>
           ))}
         </ul>
-        <div className="my-4 border-t border-dashed border-ink/25" />
-        <motion.div className="flex items-baseline justify-between" {...item(lines.length)}>
-          <span className="text-sm font-semibold text-ink/75">Total</span>
-          <span className="text-2xl font-bold tabular-nums tracking-tight">{fcfa(total)} <span className="text-sm font-medium">FCFA</span></span>
+        <div className="my-3.5 border-t border-dashed border-ink/25 sm:my-4" />
+        <motion.div className="flex items-baseline justify-between gap-2" {...item(lines.length)}>
+          <span className="text-xs font-semibold text-ink/75 sm:text-sm">Total</span>
+          <span className="text-xl font-bold tabular-nums tracking-tight sm:text-2xl">{fcfa(total)} <span className="text-xs font-medium sm:text-sm">FCFA</span></span>
         </motion.div>
         <motion.p className="mt-3 inline-flex items-center gap-2 rounded-lg bg-jokko px-3 py-1 text-xs font-semibold text-white" {...item(lines.length + 1)}>
           Payé · Wave

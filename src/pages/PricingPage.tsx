@@ -116,12 +116,12 @@ export default function PricingPage() {
           <div
             role="group"
             aria-label="Cycle de facturation"
-            className="inline-flex self-start rounded-lg border border-ink/15 bg-paper p-1 sm:self-auto"
+            className="inline-flex max-w-full flex-wrap self-start rounded-lg border border-ink/15 bg-paper p-1 sm:self-auto"
           >
             <button
               type="button"
               onClick={() => setBillingCycle("MONTHLY")}
-              className={`rounded-md px-4 py-2 text-xs font-semibold transition-colors duration-150 ${
+              className={`rounded-md px-3.5 py-2 text-xs font-semibold transition-colors duration-150 sm:px-4 ${
                 !isAnnual ? "bg-ink text-white" : "text-ink/75 hover:text-ink"
               }`}
             >
@@ -130,7 +130,7 @@ export default function PricingPage() {
             <button
               type="button"
               onClick={() => setBillingCycle("ANNUAL")}
-              className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-semibold transition-colors duration-150 ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors duration-150 sm:gap-2 sm:px-4 ${
                 isAnnual ? "bg-jokko text-white" : "text-ink/75 hover:text-ink"
               }`}
             >
@@ -148,7 +148,7 @@ export default function PricingPage() {
           </div>
         </div>
 
-        <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {plans.map((plan) => (
             <article
               key={plan.id}
@@ -169,7 +169,7 @@ export default function PricingPage() {
               <p className="mt-1 text-xs font-medium text-jokko-deep">
                 {plan.eyebrow}
               </p>
-              <p className="mt-2.5 min-h-[3.75rem] text-sm leading-6 text-ink/75">
+              <p className="mt-2.5 text-sm leading-6 text-ink/75 sm:min-h-[3.75rem]">
                 {plan.summary}
               </p>
 
@@ -229,60 +229,67 @@ export default function PricingPage() {
           ))}
         </div>
 
-        {/* Tableau comparatif (Desktop / Tablette) */}
-        <div className="mt-14 hidden overflow-hidden rounded-xl border border-ink/12 bg-paper md:block">
-          <div className="border-b border-ink/10 px-6 py-4">
+        {/* Tableau comparatif (responsive avec défilement horizontal sur mobile) */}
+        <div className="mt-12 overflow-hidden rounded-xl border border-ink/12 bg-paper sm:mt-14">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/10 px-4 py-4 sm:px-6">
             <h2 className="text-base font-bold text-ink">
               Comparaison rapide des capacités
             </h2>
+            <span className="text-xs text-ink/55 md:hidden">
+              Faites glisser pour comparer →
+            </span>
           </div>
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-ink/10 bg-cream/60 text-xs font-semibold text-ink/75">
-                <th className="py-3.5 pl-6 pr-4">Fonctionnalité</th>
-                {plans.map((p) => (
-                  <th
-                    key={p.id}
-                    className={`px-4 py-3.5 text-center ${
-                      p.highlighted ? "text-jokko-deep" : "text-ink"
-                    }`}
-                  >
-                    {p.name}
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-ink/10 bg-cream/60 text-xs font-semibold text-ink/75">
+                  <th className="sticky left-0 z-10 bg-cream/95 py-3.5 pl-4 pr-3 backdrop-blur-sm sm:pl-6 sm:pr-4">
+                    Fonctionnalité
                   </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-ink/8">
-              {comparisonRows.map((row) => (
-                <tr key={row.label} className="hover:bg-cream/40">
-                  <td className="py-3.5 pl-6 pr-4 font-medium text-ink">
-                    {row.label}
-                  </td>
-                  {row.values.map((val, idx) => (
-                    <td key={idx} className="px-4 py-3.5 text-center">
-                      {val === true ? (
-                        <Check
-                          size={16}
-                          strokeWidth={2.25}
-                          className="mx-auto text-jokko"
-                        />
-                      ) : val === false ? (
-                        <Minus
-                          size={15}
-                          className="mx-auto text-ink/35"
-                          aria-label="Non inclus"
-                        />
-                      ) : (
-                        <span className="text-xs font-semibold tabular-nums text-ink/85">
-                          {val}
-                        </span>
-                      )}
-                    </td>
+                  {plans.map((p) => (
+                    <th
+                      key={p.id}
+                      className={`px-3 py-3.5 text-center sm:px-4 ${
+                        p.highlighted ? "text-jokko-deep" : "text-ink"
+                      }`}
+                    >
+                      {p.name}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-ink/8">
+                {comparisonRows.map((row) => (
+                  <tr key={row.label} className="hover:bg-cream/40">
+                    <td className="sticky left-0 z-10 bg-paper py-3.5 pl-4 pr-3 text-xs font-medium text-ink sm:pl-6 sm:pr-4 sm:text-sm">
+                      {row.label}
+                    </td>
+                    {row.values.map((val, idx) => (
+                      <td key={idx} className="px-3 py-3.5 text-center sm:px-4">
+                        {val === true ? (
+                          <Check
+                            size={16}
+                            strokeWidth={2.25}
+                            className="mx-auto text-jokko"
+                          />
+                        ) : val === false ? (
+                          <Minus
+                            size={15}
+                            className="mx-auto text-ink/35"
+                            aria-label="Non inclus"
+                          />
+                        ) : (
+                          <span className="whitespace-nowrap text-xs font-semibold tabular-nums text-ink/85">
+                            {val}
+                          </span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 

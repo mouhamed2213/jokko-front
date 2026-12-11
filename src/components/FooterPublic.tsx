@@ -13,7 +13,7 @@ export default function FooterPublic() {
       <svg aria-hidden viewBox="0 0 200 200" className="pointer-events-none overflow-visible absolute -right-16 -top-10 h-[34rem] w-[34rem] text-white/[0.07]">
         <path d="M120 10V120A70 70 0 0 1 50 190H40" fill="none" stroke="currentColor" strokeWidth="46" strokeLinecap="round" />
       </svg>
-      <div className="relative mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.6fr_1fr_1fr_1.3fr] lg:py-20">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-12 sm:grid-cols-2 sm:gap-12 sm:px-8 sm:py-16 lg:grid-cols-[1.6fr_1fr_1fr_1.3fr] lg:py-20">
         <div>
           <Link to="/" aria-label="Jokko Business — accueil"><Logo variant="sur-vert" className="h-14 w-auto" /></Link>
           <p className="mt-6 max-w-sm text-sm leading-7 text-white/80">

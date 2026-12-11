@@ -67,42 +67,44 @@ export default function ContactPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-ink/10 bg-paper p-5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-jokko/10 text-jokko-deep">
-              <Mail size={20} />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:gap-6">
+            <div className="rounded-2xl border border-ink/10 bg-paper p-5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-jokko/10 text-jokko-deep">
+                <Mail size={20} />
+              </div>
+              <h3 className="mt-4 font-semibold text-ink">Écrivez-nous</h3>
+              <p className="mt-1 text-sm leading-6 text-ink/70">
+                Vous pouvez aussi nous contacter directement par email.
+              </p>
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="mt-3 inline-flex items-center gap-2 break-all text-sm font-semibold text-jokko-deep hover:text-jokko-deep"
+              >
+                {SUPPORT_EMAIL}
+                <ArrowRight size={15} className="shrink-0" />
+              </a>
             </div>
-            <h3 className="mt-4 font-semibold text-ink">Écrivez-nous</h3>
-            <p className="mt-1 text-sm leading-6 text-ink/70">
-              Vous pouvez aussi nous contacter directement par email.
-            </p>
-            <a
-              href={`mailto:${SUPPORT_EMAIL}`}
-              className="mt-3 inline-flex items-center gap-2 break-all text-sm font-semibold text-jokko-deep hover:text-jokko-deep"
-            >
-              {SUPPORT_EMAIL}
-              <ArrowRight size={15} />
-            </a>
-          </div>
 
-          <div className="rounded-2xl border border-ink/10 bg-paper p-5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink/5 text-ink/75">
-              <MessageSquareText size={20} />
+            <div className="rounded-2xl border border-ink/10 bg-paper p-5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink/5 text-ink/75">
+                <MessageSquareText size={20} />
+              </div>
+              <h3 className="mt-4 font-semibold text-ink">Consultez le centre d’aide</h3>
+              <p className="mt-1 text-sm leading-6 text-ink/70">
+                Retrouvez les guides consacrés aux principales fonctionnalités de Jokko Business.
+              </p>
+              <Link
+                to="/help"
+                className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-jokko-deep hover:text-jokko-deep"
+              >
+                Accéder aux guides
+                <ArrowRight size={15} className="shrink-0" />
+              </Link>
             </div>
-            <h3 className="mt-4 font-semibold text-ink">Consultez le centre d’aide</h3>
-            <p className="mt-1 text-sm leading-6 text-ink/70">
-              Retrouvez les guides consacrés aux principales fonctionnalités de Jokko Business.
-            </p>
-            <Link
-              to="/help"
-              className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-jokko-deep hover:text-jokko-deep"
-            >
-              Accéder aux guides
-              <ArrowRight size={15} />
-            </Link>
           </div>
         </aside>
 
-        <div className="rounded-2xl border border-ink/10 bg-paper p-6 shadow-sm sm:p-8">
+        <div className="rounded-2xl border border-ink/10 bg-paper p-5 shadow-sm sm:p-8">
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-ink">Envoyer un message</h2>
             <p className="mt-2 text-sm leading-6 text-ink/70">
@@ -192,7 +194,7 @@ export default function ContactPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex items-center justify-center rounded-lg bg-jokko px-5 py-3 text-sm font-semibold text-white transition hover:bg-jokko-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jokko focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center rounded-lg bg-jokko px-5 py-3 text-sm font-semibold text-white transition hover:bg-jokko-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jokko focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
                 {loading ? "Envoi en cours..." : "Envoyer le message"}
                 {!loading && <ArrowRight size={16} className="ml-2" />}

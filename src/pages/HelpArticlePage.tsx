@@ -25,16 +25,16 @@ export default function HelpArticlePage() {
           >
             <ArrowLeft size={16} aria-hidden="true" /> Tous les guides
           </Link>
-          <div className="mt-8 flex max-w-4xl items-start gap-4 sm:mt-10 sm:gap-5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-jokko/15 text-jokko-deep sm:h-14 sm:w-14">
-              <Icon size={25} aria-hidden="true" />
+          <div className="mt-6 flex max-w-4xl items-start gap-3.5 sm:mt-10 sm:gap-5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-jokko/15 text-jokko-deep sm:h-14 sm:w-14">
+              <Icon size={22} className="sm:h-6 sm:w-6" aria-hidden="true" />
             </span>
-            <div>
-              <p className="text-sm font-semibold text-jokko-deep">Guide d'utilisation</p>
-              <h1 className="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-jokko-deep sm:text-sm">Guide d'utilisation</p>
+              <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:mt-2 sm:text-4xl">
                 {module.title}
               </h1>
-              <p className="mt-3 max-w-3xl text-base leading-7 text-ink/70">
+              <p className="mt-2.5 max-w-3xl text-sm leading-6 text-ink/70 sm:mt-3 sm:text-base sm:leading-7">
                 {module.shortDescription}
               </p>
             </div>
@@ -84,13 +84,13 @@ export default function HelpArticlePage() {
                   {previous.title}
                 </span>
               </Link>
-            ) : <span />}
+            ) : <span className="hidden sm:block" />}
             {next && (
               <Link
                 to={`/help/${next.id}`}
                 className="group rounded-xl border border-ink/10 p-4 text-left transition hover:border-sun hover:bg-jokko/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-jokko sm:text-right"
               >
-                <span className="flex items-center justify-end gap-2 text-xs font-semibold text-ink/60">
+                <span className="flex items-center justify-start gap-2 text-xs font-semibold text-ink/60 sm:justify-end">
                   Guide suivant <ArrowRight size={14} aria-hidden="true" />
                 </span>
                 <span className="mt-2 block font-bold text-ink group-hover:text-jokko-deep">

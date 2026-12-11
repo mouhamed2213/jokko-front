@@ -5,12 +5,12 @@ export default function LegalNoticePage() {
   const { publisher, hosts, appName, siteUrl, lastUpdated } = LEGAL_INFO;
 
   return (
-    <section className="mx-auto max-w-4xl px-5 py-14 sm:px-8 lg:py-20">
-      <div className="mb-10 border-b border-ink/10 pb-8">
+    <section className="mx-auto max-w-4xl px-5 py-10 sm:px-8 sm:py-14 lg:py-20">
+      <div className="mb-8 border-b border-ink/10 pb-6 sm:mb-10 sm:pb-8">
         <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-jokko">
           Informations réglementaires
         </p>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">
           Mentions légales
         </h1>
         <p className="mt-3 text-sm text-ink/60">
@@ -40,7 +40,7 @@ export default function LegalNoticePage() {
               <strong>Email :</strong>{" "}
               <a
                 href={`mailto:${publisher.email}`}
-                className="font-medium text-jokko hover:underline"
+                className="break-all font-medium text-jokko hover:underline"
               >
                 {publisher.email}
               </a>
@@ -89,7 +89,7 @@ export default function LegalNoticePage() {
                   href={host.website}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-block pt-1 text-xs font-medium text-jokko hover:underline"
+                  className="inline-block break-all pt-1 text-xs font-medium text-jokko hover:underline"
                 >
                   {host.website}
                 </a>

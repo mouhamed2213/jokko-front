@@ -20,7 +20,7 @@ export default function HelpPage() {
   }, [query]);
 
   return (
-    <div className="min-h-screen bg-paper">
+    <div className="min-h-screen bg-cream">
       <PageHero
         image={images.help}
         eyebrow="Centre d'aide Jokko Business"
@@ -67,38 +67,41 @@ export default function HelpPage() {
         </div>
 
         {filteredModules.length > 0 ? (
-          <div className="mt-7 grid gap-x-8 gap-y-0 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredModules.map((module, index) => {
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+            {filteredModules.map((module) => {
               const Icon = module.icon;
               return (
                 <Link
                   key={module.id}
                   to={`/help/${module.id}`}
-                  className={`group flex min-h-48 flex-col border-b border-ink/10 py-6 transition-colors hover:bg-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-jokko ${index % 3 === 0 ? "lg:pl-0" : ""}`}
+                  className="group flex flex-col rounded-2xl border border-ink/10 bg-paper p-5 transition-all duration-150 hover:-translate-y-0.5 hover:border-jokko/35 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-jokko focus-visible:ring-offset-2 focus-visible:ring-offset-cream sm:p-6"
                 >
                   <div className="flex items-center justify-between gap-4">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-jokko/10 text-jokko-deep">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-jokko/10 text-jokko-deep transition-colors group-hover:bg-jokko group-hover:text-white">
                       <Icon size={20} aria-hidden="true" />
                     </span>
                     <ArrowRight
                       size={18}
-                      className="text-ink/45 transition group-hover:translate-x-1 group-hover:text-jokko-deep"
+                      className="text-ink/35 transition group-hover:translate-x-1 group-hover:text-jokko-deep"
                       aria-hidden="true"
                     />
                   </div>
-                  <h3 className="mt-5 text-lg font-bold text-ink">{module.title}</h3>
+                  <h3 className="mt-5 text-lg font-bold tracking-tight text-ink group-hover:text-jokko-deep">
+                    {module.title}
+                  </h3>
                   <p className="mt-2 flex-1 text-sm leading-6 text-ink/70">
                     {module.shortDescription}
                   </p>
-                  <span className="mt-4 text-xs font-bold uppercase tracking-wide text-jokko-deep">
+                  <span className="mt-5 inline-flex items-center gap-1.5 border-t border-ink/8 pt-3.5 text-xs font-semibold text-jokko-deep">
                     Lire le guide
+                    <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                   </span>
                 </Link>
               );
             })}
           </div>
         ) : (
-          <div className="mt-8 rounded-xl border border-dashed border-ink/20 px-6 py-12 text-center">
+          <div className="mt-8 rounded-2xl border border-dashed border-ink/20 bg-paper px-6 py-12 text-center">
             <Search size={24} className="mx-auto text-ink/45" aria-hidden="true" />
             <h3 className="mt-4 font-bold text-ink">Aucune rubrique trouvée</h3>
             <p className="mt-2 text-sm text-ink/70">
@@ -114,7 +117,7 @@ export default function HelpPage() {
           </div>
         )}
 
-        <div className="mt-14 flex flex-col gap-5 border-t border-ink/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-5 rounded-2xl border border-ink/10 bg-paper p-5 sm:mt-14 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="flex items-start gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-ink/5 text-ink/75">
               <Headphones size={21} aria-hidden="true" />
@@ -128,7 +131,7 @@ export default function HelpPage() {
           </div>
           <Link
             to="/contact"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-jokko px-5 py-3 text-sm font-bold text-white transition hover:bg-jokko-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-jokko focus-visible:ring-offset-2"
+            className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-jokko px-5 py-3 text-sm font-bold text-white transition hover:bg-jokko-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-jokko focus-visible:ring-offset-2 sm:w-auto"
           >
             Contacter le support <ArrowRight size={16} aria-hidden="true" />
           </Link>
