@@ -7,9 +7,13 @@ export const apiUrl =
 
 // ── Espace boutique ───────────────────────────────────────────
 // L'authentification repose sur le cookie HttpOnly "jokko_token" envoyé automatiquement.
+// X-Requested-With active la vérification CSRF côté backend (défense en profondeur).
 export const api = axios.create({
   baseURL: apiUrl,
   withCredentials: true,
+  headers: {
+    "X-Requested-With": "XMLHttpRequest",
+  },
 });
 
 api.interceptors.response.use(
@@ -56,6 +60,9 @@ api.interceptors.response.use(
 export const adminApi = axios.create({
   baseURL: apiUrl,
   withCredentials: true,
+  headers: {
+    "X-Requested-With": "XMLHttpRequest",
+  },
 });
 
 adminApi.interceptors.response.use(
