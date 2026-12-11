@@ -14,6 +14,7 @@ import {
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getMethodBreakdown, MethodIcon } from "../features/cash/constants";
+import { OnboardingChecklist } from "../features/dashboard/components/OnboardingChecklist";
 import { getCurrentCash, getDashboardStats } from "../services/index";
 import { useAuth } from "../contexts/AuthContext";
 import type { CashRegister, DashboardStats } from "../types/index";
@@ -49,6 +50,7 @@ export default function Dashboard() {
   }
 
   const isAdmin = user.role === "ADMIN";
+  const hasShopLogo = Boolean(localStorage.getItem("shopLogo"));
   const currentMonthCA = stats?.currentMonthSalesAmount ?? 0;
   const hasProfit = isAdmin && stats?.currentMonthGrossProfit !== undefined;
   const netProfit =
@@ -90,8 +92,19 @@ export default function Dashboard() {
         </div>
       )}
 
+      {/* Checklist d'onboarding (Admin uniquement, disparaît dès que tout est fait) */}
+      {isAdmin && stats && (
+        <OnboardingChecklist
+          shopId={user.shopId}
+          shopName={user.shopName || "votre boutique"}
+          stats={stats}
+          hasLogo={hasShopLogo}
+        />
+      )}
+
       {/* 1. INDICATEURS FINANCIERS VITAUX : CA vs Bénéfice net + Créances & Dettes */}
       <div
+        data-tour="dashboard-kpis"
         className={`grid grid-cols-1 gap-3.5 sm:grid-cols-2 ${
           hasProfit ? "xl:grid-cols-4" : "xl:grid-cols-3"
         }`}

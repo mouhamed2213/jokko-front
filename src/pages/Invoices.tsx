@@ -14,6 +14,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { PaymentMethodBadges } from "../components/PaymentMethodBadges";
+import { FeatureTip } from "../components/FeatureTip";
 import { showModal } from "../components/upgradeModal";
 import { InvoiceDetailModal } from "../features/invoices/components/InvoiceDetailModal";
 import { InvoiceEditModal } from "../features/invoices/components/InvoiceEditModal";
@@ -239,6 +240,12 @@ export default function Invoices() {
 
   return (
     <section className="space-y-6">
+      <FeatureTip
+        storageKey="invoices_whatsapp_proforma"
+        title="Astuce facturation"
+        description="Relancez vos clients impayés en 1 clic sur WhatsApp ou préparez des Factures Proforma (Devis) convertibles en vente sans toucher au stock."
+      />
+
       {/* Sous-onglets Factures / Proformas + bouton raccourci */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-2.5 shadow-sm">
         <div className="inline-flex rounded-xl bg-slate-100 p-1">

@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
 import { showModal } from "../components/upgradeModal";
+import { FeatureTip } from "../components/FeatureTip";
 import { useAuth } from "../contexts/AuthContext";
 import { LowStockRestockTab } from "../features/purchase-orders/components/LowStockRestockTab";
 import { PurchaseOrderDetailModal } from "../features/purchase-orders/components/PurchaseOrderDetailModal";
@@ -253,6 +254,12 @@ export default function Restock() {
           Nouveau réapprovisionnement
         </button>
       </div>
+
+      <FeatureTip
+        storageKey="restock_a4_whatsapp"
+        title="Astuce réapprovisionnement"
+        description="Imprimez votre liste A4 avec cases à cocher pour vos achats chez le grossiste, ou préparez une commande multi-produits envoyée en 1 clic sur WhatsApp."
+      />
 
       {/* Onglets */}
       <div className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xs">

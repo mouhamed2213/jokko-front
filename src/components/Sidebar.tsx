@@ -750,7 +750,7 @@ function NavGroup({
   }
 
   return (
-    <div>
+    <div data-tour={`nav-${link.path.replace("/", "")}`}>
       <div
         className={`group flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
           isParentActive
@@ -1000,6 +1000,7 @@ function SidebarContent({
           return (
             <NavLink
               key={link.path + link.name}
+              data-tour={`nav-${link.path.replace("/", "")}`}
               to={link.path}
               onClick={onClose}
               end={link.path === "/dashboard"}

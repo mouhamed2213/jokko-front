@@ -11,6 +11,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { BarcodeScannerModal } from "../components/BarcodeScannerModal";
+import { FeatureTip } from "../components/FeatureTip";
 import { showModal } from "../components/upgradeModal";
 import { AddToCartModal } from "../features/sales/components/AddToCartModal";
 import { ProductCatalogCard } from "../features/sales/components/ProductCatalogCard";
@@ -345,6 +346,12 @@ export default function Sales() {
 
   return (
     <section className={`space-y-4 ${cart.length > 0 ? "pb-20 lg:pb-0" : ""}`}>
+      <FeatureTip
+        storageKey="sales_barcode_scan"
+        title="Encaissement rapide"
+        description="Branchez une douchette USB/Bluetooth ou utilisez le bouton Scanner pour ajouter vos produits au panier en 1 seconde."
+      />
+
       {/* Alerte caisse fermée */}
       {cashOpen === false && (
         <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
