@@ -12,6 +12,17 @@ import {
   Settings,
 } from "lucide-react";
 
+export type HelpVideoLanguage = "fr" | "wo";
+
+export interface HelpModuleVideo {
+  /** Lien YouTube (watch, youtu.be, shorts, embed) ou fichier MP4/WebM en français */
+  fr?: string;
+  /** Lien YouTube (watch, youtu.be, shorts, embed) ou fichier MP4/WebM en wolof */
+  wo?: string;
+  /** Durée indicative affichée avant la lecture (ex. "1 min 15") */
+  duration?: string;
+}
+
 export interface HelpModule {
   id: string;
   title: string;
@@ -19,6 +30,7 @@ export interface HelpModule {
   description: string;
   icon: LucideIcon;
   highlights: string[];
+  video?: HelpModuleVideo;
 }
 
 export const helpModules: HelpModule[] = [

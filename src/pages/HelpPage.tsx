@@ -1,12 +1,14 @@
-import { ArrowRight, Headphones, Search } from "lucide-react";
+import { ArrowRight, Headphones, PlayCircle, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { helpModules } from "../data/helpModules";
 import PageHero from "../components/public/PageHero";
 import { images } from "../data/publicImages";
+import { usePublicHelpVideos } from "../hooks/usePublicHelpVideos";
 
 export default function HelpPage() {
   const [query, setQuery] = useState("");
+  const { videos } = usePublicHelpVideos();
   const filteredModules = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase("fr");
     if (!normalizedQuery) return helpModules;
@@ -70,6 +72,13 @@ export default function HelpPage() {
           <div className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {filteredModules.map((module) => {
               const Icon = module.icon;
+              const remoteVideo = videos[module.id];
+              const hasVideo = Boolean(
+                remoteVideo?.fr ||
+                  remoteVideo?.wo ||
+                  module.video?.fr?.trim() ||
+                  module.video?.wo?.trim(),
+              );
               return (
                 <Link
                   key={module.id}
@@ -80,11 +89,19 @@ export default function HelpPage() {
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-jokko/10 text-jokko-deep transition-colors group-hover:bg-jokko group-hover:text-white">
                       <Icon size={20} aria-hidden="true" />
                     </span>
-                    <ArrowRight
-                      size={18}
-                      className="text-ink/35 transition group-hover:translate-x-1 group-hover:text-jokko-deep"
-                      aria-hidden="true"
-                    />
+                    <div className="flex items-center gap-2">
+                      {hasVideo && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-jokko/10 px-2 py-0.5 text-[11px] font-semibold text-jokko-deep">
+                          <PlayCircle size={12} aria-hidden="true" />
+                          Vidéo
+                        </span>
+                      )}
+                      <ArrowRight
+                        size={18}
+                        className="text-ink/35 transition group-hover:translate-x-1 group-hover:text-jokko-deep"
+                        aria-hidden="true"
+                      />
+                    </div>
                   </div>
                   <h3 className="mt-5 text-lg font-bold tracking-tight text-ink group-hover:text-jokko-deep">
                     {module.title}

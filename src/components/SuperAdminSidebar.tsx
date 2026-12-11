@@ -9,6 +9,7 @@ import {
   Settings,
   UserRound,
   Users,
+  Video,
   Wrench,
   X,
 } from "lucide-react";
@@ -22,6 +23,7 @@ const superAdminLinks = [
   { name: "Boutiques", path: "/admin/shops", icon: Building2 },
   { name: "Propriétaires", path: "/admin/owners", icon: UserRound },
   { name: "Abonnements", path: "/admin/subscriptions", icon: CreditCard },
+  { name: "Vidéos d'aide", path: "/admin/help-videos", icon: Video },
 ];
 
 const settingsLinks = [

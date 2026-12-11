@@ -56,6 +56,7 @@ const SuperAdminSettings = lazy(() => import("./pages/superAdmin/SuperAdminSetti
 const SuperAdminMaintenanceSettings = lazy(() => import("./pages/superAdmin/SuperAdminMaintenanceSettings"));
 const SuperAdminGracePeriodSettings = lazy(() => import("./pages/superAdmin/SuperAdminGracePeriodSettings"));
 const SuperAdminUsers = lazy(() => import("./pages/superAdmin/SuperAdminUsers"));
+const SuperAdminHelpVideos = lazy(() => import("./pages/superAdmin/SuperAdminHelpVideos"));
 
 const PageLoader = () => (
   <div className="flex min-h-[50vh] items-center justify-center">
@@ -132,6 +133,7 @@ export default function App() {
             <Route path="/admin/owners" element={<SuperAdminOwners />} />
             <Route path="/admin/owners/:id" element={<SuperAdminOwnerDetail />} />
             <Route path="/admin/subscriptions" element={<SuperAdminSubscriptions />} />
+            <Route path="/admin/help-videos" element={<SuperAdminHelpVideos />} />
             <Route path="/admin/settings" element={<SuperAdminSettings />} />
             <Route path="/admin/settings/maintenance" element={<SuperAdminMaintenanceSettings />} />
             <Route path="/admin/settings/subscription-grace-period" element={<SuperAdminGracePeriodSettings />} />

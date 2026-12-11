@@ -1,9 +1,12 @@
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { Link, Navigate, useParams } from "react-router-dom";
+import HelpVideoSection from "../components/public/HelpVideoSection";
 import { helpModules } from "../data/helpModules";
+import { usePublicHelpVideos } from "../hooks/usePublicHelpVideos";
 
 export default function HelpArticlePage() {
   const { moduleId } = useParams();
+  const { videos, loading: videosLoading } = usePublicHelpVideos();
   const currentIndex = helpModules.findIndex((module) => module.id === moduleId);
 
   if (currentIndex === -1) {
@@ -14,6 +17,12 @@ export default function HelpArticlePage() {
   const Icon = module.icon;
   const previous = helpModules[currentIndex - 1];
   const next = helpModules[currentIndex + 1];
+  const remoteVideo = videos[module.id];
+  const mergedVideo = {
+    fr: remoteVideo?.fr ?? module.video?.fr,
+    wo: remoteVideo?.wo ?? module.video?.wo,
+    duration: remoteVideo?.duration ?? module.video?.duration,
+  };
 
   return (
     <div className="min-h-screen bg-paper">
@@ -44,6 +53,13 @@ export default function HelpArticlePage() {
 
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-16">
         <main className="min-w-0">
+          <HelpVideoSection
+            moduleId={module.id}
+            moduleTitle={module.title}
+            video={mergedVideo}
+            loading={videosLoading}
+          />
+
           <article>
             <div className="flex items-center gap-2 text-sm font-semibold text-jokko-deep">
               <BookOpen size={17} aria-hidden="true" />
