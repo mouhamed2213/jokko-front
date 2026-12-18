@@ -12,8 +12,11 @@ import { Link } from "react-router-dom";
 import {
   getPlatformStats,
   getSubscriptionOverviewStats,
+  getSuperAdminSaasAnalytics,
   type SubscriptionOverviewStats,
+  type SuperAdminSaasAnalytics,
 } from "../../services";
+import SaasAnalyticsSection from "../../features/super-admin/components/SaasAnalyticsSection";
 import { getBusinessTypeLabel } from "../../utils/businessTypes";
 import { getCountryConfig } from "../../utils/uemoaCountries";
 
@@ -88,6 +91,10 @@ export default function SuperAdminDashboard() {
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [subscriptionOverview, setSubscriptionOverview] =
     useState<SubscriptionOverviewStats | null>(null);
+  const [saasAnalytics, setSaasAnalytics] =
+    useState<SuperAdminSaasAnalytics | null>(null);
+  const [analyticsLoading, setAnalyticsLoading] = useState(true);
+  const [sevenDaysAgoTs] = useState(() => Date.now() - 7 * 24 * 60 * 60 * 1000);
 
   useEffect(() => {
     getPlatformStats()
@@ -96,6 +103,10 @@ export default function SuperAdminDashboard() {
     getSubscriptionOverviewStats()
       .then(setSubscriptionOverview)
       .catch(() => setSubscriptionOverview(null));
+    getSuperAdminSaasAnalytics()
+      .then(setSaasAnalytics)
+      .catch(() => setSaasAnalytics(null))
+      .finally(() => setAnalyticsLoading(false));
   }, []);
 
   if (!stats) {
@@ -137,9 +148,8 @@ export default function SuperAdminDashboard() {
   const trialShare =
     billingShops > 0 ? Math.round((trialCount / billingShops) * 100) : 0;
 
-  const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
   const newThisWeek = stats.recentShops.filter(
-    (s) => new Date(s.createdAt) >= sevenDaysAgo,
+    (s) => new Date(s.createdAt).getTime() >= sevenDaysAgoTs,
   ).length;
 
   const recentSubscriptions =
@@ -314,6 +324,12 @@ export default function SuperAdminDashboard() {
           </div>
         ))}
       </dl>
+
+      {/* Analytics SaaS avancés (GMV, Essais J-3, Activation, Trésorerie, Évolution 6 mois) */}
+      <SaasAnalyticsSection
+        analytics={saasAnalytics}
+        loading={analyticsLoading}
+      />
 
       {/* Répartitions : Formules + Pays + Secteurs d'activité */}
       <div className="grid gap-5 lg:grid-cols-3">

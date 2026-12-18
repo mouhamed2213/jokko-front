@@ -75,8 +75,83 @@ export const updateMaintenanceSettings = async (payload: {
 export const getShops = async (): Promise<Shop[]> =>
   (await adminApi.get("/super-admin/shops")).data;
 
+export interface ExpiringTrialShopItem {
+  shopId: number;
+  shopName: string;
+  ownerName: string;
+  phone: string;
+  countryCode: string;
+  planCode: string;
+  planName: string;
+  endDate: string;
+  daysRemaining: number;
+  salesCount: number;
+  productsCount: number;
+}
+
+export interface MonthlyTrendPoint {
+  monthKey: string;
+  label: string;
+  newShops: number;
+  paidConversions: number;
+  revenueCollected: number;
+}
+
+export interface SuperAdminSaasAnalytics {
+  generatedAt: string;
+  trials: {
+    activeTrialsCount: number;
+    expiringSoonCount: number;
+    expiringSoonShops: ExpiringTrialShopItem[];
+    convertedShopsCount: number;
+    eligibleShopsCount: number;
+    conversionRate: number;
+  };
+  activation: {
+    totalPrimaryShops: number;
+    withAtLeastOneProduct: number;
+    withAtLeastOneSale: number;
+    productActivationRate: number;
+    saleActivationRate: number;
+    activeLast7DaysCount: number;
+    activeLast7DaysRate: number;
+    dormantShopsCount: number;
+  };
+  treasury: {
+    collectedThisMonth: number;
+    collectedPreviousMonth: number;
+    monthOverMonthDeltaPct: number | null;
+    paymentsCountThisMonth: number;
+    mrr: number;
+    arr: number;
+    byProvider: {
+      WAVE: number;
+      ORANGE_MONEY: number;
+      OTHER: number;
+    };
+    byBillingCycle: {
+      MONTHLY: number;
+      ANNUAL: number;
+      annualSharePct: number;
+    };
+  };
+  monthlyTrend: MonthlyTrendPoint[];
+  platformActivity: {
+    salesCountThisMonth: number;
+    gmvThisMonth: number;
+    salesCountPreviousMonth: number;
+    gmvPreviousMonth: number;
+    gmvDeltaPct: number | null;
+    activeUsersCount: number;
+    totalShopsCount: number;
+  };
+}
+
 export const getPlatformStats = async () =>
   (await adminApi.get("/super-admin/stats")).data;
+
+export const getSuperAdminSaasAnalytics = async (): Promise<SuperAdminSaasAnalytics> =>
+  (await adminApi.get("/super-admin/analytics")).data;
 
 export const getShopsWithPagination = async (params?: {
   page?: number;
