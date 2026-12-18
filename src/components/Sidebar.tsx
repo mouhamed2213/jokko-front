@@ -11,6 +11,7 @@ import {
   FileText,
   Handshake,
   LayoutDashboard,
+  MessageCircle,
   Package,
   Plus,
   Settings,
@@ -51,6 +52,7 @@ import {
   type UemoaCountryCode,
 } from "../utils/uemoaCountries";
 import { PhoneInput } from "./PhoneInput";
+import { buildSupportWhatsAppUrl } from "../utils/supportWhatsApp";
 
 
 // ── Types ──────────────────────────────────────────────────
@@ -832,11 +834,16 @@ function SidebarContent({
 
   const { subscription } = useSubscription();
   const { canPromptNativeInstall, install: installPwa } = usePwa();
+  const location = useLocation();
   const [shopLogo, setShopLogo] = useState<string>(
     localStorage.getItem("shopLogo") || "",
   );
 
   const shopName = storedUser.shopName || "Jokko Business";
+  const supportWhatsAppUrl = buildSupportWhatsAppUrl({
+    shopName: storedUser.shopName || null,
+    pathname: location.pathname,
+  });
 
   const links = allLinks.filter((l) => !l.adminOnly || role === "ADMIN");
 
@@ -1021,6 +1028,31 @@ function SidebarContent({
           );
         })}
       </nav>
+
+      <div className="shrink-0 border-t border-white/10 px-3 py-2">
+        <a
+          href={supportWhatsAppUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onClose}
+          title="Besoin d'aide ? Écrivez-nous ou envoyez une note vocale sur WhatsApp"
+          className={`group flex w-full items-center gap-2.5 rounded-lg bg-white/8 px-3 py-2 text-white transition hover:bg-jokko ${
+            collapsed ? "justify-center" : ""
+          }`}
+        >
+          <MessageCircle size={16} className="shrink-0 text-sun group-hover:text-white" />
+          {!collapsed && (
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-xs font-semibold text-white">
+                Aide WhatsApp
+              </p>
+              <p className="truncate text-[11px] text-white/65 group-hover:text-white/90">
+                Message ou note vocale
+              </p>
+            </div>
+          )}
+        </a>
+      </div>
 
       {canPromptNativeInstall && (
         <div className="shrink-0 border-t border-white/10 px-3 py-2">

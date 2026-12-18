@@ -1,9 +1,13 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowRight, CheckCircle2, Mail, MessageSquareText } from "lucide-react";
+import { ArrowRight, CheckCircle2, Mail, MessageCircle, MessageSquareText } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { sendContactMessage, SUPPORT_EMAIL } from "../services";
+import {
+  buildSupportWhatsAppUrl,
+  SUPPORT_WHATSAPP_DISPLAY,
+} from "../utils/supportWhatsApp";
 import PageHero from "../components/public/PageHero";
 import { images } from "../data/publicImages";
 
@@ -68,6 +72,25 @@ export default function ContactPage() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:gap-6">
+            <div className="rounded-2xl border border-jokko/25 bg-paper p-5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-jokko/10 text-jokko-deep">
+                <MessageCircle size={20} />
+              </div>
+              <h3 className="mt-4 font-semibold text-ink">WhatsApp (écrit ou vocal)</h3>
+              <p className="mt-1 text-sm leading-6 text-ink/70">
+                Un souci rapide ? Écrivez-nous ou envoyez une note vocale en français ou en wolof.
+              </p>
+              <a
+                href={buildSupportWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-jokko-deep hover:underline"
+              >
+                {SUPPORT_WHATSAPP_DISPLAY}
+                <ArrowRight size={15} className="shrink-0" />
+              </a>
+            </div>
+
             <div className="rounded-2xl border border-ink/10 bg-paper p-5">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-jokko/10 text-jokko-deep">
                 <Mail size={20} />

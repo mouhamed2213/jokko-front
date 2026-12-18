@@ -1,10 +1,11 @@
-import { ArrowRight, Headphones, PlayCircle, Search } from "lucide-react";
+import { ArrowRight, Headphones, MessageCircle, PlayCircle, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { helpModules } from "../data/helpModules";
 import PageHero from "../components/public/PageHero";
 import { images } from "../data/publicImages";
 import { usePublicHelpVideos } from "../hooks/usePublicHelpVideos";
+import { buildSupportWhatsAppUrl } from "../utils/supportWhatsApp";
 
 export default function HelpPage() {
   const [query, setQuery] = useState("");
@@ -142,16 +143,27 @@ export default function HelpPage() {
             <div>
               <h2 className="font-bold text-ink">Vous n'avez pas trouvé votre réponse ?</h2>
               <p className="mt-1 max-w-xl text-sm leading-6 text-ink/70">
-                Décrivez-nous votre besoin depuis la page de contact.
+                Écrivez-nous ou envoyez une note vocale sur WhatsApp, ou utilisez la page de contact.
               </p>
             </div>
           </div>
-          <Link
-            to="/contact"
-            className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-jokko px-5 py-3 text-sm font-bold text-white transition hover:bg-jokko-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-jokko focus-visible:ring-offset-2 sm:w-auto"
-          >
-            Contacter le support <ArrowRight size={16} aria-hidden="true" />
-          </Link>
+          <div className="flex w-full shrink-0 flex-col gap-2.5 sm:w-auto sm:flex-row">
+            <a
+              href={buildSupportWhatsAppUrl({ pathname: "/help" })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-jokko px-5 py-3 text-sm font-bold text-white transition hover:bg-jokko-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-jokko focus-visible:ring-offset-2 sm:w-auto"
+            >
+              <MessageCircle size={16} aria-hidden="true" />
+              WhatsApp (écrit ou vocal)
+            </a>
+            <Link
+              to="/contact"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-ink/15 bg-cream px-5 py-3 text-sm font-bold text-ink transition hover:border-jokko/40 hover:text-jokko-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-jokko focus-visible:ring-offset-2 sm:w-auto"
+            >
+              Page contact <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
     </div>

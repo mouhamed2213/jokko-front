@@ -1,8 +1,9 @@
-import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, MessageCircle } from "lucide-react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import HelpVideoSection from "../components/public/HelpVideoSection";
 import { helpModules } from "../data/helpModules";
 import { usePublicHelpVideos } from "../hooks/usePublicHelpVideos";
+import { buildSupportWhatsAppUrl } from "../utils/supportWhatsApp";
 
 export default function HelpArticlePage() {
   const { moduleId } = useParams();
@@ -142,14 +143,25 @@ export default function HelpArticlePage() {
           <div className="mt-7 border-t border-ink/10 pt-6">
             <p className="font-bold text-ink">Une question sur ce guide ?</p>
             <p className="mt-2 text-sm leading-6 text-ink/70">
-              Contactez l'équipe si vous avez besoin d'une précision.
+              Écrivez-nous ou envoyez une note vocale sur WhatsApp (français ou wolof).
             </p>
-            <Link
-              to="/contact"
-              className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-jokko-deep transition hover:text-jokko-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-jokko focus-visible:ring-offset-4"
-            >
-              Contacter le support <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+            <div className="mt-4 flex flex-col gap-2.5">
+              <a
+                href={buildSupportWhatsAppUrl({ topic: module.title })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-jokko px-3.5 py-2.5 text-sm font-bold text-white transition hover:bg-jokko-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-jokko focus-visible:ring-offset-2"
+              >
+                <MessageCircle size={15} aria-hidden="true" />
+                Aide WhatsApp
+              </a>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 text-sm font-bold text-jokko-deep transition hover:text-jokko-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-jokko focus-visible:ring-offset-4"
+              >
+                Contacter par email <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </aside>
       </div>
