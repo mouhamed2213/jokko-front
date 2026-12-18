@@ -104,7 +104,7 @@ export default function Settings() {
     address: "",
     ninea: "",
     rccm: "",
-    cashCloseEmailEnabled: true,
+    cashCloseEmailEnabled: false,
   });
   const [cashCloseUpgradeOpen, setCashCloseUpgradeOpen] = useState(false);
   const [formErrors, setFormErrors] = useState<
@@ -172,7 +172,7 @@ export default function Settings() {
         address: res.data.address || "",
         ninea: res.data.ninea || "",
         rccm: res.data.rccm || "",
-        cashCloseEmailEnabled: res.data.cashCloseEmailEnabled ?? true,
+        cashCloseEmailEnabled: res.data.cashCloseEmailEnabled ?? false,
       });
       setLogoPreview(res.data.logoUrl || "");
       if (res.data.logoUrl) {
@@ -208,7 +208,7 @@ export default function Settings() {
         address: res.data.shop.address || "",
         ninea: res.data.shop.ninea || "",
         rccm: res.data.shop.rccm || "",
-        cashCloseEmailEnabled: res.data.shop.cashCloseEmailEnabled ?? true,
+        cashCloseEmailEnabled: res.data.shop.cashCloseEmailEnabled ?? false,
       });
       localStorage.setItem("shopName", res.data.shop.name);
       updateUser({ shopName: res.data.shop.name });
@@ -668,7 +668,7 @@ export default function Settings() {
                     Rapport automatique de clôture de caisse par e-mail
                   </p>
                   <p className="mt-0.5 text-xs text-slate-600">
-                    Recevez automatiquement par e-mail le bilan complet (Espèces, Wave, Orange Money, écarts et alertes stock) à chaque fermeture de caisse.
+                    Option désactivée par défaut (réservée à l'administrateur). Activez-la pour recevoir automatiquement par e-mail le bilan complet (Espèces, Wave, Orange Money, écarts et alertes stock) à chaque fermeture de caisse.
                   </p>
                 </div>
                 {(shop?.effectivePlanCode || user?.plan) === "PRO" ||
