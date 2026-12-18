@@ -8,7 +8,6 @@ import {
   MessageCircle,
   ShoppingBag,
   TrendingUp,
-  Users,
   Wallet,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -208,13 +207,40 @@ export default function SaasAnalyticsSection({
               <dt className="text-xs font-medium text-slate-600">
                 Utilisateurs actifs
               </dt>
-              <Users size={14} className="text-slate-600" />
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                  platformActivity.onlineNowUsersCount > 0
+                    ? "bg-emerald-50 text-jokko-deep"
+                    : "bg-slate-100 text-slate-600"
+                }`}
+                title="Utilisateurs ayant interagi dans les 5 dernières minutes"
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    platformActivity.onlineNowUsersCount > 0
+                      ? "bg-jokko"
+                      : "bg-slate-400"
+                  }`}
+                />
+                {platformActivity.onlineNowUsersCount} en ligne
+              </span>
             </div>
-            <dd className="mt-2 text-xl font-semibold tabular-nums tracking-tight text-slate-900 sm:text-2xl">
-              {platformActivity.activeUsersCount.toLocaleString("fr-FR")}
+            <dd className="mt-2 flex items-baseline gap-2 text-xl font-semibold tabular-nums tracking-tight text-slate-900 sm:text-2xl">
+              <span>{platformActivity.wauUsersCount.toLocaleString("fr-FR")}</span>
+              <span className="text-xs font-medium text-slate-500">
+                actifs 7j / {platformActivity.activeUsersCount.toLocaleString("fr-FR")} comptes
+              </span>
             </dd>
-            <p className="mt-1 text-xs text-slate-600">
-              Répartis sur {platformActivity.totalShopsCount} boutique(s)
+            <p className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs tabular-nums text-slate-600">
+              <span>
+                24h : <strong className="font-semibold text-slate-800">{platformActivity.dauUsersCount}</strong>
+              </span>
+              <span>
+                7j : <strong className="font-semibold text-slate-800">{platformActivity.wauUsersCount}</strong>
+              </span>
+              <span>
+                30j : <strong className="font-semibold text-slate-800">{platformActivity.mauUsersCount}</strong>
+              </span>
             </p>
           </div>
         </dl>

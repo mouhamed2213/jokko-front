@@ -143,6 +143,10 @@ export interface SuperAdminSaasAnalytics {
     gmvPreviousMonth: number;
     gmvDeltaPct: number | null;
     activeUsersCount: number;
+    onlineNowUsersCount: number;
+    dauUsersCount: number;
+    wauUsersCount: number;
+    mauUsersCount: number;
     totalShopsCount: number;
   };
 }
