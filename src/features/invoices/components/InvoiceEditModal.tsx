@@ -352,15 +352,15 @@ export function InvoiceEditModal({
           </div>
 
           {/* Ajout d'un article */}
-          <div className="mt-3 flex items-end gap-2">
-            <div className="flex-1">
+          <div className="mt-3 flex flex-wrap items-end gap-2">
+            <div className="min-w-0 flex-1 basis-48">
               <label className="mb-1 block text-xs text-gray-500">
                 Ajouter un produit
               </label>
               <select
                 value={editAddProductId}
                 onChange={(e) => setEditAddProductId(Number(e.target.value))}
-                className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-jokko"
+                className="w-full min-w-0 rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-jokko"
               >
                 <option value={0}>— Choisir un produit —</option>
                 {products.map((p) => (
@@ -370,7 +370,7 @@ export function InvoiceEditModal({
                 ))}
               </select>
             </div>
-            <div className="w-24">
+            <div className="w-20 shrink-0 sm:w-24">
               <label className="mb-1 block text-xs text-gray-500">Qté</label>
               <input
                 type="number" inputMode="numeric"
@@ -383,7 +383,7 @@ export function InvoiceEditModal({
             <button
               type="button"
               onClick={addItem}
-              className="flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+              className="flex shrink-0 items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:opacity-90"
             >
               <Plus size={14} /> Ajouter
             </button>

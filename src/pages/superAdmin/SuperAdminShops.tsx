@@ -170,7 +170,7 @@ export default function SuperAdminShops() {
   return (
     <div className="space-y-4">
       {/* Filtres */}
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center">
         <div className="relative flex-1">
           <Search
             size={16}
@@ -185,12 +185,12 @@ export default function SuperAdminShops() {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:flex xl:items-center">
           <select
             value={countryFilter}
             onChange={(e) => setCountryFilter(e.target.value)}
             aria-label="Filtrer par pays"
-            className="h-11 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 sm:w-40 sm:flex-none"
+            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 xl:w-40"
           >
             <option value="">Tous les pays</option>
             {UEMOA_COUNTRIES.map((c) => (
@@ -204,7 +204,7 @@ export default function SuperAdminShops() {
             value={businessTypeFilter}
             onChange={(e) => setBusinessTypeFilter(e.target.value)}
             aria-label="Filtrer par secteur"
-            className="h-11 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 sm:w-44 sm:flex-none"
+            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 xl:w-44"
           >
             <option value="">Tous les secteurs</option>
             {BUSINESS_TYPE_OPTIONS.map((opt) => (
@@ -218,7 +218,7 @@ export default function SuperAdminShops() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filtrer par statut"
-            className="h-11 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 sm:w-44 sm:flex-none"
+            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 xl:w-44"
           >
             <option value="">Tous les statuts</option>
             <option value="ACTIVE">Actif</option>
@@ -231,7 +231,7 @@ export default function SuperAdminShops() {
             value={planFilter}
             onChange={(e) => setPlanFilter(e.target.value)}
             aria-label="Filtrer par forfait"
-            className="h-11 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 sm:w-40 sm:flex-none"
+            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 xl:w-40"
           >
             <option value="">Tous les plans</option>
             <option value="FREE">Gratuit</option>
@@ -441,8 +441,8 @@ export default function SuperAdminShops() {
                   </span>
                 </div>
 
-                <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs">
-                  <div className="flex items-center gap-1.5">
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {shop.subscription ? (
                       <span
                         className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold ${
@@ -456,10 +456,24 @@ export default function SuperAdminShops() {
                     ) : (
                       <span className="text-slate-600">Sans abonnement</span>
                     )}
+                    <span className="tabular-nums text-slate-500">
+                      · {shop.counts.products} prod. · {shop.counts.sales} v.
+                    </span>
                   </div>
-                  <span className="tabular-nums text-slate-600">
-                    {shop.counts.products} prod. · {shop.counts.sales} ventes
-                  </span>
+                  {shop.subscription?.endDate &&
+                    shop.subscription.plan.code !== "FREE" && (
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setRenewalShop(shop);
+                        }}
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-jokko/30 bg-emerald-50 px-2.5 text-xs font-semibold text-jokko-deep hover:bg-jokko/15"
+                      >
+                        <CalendarPlus size={12} />
+                        Prolonger
+                      </button>
+                    )}
                 </div>
               </article>
             ))}

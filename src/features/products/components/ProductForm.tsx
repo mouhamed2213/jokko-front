@@ -914,7 +914,7 @@ export function ProductForm({
                   quantité à la vente.
                 </p>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="rounded-xl bg-white p-3 space-y-2 border border-gray-200">
                   <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide">
                     Demi-gros

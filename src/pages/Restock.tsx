@@ -248,7 +248,7 @@ export default function Restock() {
         <button
           type="button"
           onClick={() => handleOpenNewOrder([])}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-jokko px-4 text-sm font-semibold text-white shadow-xs transition hover:bg-jokko-deep"
+          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-jokko px-4 text-sm font-semibold text-white shadow-xs transition hover:bg-jokko-deep"
         >
           <Plus size={16} />
           Nouveau réapprovisionnement

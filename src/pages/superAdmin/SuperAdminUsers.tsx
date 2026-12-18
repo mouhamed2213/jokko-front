@@ -106,7 +106,7 @@ export default function SuperAdminUsers() {
         <div>
           <p className="mt-1 text-sm text-slate-600">Gérez les accès à l'administration de Jokko Business.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => void loadAdmins(true)} disabled={refreshing} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-app-bg">
             <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} /> Actualiser
           </button>
@@ -141,7 +141,7 @@ export default function SuperAdminUsers() {
       )}
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-4">
           <div className="flex items-center gap-2 font-semibold text-ink"><Users size={18} /> Administrateurs ({admins.length})</div>
           <span className="text-xs text-slate-600">Comptes distincts des utilisateurs des boutiques</span>
         </div>

@@ -368,7 +368,7 @@ export default function Settings() {
           Ce logo apparaîtra dans la barre latérale et sur toutes vos factures.
         </p>
 
-        <div className="flex items-start gap-6">
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:gap-6">
           <div
             onClick={() =>
               isAdmin && !uploading && fileInputRef.current?.click()

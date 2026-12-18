@@ -430,7 +430,7 @@ export default function Sales() {
       )}
 
       {/* Barre de recherche, catégorie et historique */}
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <Search
             size={16}
@@ -445,7 +445,7 @@ export default function Sales() {
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setShowScannerModal(true)}
@@ -462,7 +462,7 @@ export default function Sales() {
               setCategoryFilter(e.target.value ? Number(e.target.value) : "")
             }
             aria-label="Filtrer par catégorie"
-            className="h-11 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 sm:w-48 sm:flex-none"
+            className="h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 lg:w-48 lg:flex-none"
           >
             <option value="">Toutes catégories</option>
             {categories.map((cat) => (
@@ -486,10 +486,10 @@ export default function Sales() {
       {/* Contenu principal : produits + panier */}
       <div
         className={`grid grid-cols-1 gap-5 ${
-          cart.length ? "lg:grid-cols-[1fr_380px]" : ""
+          cart.length ? "lg:grid-cols-[1fr_360px] xl:grid-cols-[1fr_380px]" : ""
         }`}
       >
-        <div>
+        <div className="min-w-0">
           {loadingProducts ? (
             <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
               Chargement des produits...
@@ -502,8 +502,8 @@ export default function Sales() {
             <div
               className={`grid grid-cols-2 gap-3 sm:gap-4 ${
                 cart.length
-                  ? "sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4"
-                  : "sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5"
+                  ? "sm:grid-cols-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+                  : "sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
               }`}
             >
               {filteredProducts.map((p) => {
@@ -541,9 +541,9 @@ export default function Sales() {
         )}
       </div>
 
-      {/* Sticky CTA mobile : ancré au-dessus de la Bottom Navigation Bar */}
+      {/* Sticky CTA mobile/tablette : ancré au-dessus de la Bottom Nav sur mobile, à droite de la sidebar sur tablette */}
       {cart.length > 0 && (
-        <div className="fixed inset-x-0 bottom-[56px] z-30 border-t border-slate-200 bg-white/95 px-4 py-2.5 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] backdrop-blur-md md:bottom-0 lg:hidden">
+        <div className="fixed inset-x-0 bottom-[56px] z-30 border-t border-slate-200 bg-white/95 px-4 py-2.5 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] backdrop-blur-md md:bottom-0 md:left-64 lg:hidden">
           <button
             type="button"
             onClick={scrollToCart}

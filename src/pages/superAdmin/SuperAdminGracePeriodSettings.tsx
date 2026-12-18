@@ -69,7 +69,7 @@ export default function SuperAdminGracePeriodSettings() {
           <div>
             <h2 className="font-semibold text-ink">Durée supplémentaire</h2>
             <p className="mt-1 text-sm leading-6 text-slate-600">
-              À l'expiration d'un abonnement payant ou d'une période d'essai, le propriétaire et les responsables des boutiques secondaires conservent les droits du forfait pendant cette durée. À son terme, la boutique principale passe au forfait gratuit. Une durée déjà attribuée à une période de grâce en cours reste inchangée ; ce réglage s'applique aux prochaines expirations.
+              À l'expiration d'un abonnement payant, le propriétaire et les responsables des boutiques secondaires conservent les droits du forfait pendant cette durée (les essais gratuits de 14 jours ne bénéficient pas de période de grâce). À son terme, la boutique principale passe au forfait gratuit. Une durée déjà attribuée à une période de grâce en cours reste inchangée ; ce réglage s'applique aux prochaines expirations.
             </p>
           </div>
         </div>

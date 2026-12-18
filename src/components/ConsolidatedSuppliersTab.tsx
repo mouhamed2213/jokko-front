@@ -83,17 +83,17 @@ export default function ConsolidatedSuppliersTab({
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {data.shops.map((shop) => (
           <div
             key={shop.shopId}
             className="rounded-2xl bg-white p-5 shadow-sm"
           >
             <div className="flex items-center gap-2">
-              <Store size={16} className="text-slate-600" />
-              <p className="font-semibold text-slate-900">{shop.shopName}</p>
+              <Store size={16} className="shrink-0 text-slate-600" />
+              <p className="truncate font-semibold text-slate-900">{shop.shopName}</p>
             </div>
-            <div className="mt-3 grid grid-cols-3 gap-3 text-sm">
+            <div className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
               <div>
                 <p className="text-xs text-slate-600">Fournisseurs</p>
                 <p className="font-semibold text-slate-700">

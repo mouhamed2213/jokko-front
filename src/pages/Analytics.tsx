@@ -502,7 +502,7 @@ export default function Analytics() {
               )}
             </div>
           )}
-          <div className="grid gap-5 lg:grid-cols-[1.4fr_0.6fr]">
+          <div className="grid gap-5 xl:grid-cols-[1.4fr_0.6fr]">
             <div className="rounded-2xl bg-white p-5 shadow-sm">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -682,7 +682,7 @@ export default function Analytics() {
                 <EmptyState message="Aucune donnée disponible." />
               )}
             </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
               <Kpi title="Encaissé" value={formatMoney((multiStoreMode ? multiStoreData?.consolidated.collected : data?.kpis.collected) ?? 0)} icon={<Wallet size={18} />} />
               <Kpi title="Créances" value={formatMoney((multiStoreMode ? multiStoreData?.consolidated.receivables : data?.kpis.receivables) ?? 0)} icon={<AlertTriangle size={18} />} />
               <Kpi title="Valeur stock" value={formatMoney((multiStoreMode ? multiStoreData?.consolidated.stockValue : data?.kpis.stockValue) ?? 0)} icon={<Boxes size={18} />} />

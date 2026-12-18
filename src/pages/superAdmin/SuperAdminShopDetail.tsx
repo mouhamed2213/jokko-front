@@ -416,16 +416,18 @@ export default function SuperAdminShopDetail() {
   return (
     <div className="flex flex-col gap-5">
       {/* Back button + header */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-start gap-3 sm:items-center">
         <button
+          type="button"
           onClick={() => navigate("/admin/shops")}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm hover:bg-ink/5"
+          aria-label="Retour à la liste des boutiques"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm hover:bg-ink/5"
         >
           <ArrowLeft size={16} />
         </button>
-        <div>
-          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-ink">{shop.name}</h2>
-          <p className="text-sm text-slate-600">
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-xl font-semibold tracking-[-0.03em] text-ink sm:text-2xl">{shop.name}</h2>
+          <p className="text-xs text-slate-600 sm:text-sm">
             {shop.currentShop === "PRIMARY"
               ? "Boutique principale"
               : "Boutique secondaire"}
@@ -437,48 +439,50 @@ export default function SuperAdminShopDetail() {
             {shop.primaryShop && ` · rattachée à ${shop.primaryShop.name}`}
           </p>
         </div>
-        <span
-          className={`ml-auto rounded-full px-3 py-1 text-xs font-medium ${
-            shop.status === "ACTIVE"
-              ? "bg-jokko/10 text-jokko"
-              : isPendingDeletion
-                ? "bg-amber-100 text-amber-800"
-                : isArchived
-                  ? "bg-red-50 text-red-600"
-                  : "bg-ink/5 text-slate-600"
-          }`}
-        >
-          {isArchived
-            ? "ARCHIVÉE"
-            : isPendingDeletion
-              ? "SUPPRESSION PRÉVUE"
-              : shop.status}
-        </span>
-        {!isPendingDeletion && (
-          <button
-            type="button"
-            onClick={() => {
-              setConfirmName("");
-              setArchiveModalOpen(true);
-            }}
-            className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-              isArchived
-                ? "border-jokko/25 text-jokko-deep hover:bg-jokko/10"
-                : "border-red-200 text-red-600 hover:bg-red-50"
+        <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-medium ${
+              shop.status === "ACTIVE"
+                ? "bg-jokko/10 text-jokko"
+                : isPendingDeletion
+                  ? "bg-amber-100 text-amber-800"
+                  : isArchived
+                    ? "bg-red-50 text-red-600"
+                    : "bg-ink/5 text-slate-600"
             }`}
           >
-            {isArchived ? <ArchiveRestore size={14} /> : <Archive size={14} />}
-            {isArchived ? "Restaurer" : "Archiver"}
+            {isArchived
+              ? "ARCHIVÉE"
+              : isPendingDeletion
+                ? "SUPPRESSION PRÉVUE"
+                : shop.status}
+          </span>
+          {!isPendingDeletion && (
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmName("");
+                setArchiveModalOpen(true);
+              }}
+              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                isArchived
+                  ? "border-jokko/25 text-jokko-deep hover:bg-jokko/10"
+                  : "border-red-200 text-red-600 hover:bg-red-50"
+              }`}
+            >
+              {isArchived ? <ArchiveRestore size={14} /> : <Archive size={14} />}
+              {isArchived ? "Restaurer" : "Archiver"}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={openDeleteModal}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700"
+          >
+            <Trash2 size={14} />
+            Supprimer
           </button>
-        )}
-        <button
-          type="button"
-          onClick={openDeleteModal}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700"
-        >
-          <Trash2 size={14} />
-          Supprimer
-        </button>
+        </div>
       </div>
 
       {isPendingDeletion && (
@@ -619,11 +623,11 @@ export default function SuperAdminShopDetail() {
 
           {/* Subscription card */}
           <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5">
               <h3 className="flex items-center gap-2 text-base font-semibold tracking-tight">
                 <Crown size={15} /> Abonnement
               </h3>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   disabled
                   title="Fonctionnalité en cours de développement côté backend"
@@ -659,7 +663,7 @@ export default function SuperAdminShopDetail() {
 
             {shop.subscription ? (
               <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span
                     className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                       planBadge[shop.subscription.plan.code] ??
@@ -809,15 +813,15 @@ export default function SuperAdminShopDetail() {
               {shop.users.map((u) => (
                 <div
                   key={u.id}
-                  className="flex items-center justify-between rounded-xl bg-app-bg px-4 py-2.5"
+                  className="flex items-center justify-between gap-3 rounded-xl bg-app-bg px-4 py-2.5"
                 >
-                  <div>
-                    <p className="text-sm font-medium text-slate-700">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-slate-700">
                       {u.name}
                     </p>
-                    <p className="text-xs text-slate-600">{u.email}</p>
+                    <p className="truncate text-xs text-slate-600">{u.email}</p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-2">
                     <span className="text-xs text-slate-600">{u.role}</span>
                     <span
                       className={`h-2 w-2 rounded-full ${u.isActive ? "bg-jokko/100" : "bg-gray-300"}`}
@@ -945,13 +949,13 @@ export default function SuperAdminShopDetail() {
                 {shop.auditLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="flex items-center justify-between text-sm"
+                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm"
                   >
-                    <span className="text-slate-700">
+                    <span className="min-w-0 text-slate-700">
                       <span className="font-medium">{log.actorName}</span> —{" "}
                       {log.action}
                     </span>
-                    <span className="text-xs text-slate-600">
+                    <span className="shrink-0 text-xs tabular-nums text-slate-600">
                       {new Date(log.createdAt).toLocaleDateString("fr-FR")}
                     </span>
                   </div>
@@ -965,7 +969,7 @@ export default function SuperAdminShopDetail() {
       {/* Archive / restore modal */}
       {archiveModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl">
+          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-xl sm:p-6">
             <h3 className="mb-2 text-lg font-bold text-ink">
               {isArchived ? "Restaurer la boutique" : "Archiver la boutique"}
             </h3>
@@ -1027,7 +1031,7 @@ export default function SuperAdminShopDetail() {
       {/* Plan change modal */}
       {planModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-xl">
+          <div className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-3xl bg-white p-5 shadow-xl sm:p-6">
             <h3 className="mb-1 text-lg font-bold text-ink">
               Changer le plan
             </h3>
@@ -1174,7 +1178,7 @@ export default function SuperAdminShopDetail() {
       )}
       {deleteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-[1px]">
-          <div className="w-full max-w-md rounded-2xl border border-red-200 bg-white p-6 shadow-xl">
+          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-red-200 bg-white p-5 shadow-xl sm:p-6">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-700">
                 <Trash2 size={18} />

@@ -238,7 +238,7 @@ function AddShopModal({
 
   return (
     <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95 duration-200">
+      <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl animate-in fade-in zoom-in-95 duration-200 sm:p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-bold text-slate-900">
             Nouvelle boutique
@@ -377,18 +377,18 @@ function AddShopModal({
             )}
           </div>
 
-          <div className="flex gap-3 sm:col-span-2 pt-2">
+          <div className="flex flex-wrap gap-3 pt-2 sm:col-span-2">
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-jokko px-6 py-3 text-sm font-medium text-white hover:bg-jokko-deep disabled:opacity-60 transition"
+              className="flex-1 rounded-xl bg-jokko px-5 py-3 text-sm font-medium text-white transition hover:bg-jokko-deep disabled:opacity-60 sm:flex-none sm:px-6"
             >
               {submitting ? "Création..." : "Créer la boutique"}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-gray-300 px-6 py-3 text-sm text-gray-700 hover:bg-gray-50"
+              className="flex-1 rounded-xl border border-gray-300 px-5 py-3 text-sm text-gray-700 hover:bg-gray-50 sm:flex-none sm:px-6"
             >
               Annuler
             </button>

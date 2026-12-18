@@ -160,7 +160,7 @@ export function ProfitAnalyticsSection({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
             <p className="text-xs font-medium text-slate-500">
               1. Chiffre d'affaires
@@ -249,7 +249,7 @@ export function ProfitAnalyticsSection({
 
       {/* 2. Points d'attention actionnables */}
       {hasAlerts && (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
           {alerts.lossProducts.length > 0 && (
             <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4">
               <p className="text-xs font-semibold uppercase text-rose-700">

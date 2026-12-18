@@ -193,7 +193,7 @@ export function ProformaTab({
   return (
     <div className="space-y-5">
       {/* KPI */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-2xl bg-white p-4 shadow-sm">
           <p className="text-xs text-slate-500">Total proformas</p>
           <p className="mt-1 text-2xl font-bold text-slate-900">
@@ -238,14 +238,14 @@ export function ProformaTab({
             className="w-full rounded-xl border border-gray-300 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-jokko"
           />
         </div>
-        <div className="flex w-full items-center gap-2 sm:w-auto">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <select
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="flex-1 rounded-xl border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-jokko sm:flex-none"
+            className="min-w-0 flex-1 rounded-xl border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-jokko sm:flex-none"
           >
             <option value="">Tous les statuts</option>
             <option value="DRAFT">Brouillon</option>

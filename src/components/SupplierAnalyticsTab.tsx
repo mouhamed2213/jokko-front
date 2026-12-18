@@ -141,31 +141,31 @@ export default function SupplierAnalyticsTab({ locked, onUpgradeClick }: Props) 
                   </span>
                   <p className="font-medium text-slate-900">{s.name}</p>
                 </div>
-                <div className="flex items-center gap-6">
-                  <div className="text-right text-sm">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+                  <div className="text-left text-sm sm:text-right">
                     <p className="text-xs text-slate-600">Acheté</p>
-                    <p className="font-semibold text-slate-700">
+                    <p className="font-semibold tabular-nums text-slate-700">
                       {formatMoney(s.totalPurchases)}
                     </p>
                   </div>
-                  <div className="text-right text-sm">
+                  <div className="text-left text-sm sm:text-right">
                     <p className="text-xs text-slate-600">Dette</p>
                     <p
-                      className={`font-semibold ${s.totalDebt > 0 ? "text-red-600" : "text-emerald-600"}`}
+                      className={`font-semibold tabular-nums ${s.totalDebt > 0 ? "text-red-600" : "text-emerald-600"}`}
                     >
                       {formatMoney(s.totalDebt)}
                     </p>
                   </div>
-                  <div className="text-right text-sm">
+                  <div className="text-left text-sm sm:text-right">
                     <p className="text-xs text-slate-600">Livraisons</p>
-                    <p className="font-semibold text-slate-700">
+                    <p className="font-semibold tabular-nums text-slate-700">
                       {s.deliveries}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => openProductsModal(s)}
-                    className="flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-100"
+                    className="flex shrink-0 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-100"
                   >
                     <Package size={13} />
                     Voir ses produits

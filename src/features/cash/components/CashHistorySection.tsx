@@ -75,8 +75,8 @@ export function CashHistorySection({
                   onLoadSessionDetail(session.id);
                 }}
               >
-                <div>
-                  <div className="flex items-center gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <p className="font-semibold text-slate-900">
                       {new Date(session.openedAt).toLocaleDateString("fr-FR", {
                         weekday: "long",
@@ -172,7 +172,7 @@ export function CashHistorySection({
                       ` • ${(session as any).user.name}`}
                   </p>
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   <div className="text-right text-sm">
                     <p className="text-slate-600 text-xs">Ouverture</p>
                     <p className="font-medium">
@@ -287,11 +287,11 @@ export function CashHistorySection({
                           return (
                             <div
                               key={tx.id}
-                              className="flex items-center justify-between rounded-xl bg-white px-4 py-2.5"
+                              className="flex items-center justify-between gap-3 rounded-xl bg-white px-3.5 py-2.5 sm:px-4"
                             >
-                              <div className="flex items-center gap-3">
+                              <div className="flex min-w-0 items-center gap-3">
                                 <div
-                                  className={`rounded-full p-1 ${
+                                  className={`shrink-0 rounded-full p-1 ${
                                     tx.type === "IN"
                                       ? "bg-emerald-100"
                                       : "bg-red-100"
@@ -309,13 +309,13 @@ export function CashHistorySection({
                                     />
                                   )}
                                 </div>
-                                <div>
-                                  <p className="text-xs font-medium text-slate-800">
+                                <div className="min-w-0">
+                                  <p className="truncate text-xs font-medium text-slate-800">
                                     {tx.label}
                                   </p>
-                                  <div className="flex items-center gap-1 mt-0.5">
-                                    <MethodIcon method={method} cls="h-3 w-3" />
-                                    <p className="text-xs text-slate-600">
+                                  <div className="mt-0.5 flex items-center gap-1">
+                                    <MethodIcon method={method} cls="h-3 w-3 shrink-0" />
+                                    <p className="truncate text-xs text-slate-600">
                                       {config.name} •{" "}
                                       {new Date(
                                         tx.createdAt,
@@ -328,7 +328,7 @@ export function CashHistorySection({
                                 </div>
                               </div>
                               <span
-                                className={`text-xs font-bold ${
+                                className={`shrink-0 text-xs font-bold tabular-nums ${
                                   tx.type === "IN"
                                     ? "text-emerald-600"
                                     : "text-red-600"

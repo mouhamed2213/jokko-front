@@ -131,7 +131,7 @@ export function SubscriptionPlanCard({
     <div className="rounded-2xl bg-white shadow-sm overflow-hidden">
       {/* Header statut */}
       <div
-        className={`px-6 py-4 flex items-center justify-between ${
+        className={`flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 ${
           isTrialing
             ? "bg-blue-50 border-b border-blue-100"
             : isGracePeriod
@@ -141,9 +141,9 @@ export function SubscriptionPlanCard({
                 : "bg-emerald-50 border-b border-emerald-100"
         }`}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <div
-            className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
               isTrialing
                 ? "bg-blue-100"
                 : isGracePeriod
@@ -344,7 +344,7 @@ export function SubscriptionPlanCard({
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 lg:grid-cols-3">
             {PLANS_INFO.filter(
               (p) => getPlanIndex(p.code) > currentPlanIndex,
             ).map((plan) => (

@@ -74,14 +74,14 @@ export function SupplierCard({
   return (
     <div className="rounded-2xl bg-white shadow-sm overflow-hidden">
       {/* En-tête fournisseur */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-700">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-700">
             {s.name.charAt(0).toUpperCase()}
           </div>
-          <div>
-            <p className="font-semibold text-slate-900">{s.name}</p>
-            <p className="text-sm text-gray-500">
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-slate-900">{s.name}</p>
+            <p className="break-all text-sm text-gray-500">
               {s.phone || "Pas de téléphone"}
               {s.email ? ` • ${s.email}` : ""}
             </p>
@@ -148,8 +148,8 @@ export function SupplierCard({
 
       {/* Section expandée */}
       {expanded && (
-        <div className="border-t bg-slate-50 px-5 py-4 space-y-4">
-          <div className="grid grid-cols-3 gap-3 text-center text-sm">
+        <div className="space-y-4 border-t bg-slate-50 px-4 py-4 sm:px-5">
+          <div className="grid grid-cols-1 gap-3 text-center text-sm sm:grid-cols-3">
             <div className="rounded-xl bg-white p-3">
               <p className="text-xs text-slate-600">Total achats</p>
               <p className="font-bold text-slate-900">
@@ -275,9 +275,9 @@ export function SupplierCard({
                 {s.supplierDebts.map((d: SupplierDebt) => (
                   <div
                     key={d.id}
-                    className="flex items-center justify-between rounded-xl bg-white px-4 py-3"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-4 py-3"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-sm font-medium text-slate-800">
                         Total : {formatMoney(d.totalAmount)}
                         {d.note && (

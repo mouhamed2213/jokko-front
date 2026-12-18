@@ -152,11 +152,11 @@ export function PaymentSplitInput({
 
       <div className="space-y-2">
         {splits.map((row, idx) => (
-          <div key={idx} className="flex items-center gap-2">
+          <div key={idx} className="flex items-center gap-1.5 sm:gap-2">
             <PaymentMethodSelect
               value={row.paymentMethod}
               onChange={(method) => updateRow(idx, { paymentMethod: method })}
-              className="flex-1 bg-white !py-2 text-xs"
+              className="min-w-0 flex-1 bg-white !py-2 text-xs"
             />
             <input
               type="number"
@@ -168,7 +168,7 @@ export function PaymentSplitInput({
               onChange={(e) =>
                 updateRow(idx, { amount: Math.max(0, Number(e.target.value)) })
               }
-              className="h-10 w-28 rounded-lg border border-slate-300 bg-white px-2.5 text-right text-sm font-semibold tabular-nums text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
+              className="h-10 w-24 shrink-0 rounded-lg border border-slate-300 bg-white px-2 text-right text-sm font-semibold tabular-nums text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 sm:w-28 sm:px-2.5"
               placeholder="Montant"
             />
             <button

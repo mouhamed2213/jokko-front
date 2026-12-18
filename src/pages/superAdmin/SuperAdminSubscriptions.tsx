@@ -106,7 +106,7 @@ export default function SuperAdminSubscriptions() {
           type="button"
           onClick={() => void load()}
           disabled={loading}
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
+          className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60 sm:w-auto"
         >
           <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
           Actualiser
@@ -114,8 +114,8 @@ export default function SuperAdminSubscriptions() {
       </div>
 
       {/* Filtres */}
-      <div className="grid gap-2.5 sm:grid-cols-[minmax(220px,1fr)_180px_160px]">
-        <div className="relative">
+      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[minmax(200px,1fr)_180px_160px]">
+        <div className="relative sm:col-span-2 lg:col-span-1">
           <Search
             size={16}
             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600"

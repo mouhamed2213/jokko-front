@@ -80,7 +80,7 @@ export default function AccountSecurity({ mode = "shop" }: Props) {
         <h2 className="text-lg font-semibold text-slate-900">Adresse email</h2>
         {emailStatus && (
           <div className="mt-3 rounded-xl bg-slate-50 p-4 text-sm">
-            <p className="font-medium text-slate-800">{emailStatus.email}</p>
+            <p className="break-all font-medium text-slate-800">{emailStatus.email}</p>
             <p className={emailStatus.emailVerifiedAt ? "mt-1 text-emerald-700" : "mt-1 text-amber-700"}>
               {emailStatus.emailVerifiedAt ? "Adresse vérifiée" : "Adresse non vérifiée"}
             </p>

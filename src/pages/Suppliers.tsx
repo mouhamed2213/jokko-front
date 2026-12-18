@@ -206,7 +206,7 @@ export default function Suppliers() {
   return (
     <section className="space-y-6">
       {/* Onglets */}
-      <div className="flex gap-2 border-b border-gray-200">
+      <div className="flex gap-1 overflow-x-auto border-b border-gray-200 sm:gap-2">
         {(
           [
             { key: "list", label: "Fournisseurs" },
@@ -218,7 +218,7 @@ export default function Suppliers() {
             key={tab.key}
             type="button"
             onClick={() => setActiveTab(tab.key)}
-            className={`flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-sm font-medium transition ${
+            className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm font-medium transition sm:px-4 ${
               activeTab === tab.key
                 ? "border-emerald-600 text-emerald-700"
                 : "border-transparent text-gray-500 hover:text-slate-800"
@@ -316,23 +316,23 @@ export default function Suppliers() {
 
           {/* Alerte caisse fermée */}
           {cashOpen === false && (
-            <div className="rounded-2xl bg-red-50 border border-red-200 px-5 py-4 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
+              <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600">
                   <Lock size={20} />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="font-semibold text-red-800">
                     Caisse fermée — Paiements bloqués
                   </p>
-                  <p className="text-sm text-red-600 mt-0.5">
+                  <p className="mt-0.5 text-sm text-red-600">
                     Ouvrez la caisse pour payer vos fournisseurs.
                   </p>
                 </div>
               </div>
               <a
                 href="/cash"
-                className="shrink-0 rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 transition"
+                className="shrink-0 self-start rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 sm:self-auto"
               >
                 Ouvrir la caisse →
               </a>

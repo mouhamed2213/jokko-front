@@ -22,6 +22,14 @@ const pages: { path: string; end?: boolean; info: PageInfo }[] = [
     },
   },
   {
+    path: "/admin/help-videos",
+    end: true,
+    info: {
+      title: "Vidéos d'aide",
+      description: "Tutoriels vidéo Français & Wolof du Centre d'aide",
+    },
+  },
+  {
     path: "/admin/settings",
     end: true,
     info: {

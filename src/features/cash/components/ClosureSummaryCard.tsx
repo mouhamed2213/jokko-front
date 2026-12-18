@@ -62,7 +62,7 @@ export function ClosureSummaryCard({
             minute: "2-digit",
           })}
         </p>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
             {
               label: "Ouverture",
@@ -131,15 +131,15 @@ export function ClosureSummaryCard({
                 return (
                   <div
                     key={m.method}
-                    className={`flex items-center justify-between rounded-2xl px-4 py-3 ${config.bg}`}
+                    className={`flex items-center justify-between gap-3 rounded-2xl px-4 py-3 ${config.bg}`}
                   >
-                    <div className="flex items-center gap-3">
-                      <MethodIcon method={m.method} cls="h-10 w-10" />
-                      <div>
-                        <p className={`font-semibold text-sm ${config.text}`}>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <MethodIcon method={m.method} cls="h-10 w-10 shrink-0" />
+                      <div className="min-w-0">
+                        <p className={`truncate font-semibold text-sm ${config.text}`}>
                           {config.name}
                         </p>
-                        <p className="text-xs text-slate-600">
+                        <p className="truncate text-xs text-slate-600">
                           +{formatMoney(m.totalIn)} entré
                           {m.totalOut > 0
                             ? ` • -${formatMoney(m.totalOut)} sorti`
@@ -147,7 +147,7 @@ export function ClosureSummaryCard({
                         </p>
                       </div>
                     </div>
-                    <p className={`font-bold text-base ${config.text}`}>
+                    <p className={`shrink-0 font-bold text-sm tabular-nums sm:text-base ${config.text}`}>
                       {formatMoney(m.net)}
                     </p>
                   </div>

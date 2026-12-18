@@ -262,9 +262,9 @@ export default function Clients() {
     <section className="space-y-6">
       {/* 1. Message si la limite est atteinte */}
       {isLimitCustomerReached && (
-        <div className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 animate-in fade-in duration-200">
-          <div className="flex items-center gap-2">
-            <AlertTriangle size={18} className="text-red-600 shrink-0" />
+        <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 animate-in fade-in duration-200 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-start gap-2 sm:items-center">
+            <AlertTriangle size={18} className="mt-0.5 shrink-0 text-red-600 sm:mt-0" />
             <span>
               <b>Limite atteinte !</b> Vous avez enregistré {limitCostumer}/
               {maxCustomers} clients. Passez au Plan Starter pour obtenir un
@@ -274,7 +274,7 @@ export default function Clients() {
           <button
             type="button"
             onClick={() => setIsUpgradeModalOpen(true)}
-            className="shrink-0 rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 transition"
+            className="shrink-0 self-start rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 sm:self-auto"
           >
             Augmenter la limite
           </button>
@@ -459,16 +459,16 @@ export default function Clients() {
               key={client.id}
               className="rounded-2xl bg-white shadow-sm overflow-hidden"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
                     {client.name.charAt(0).toUpperCase()}
                   </div>
-                  <div>
-                    <p className="font-semibold text-slate-900">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-slate-900">
                       {client.name}
                     </p>
-                    <p className="text-sm text-gray-500">
+                    <p className="break-all text-sm text-gray-500">
                       {client.phone}
                       {client.email ? ` • ${client.email}` : ""}
                     </p>
@@ -563,12 +563,12 @@ export default function Clients() {
       {historyClient && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white shadow-xl">
-            <div className="sticky top-0 flex flex-wrap items-center justify-between gap-3 border-b bg-white px-6 py-4">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900">
+            <div className="sticky top-0 flex flex-wrap items-center justify-between gap-3 border-b bg-white px-5 py-4 sm:px-6">
+              <div className="min-w-0">
+                <h3 className="truncate text-lg font-bold text-slate-900">
                   Historique de {historyClient.name}
                 </h3>
-                <p className="text-sm text-gray-500">
+                <p className="break-all text-sm text-gray-500">
                   {historyClient.phone}
                   {historyClient.email ? ` • ${historyClient.email}` : ""}
                 </p>

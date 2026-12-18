@@ -258,7 +258,7 @@ export function BarcodeScannerModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b bg-slate-900 px-5 py-4 text-white">
           <div className="flex items-center gap-2.5">
             <ScanBarcode size={20} className="shrink-0 text-emerald-400" />

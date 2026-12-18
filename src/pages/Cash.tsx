@@ -300,7 +300,7 @@ export default function Cash() {
       ) : (
         <>
           {/* Résumé caisse ouverte */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
             <div className="rounded-xl bg-ink p-4 text-white sm:p-5">
               <p className="text-xs font-medium text-white/75">Solde actuel</p>
               <p className="mt-2 text-xl font-semibold tabular-nums sm:text-2xl">

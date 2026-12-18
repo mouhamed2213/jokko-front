@@ -110,7 +110,7 @@ export default function Stock() {
       </div>
 
       {/* Filtres */}
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
         <select
           value={productFilter}
           onChange={(e) => {
@@ -118,7 +118,7 @@ export default function Stock() {
             setPage(1);
           }}
           aria-label="Filtrer par produit"
-          className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 sm:w-56"
+          className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 lg:w-56"
         >
           <option value="">Tous les produits</option>
           {products.map((p) => (
@@ -128,7 +128,7 @@ export default function Stock() {
           ))}
         </select>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setShowScannerModal(true)}
@@ -146,7 +146,7 @@ export default function Stock() {
               setPage(1);
             }}
             aria-label="Filtrer par type de mouvement"
-            className="h-11 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 sm:w-44 sm:flex-none"
+            className="h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 lg:w-44 lg:flex-none"
           >
             <option value="">Tous les types</option>
             <option value="ENTRY">Entrées</option>

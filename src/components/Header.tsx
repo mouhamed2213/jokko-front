@@ -224,11 +224,11 @@ export default function Header() {
                   strokeWidth={1.75}
                   className="mt-0.5 shrink-0 text-amber-700"
                 />
-                <div>
+                <div className="min-w-0">
                   <p className="font-semibold">
                     Votre adresse email n'est pas encore vérifiée.
                   </p>
-                  <p className="mt-0.5 text-xs text-amber-900">
+                  <p className="mt-0.5 break-all text-xs text-amber-900">
                     Confirmez{" "}
                     {user?.email || "votre adresse"} pour
                     sécuriser votre compte.

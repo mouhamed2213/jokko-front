@@ -46,14 +46,14 @@ export default function SuperAdminMaintenanceSettings() {
         <p className="mt-1 text-sm text-slate-600">Rendez temporairement la plateforme inaccessible aux utilisateurs pendant une intervention.</p>
       </div>
 
-      <div className={`rounded-2xl border p-5 ${enabled ? "border-sun/50 bg-sun/20" : "border-jokko/25 bg-jokko/10"}`}>
-        <div className="flex items-start gap-3">
-          {enabled ? <AlertTriangle className="mt-0.5 text-ink" /> : <ShieldCheck className="mt-0.5 text-jokko-deep" />}
+      <div className={`rounded-2xl border p-4 sm:p-5 ${enabled ? "border-sun/50 bg-sun/20" : "border-jokko/25 bg-jokko/10"}`}>
+        <div className="flex flex-wrap items-start gap-3">
+          {enabled ? <AlertTriangle className="mt-0.5 shrink-0 text-ink" /> : <ShieldCheck className="mt-0.5 shrink-0 text-jokko-deep" />}
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-ink">{enabled ? "Maintenance activée" : "Plateforme opérationnelle"}</p>
             <p className="mt-1 text-sm text-slate-700">{enabled ? "Les utilisateurs classiques ne pourront plus accéder aux fonctionnalités de la plateforme." : "Les utilisateurs peuvent accéder normalement à la plateforme."}</p>
           </div>
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${enabled ? "bg-sun/50 text-ink" : "bg-jokko/25 text-jokko-deep"}`}>{enabled ? "Activée" : "Désactivée"}</span>
+          <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${enabled ? "bg-sun/50 text-ink" : "bg-jokko/25 text-jokko-deep"}`}>{enabled ? "Activée" : "Désactivée"}</span>
         </div>
       </div>
 

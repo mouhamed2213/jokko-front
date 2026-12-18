@@ -137,21 +137,21 @@ export default function Users() {
     <section className="space-y-6">
       {/* Header */}
       {limiteReached && (
-        <div className="mb-4 flex items-center justify-between rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 animate-in fade-in duration-200">
-          <div className="flex items-center gap-2">
-            <AlertTriangle size={18} className="text-red-600 shrink-0" />
+        <div className="mb-4 flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 animate-in fade-in duration-200 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-start gap-2 sm:items-center">
+            <AlertTriangle size={18} className="mt-0.5 shrink-0 text-red-600 sm:mt-0" />
             <span>{limiteMessage}</span>
           </div>
           <button
             onClick={() => setIsUpgradeModalOpen(true)}
-            className="shrink-0 rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 transition"
+            className="shrink-0 self-start rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 sm:self-auto"
           >
             Augmenter la limite
           </button>
         </div>
       )}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-gray-500">{users.length} utilisateur(s) </p>
 
         {/*  */}

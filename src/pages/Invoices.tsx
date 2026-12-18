@@ -313,23 +313,23 @@ export default function Invoices() {
         <>
       {/* Alerte caisse fermée */}
       {cashOpen === false && (
-        <div className="rounded-2xl bg-red-50 border border-red-200 px-5 py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600">
               <Lock size={20} />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="font-semibold text-red-800">
                 Caisse fermée — Paiements bloqués
               </p>
-              <p className="text-sm text-red-600 mt-0.5">
+              <p className="mt-0.5 text-sm text-red-600">
                 Ouvrez la caisse pour encaisser des paiements sur les factures.
               </p>
             </div>
           </div>
           <a
             href="/cash"
-            className="shrink-0 rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 transition"
+            className="shrink-0 self-start rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 sm:self-auto"
           >
             Ouvrir la caisse →
           </a>
@@ -337,7 +337,7 @@ export default function Invoices() {
       )}
 
       {/* Stats globales */}
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         {[
           {
             label: "Total factures",
@@ -588,7 +588,7 @@ export default function Invoices() {
                   </div>
 
                   <div
-                    className="flex gap-2"
+                    className="flex flex-wrap items-center gap-2"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="relative">
@@ -603,7 +603,7 @@ export default function Invoices() {
                         <Printer size={13} /> Imprimer ▾
                       </button>
                       {printMenuFor === invoice.id && (
-                        <div className="absolute right-0 top-9 z-20 w-52 rounded-xl bg-white shadow-lg border border-gray-200 overflow-hidden">
+                        <div className="absolute left-0 top-9 z-20 w-52 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg sm:left-auto sm:right-0">
                           <button
                             onClick={() => {
                               printA4(invoice);
@@ -755,23 +755,23 @@ export default function Invoices() {
       )}
 
       {/* Pagination */}
-      <div className="flex items-center justify-between rounded-2xl bg-white px-5 py-3 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 shadow-sm sm:px-5">
         <button
           onClick={() => setPage((p) => Math.max(1, p - 1))}
           disabled={page === 1}
-          className="rounded-xl border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition"
+          className="rounded-xl border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-30 sm:px-4 sm:text-sm"
         >
           ← Précédent
         </button>
-        <span className="text-sm text-gray-500">
-          Page <strong className="text-slate-900">{page}</strong> sur{" "}
+        <span className="text-xs text-gray-500 tabular-nums sm:text-sm">
+          Page <strong className="text-slate-900">{page}</strong> /{" "}
           <strong className="text-slate-900">{totalPages}</strong>
-          <span className="ml-2 text-slate-600">({total} au total)</span>
+          <span className="ml-2 hidden text-slate-600 sm:inline">({total} au total)</span>
         </span>
         <button
           onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
           disabled={page === totalPages}
-          className="rounded-xl border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition"
+          className="rounded-xl border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-30 sm:px-4 sm:text-sm"
         >
           Suivant →
         </button>

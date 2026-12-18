@@ -246,23 +246,23 @@ export default function SalesHistory() {
       )}
 
       {/* Pagination */}
-      <div className="flex items-center justify-between rounded-2xl bg-white px-5 py-3 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 shadow-sm sm:px-5">
         <button
           onClick={() => setPage((p) => Math.max(1, p - 1))}
           disabled={page === 1}
-          className="flex items-center gap-2 rounded-xl border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition"
+          className="flex items-center gap-1.5 rounded-xl border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-30 sm:px-4 sm:text-sm"
         >
           ← Précédent
         </button>
-        <span className="text-sm text-gray-500">
-          Page <strong className="text-slate-900">{page}</strong> sur{" "}
+        <span className="text-xs text-gray-500 tabular-nums sm:text-sm">
+          Page <strong className="text-slate-900">{page}</strong> /{" "}
           <strong className="text-slate-900">{totalPages}</strong>
-          <span className="ml-2 text-slate-600">({total} au total)</span>
+          <span className="ml-2 hidden text-slate-600 sm:inline">({total} au total)</span>
         </span>
         <button
           onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
           disabled={page === totalPages}
-          className="flex items-center gap-2 rounded-xl border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition"
+          className="flex items-center gap-1.5 rounded-xl border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-30 sm:px-4 sm:text-sm"
         >
           Suivant →
         </button>
