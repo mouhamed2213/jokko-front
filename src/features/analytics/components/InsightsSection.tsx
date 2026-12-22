@@ -1,14 +1,29 @@
 import { insightLabels, readableStatus } from "../constants";
 import { EmptyState, Pagination } from "./AnalyticsPrimitives";
 
+export type AnalyticsInsight = {
+  type: string;
+  severity: string;
+  message: string;
+  context?: {
+    products?: Array<{ productName: string }>;
+  };
+};
+
+export type AnalyticsPagination = {
+  page: number;
+  totalPages: number;
+  total: number;
+};
+
 export function InsightsSection({
   insights,
   pagination,
   onNavigate,
   onPageChange,
 }: {
-  insights: any[];
-  pagination: any;
+  insights: AnalyticsInsight[];
+  pagination?: AnalyticsPagination;
   onNavigate: (path: string) => void;
   onPageChange: (page: number) => void;
 }) {

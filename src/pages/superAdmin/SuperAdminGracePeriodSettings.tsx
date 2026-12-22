@@ -5,6 +5,7 @@ import {
   getSubscriptionGracePeriod,
   updateSubscriptionGracePeriod,
 } from "../../services";
+import { getApiErrorMessage } from "../../utils/apiError";
 
 export default function SuperAdminGracePeriodSettings() {
   const [days, setDays] = useState("5");
@@ -20,8 +21,8 @@ export default function SuperAdminGracePeriodSettings() {
         setDefaultDays(settings.defaultDays);
         setMaxDays(settings.maxDays);
       })
-      .catch((error: any) => {
-        toast.error(error?.response?.data?.message || "Impossible de charger le paramètre.");
+      .catch((error: unknown) => {
+        toast.error(getApiErrorMessage(error, "Impossible de charger le paramètre."));
       })
       .finally(() => setLoading(false));
   }, []);
@@ -42,8 +43,8 @@ export default function SuperAdminGracePeriodSettings() {
       const result = await updateSubscriptionGracePeriod(value);
       setDays(String(result.days));
       toast.success("Durée de grâce enregistrée.");
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Impossible d'enregistrer le paramètre.");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Impossible d'enregistrer le paramètre."));
     } finally {
       setSaving(false);
     }

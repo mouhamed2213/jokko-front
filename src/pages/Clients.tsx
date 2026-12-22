@@ -7,7 +7,7 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
 import { showModal } from "../components/upgradeModal";
@@ -28,6 +28,7 @@ import {
   buildDebtReminderWhatsAppUrl,
   formatLastRemindedLabel,
 } from "../utils/debtReminder";
+import { getApiErrorMessage } from "../utils/apiError";
 import { exportClientsToExcel } from "../utils/exportExcel";
 import { formatDateTime, formatMoney } from "../utils/format";
 import { hasFeature } from "../utils/subscription.checker";
@@ -146,7 +147,7 @@ export default function Clients() {
     setPage(1);
   };
 
-  const fetchClients = async () => {
+  const fetchClients = useCallback(async () => {
     try {
       const { client, customerCount, pagination } = await getClients({
         search: search.trim() || undefined,
@@ -163,7 +164,7 @@ export default function Clients() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, onlyWithDebt, page]);
 
   const hasfeatures = hasFeature(
     subscription as SubscriptionInfo,
@@ -171,9 +172,11 @@ export default function Clients() {
   );
 
   useEffect(() => {
-    const timeout = window.setTimeout(fetchClients, 300);
+    const timeout = window.setTimeout(() => {
+      void fetchClients();
+    }, 300);
     return () => window.clearTimeout(timeout);
-  }, [search, onlyWithDebt, page]);
+  }, [fetchClients]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -193,8 +196,8 @@ export default function Clients() {
       setForm(emptyForm);
       setPage(1);
       await fetchClients();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur"));
     } finally {
       setSubmitting(false);
     }
@@ -219,8 +222,8 @@ export default function Clients() {
       toast.success("Client supprimé");
       setPage(1);
       await fetchClients();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur suppression");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur suppression"));
     }
   };
 
@@ -235,8 +238,8 @@ export default function Clients() {
       });
       setHistorySales(details.sales || []);
       setHistoryTotalPages(details.salesPagination?.totalPages || 1);
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur chargement historique");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur chargement historique"));
     } finally {
       setHistoryLoading(false);
     }

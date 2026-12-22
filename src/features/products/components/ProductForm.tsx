@@ -14,6 +14,7 @@ import type {
   Product,
   Supplier,
 } from "../../../types/index";
+import { getApiErrorMessage } from "../../../utils/apiError";
 import { formatMoney } from "../../../utils/format";
 import { formatStockDisplay, unitLabel } from "../../../utils/packaging";
 
@@ -89,7 +90,14 @@ interface ProductFormProps {
   onCancel: () => void;
 }
 
-export function ProductForm({
+export function ProductForm(props: ProductFormProps) {
+  const formKey = props.editingProduct
+    ? `${props.editingProduct.id}-${props.editingProduct.updatedAt}`
+    : "new";
+  return <ProductFormInner key={formKey} {...props} />;
+}
+
+function ProductFormInner({
   editingProduct,
   categories,
   initialSuppliers,
@@ -120,15 +128,6 @@ export function ProductForm({
       toast.success(`Code-barres capturé : ${code}`);
     },
   });
-
-  useEffect(() => {
-    setForm(buildInitialForm(editingProduct));
-    setImagePreview(editingProduct?.imageUrl || "");
-    setSelectedFile(null);
-    setSupplierForm(emptySupplierForm);
-    setShowSupplierSection(false);
-    setSupplierSearch("");
-  }, [editingProduct]);
 
   useEffect(() => {
     if (!showSupplierSection) return;
@@ -409,9 +408,9 @@ export function ProductForm({
       }
 
       await onSuccess();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message || "Erreur lors de l'enregistrement",
+        getApiErrorMessage(error, "Erreur lors de l'enregistrement"),
       );
     } finally {
       setSubmitting(false);

@@ -1,9 +1,30 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Bar, Line } from "react-chartjs-2";
 import { formatMoney } from "../../../utils/format";
 import { EmptyState, Pagination } from "./AnalyticsPrimitives";
 
-export function SalesAnalyticsSection({ detail }: { detail: any }) {
+export type SalesAnalyticsDetail = {
+  timeline?: Array<{
+    bucket: string;
+    revenue: number;
+    salesCount: number;
+    collected: number;
+    remaining: number;
+  }>;
+  granularity?: string;
+  topProductsByRevenue?: Array<{
+    productId: number | null;
+    productName: string;
+    quantity: number;
+    revenue: number;
+  }>;
+};
+
+export function SalesAnalyticsSection({
+  detail,
+}: {
+  detail: SalesAnalyticsDetail;
+}) {
   const [viewMode, setViewMode] = useState<"bars" | "summary" | "line">(() => {
     const saved = localStorage.getItem("analytics_sales_chart_mode");
     return saved === "summary" || saved === "line" || saved === "bars"
@@ -58,7 +79,11 @@ export function SalesAnalyticsSection({ detail }: { detail: any }) {
   const maxRowRevenue = Math.max(...timeline.map((r) => r.revenue || 0), 1);
 
   const summaryPageSize = 10;
-  const [summaryPage, setSummaryPage] = useState(1);
+  const [summaryPageState, setSummaryPageState] = useState({ detail, page: 1 });
+  const summaryPage =
+    summaryPageState.detail === detail ? summaryPageState.page : 1;
+  const setSummaryPage = (page: number) =>
+    setSummaryPageState({ detail, page });
   const summaryTotalPages = Math.max(
     1,
     Math.ceil(timeline.length / summaryPageSize),
@@ -69,18 +94,14 @@ export function SalesAnalyticsSection({ detail }: { detail: any }) {
     safeSummaryPage * summaryPageSize,
   );
 
-  useEffect(() => {
-    setSummaryPage(1);
-  }, [detail]);
-
   const chartOptions = {
     responsive: true,
     plugins: {
       legend: { display: true, position: "top" as const },
       tooltip: {
         callbacks: {
-          label: (ctx: any) =>
-            `${ctx.dataset.label}: ${formatMoney(Number(ctx.raw) || 0)}`,
+          label: (ctx: { dataset: { label?: string }; raw: unknown }) =>
+            `${ctx.dataset.label ?? ""}: ${formatMoney(Number(ctx.raw) || 0)}`,
         },
       },
     },
@@ -88,7 +109,7 @@ export function SalesAnalyticsSection({ detail }: { detail: any }) {
       y: {
         beginAtZero: true,
         ticks: {
-          callback: (value: any) =>
+          callback: (value: string | number) =>
             `${Number(value).toLocaleString("fr-FR")} F`,
         },
       },

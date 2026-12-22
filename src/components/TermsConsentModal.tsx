@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { LEGAL_INFO } from "../data/legalInfo";
 import { acceptCurrentTerms } from "../features/auth/api";
+import { getApiErrorMessage } from "../utils/apiError";
 
 export default function TermsConsentModal() {
   const { user, isSuperAdmin, updateUser } = useAuth();
@@ -35,10 +36,12 @@ export default function TermsConsentModal() {
         currentTermsVersion: res.currentTermsVersion,
       });
       toast.success("Merci, votre acceptation a bien été enregistrée.");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message ||
+        getApiErrorMessage(
+          error,
           "Impossible d'enregistrer votre acceptation. Réessayez.",
+        ),
       );
     } finally {
       setSubmitting(false);

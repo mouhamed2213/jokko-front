@@ -52,7 +52,6 @@ export default function MaintenanceGate({ children }: { children: React.ReactNod
 
   useEffect(() => {
     if (isAdminArea) {
-      setMaintenance(false);
       return;
     }
 

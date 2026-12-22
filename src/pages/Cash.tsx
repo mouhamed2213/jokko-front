@@ -3,7 +3,10 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { PaymentSplitInput } from "../components/PaymentSplitInput";
 import { CashHistorySection } from "../features/cash/components/CashHistorySection";
-import { ClosureSummaryCard } from "../features/cash/components/ClosureSummaryCard";
+import {
+  ClosureSummaryCard,
+  type ClosureSummary,
+} from "../features/cash/components/ClosureSummaryCard";
 import {
   getMethodBreakdown,
   METHOD_CONFIG,
@@ -24,6 +27,7 @@ import type {
   CashTransaction,
   SubscriptionInfo,
 } from "../types/index";
+import { getApiErrorMessage } from "../utils/apiError";
 import { formatMoney } from "../utils/format";
 import type { PaymentSplit } from "../utils/paymentMethods";
 import { hasFeatures } from "../utils/subscription.checker";
@@ -44,7 +48,7 @@ export default function Cash() {
   const [sessionDetail, setSessionDetail] = useState<
     Record<number, CashRegister>
   >({});
-  const [closureSummary, setClosureSummary] = useState<any>(null);
+  const [closureSummary, setClosureSummary] = useState<ClosureSummary | null>(null);
 
   const [openAmount, setOpenAmount] = useState("");
   const [openNote, setOpenNote] = useState("");
@@ -82,7 +86,27 @@ export default function Cash() {
   };
 
   useEffect(() => {
-    fetchData();
+    let active = true;
+    Promise.all([
+      getCurrentCash(),
+      getCashHistory({ page: historyPage, limit: 10 }),
+    ])
+      .then(([current, hist]) => {
+        if (!active) return;
+        setCashState(current);
+        setHistory(hist.data || []);
+        setHistoryTotal(hist.pagination?.total || 0);
+        setHistoryTotalPages(hist.pagination?.totalPages || 1);
+      })
+      .catch((e) => {
+        console.error(e);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [historyPage]);
 
   const handleOpenCash = async (e: React.FormEvent) => {
@@ -100,8 +124,8 @@ export default function Cash() {
       setOpenAmount("");
       setOpenNote("");
       await fetchData();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur"));
     } finally {
       setSubmitting(false);
     }
@@ -177,8 +201,8 @@ export default function Cash() {
       setTxSplitMode(false);
       setTxSplits([]);
       await fetchData();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur"));
     } finally {
       setSubmitting(false);
     }
@@ -532,7 +556,9 @@ export default function Cash() {
             ) : (
               <div className="max-h-80 space-y-2 overflow-y-auto">
                 {cr.transactions.map((tx: CashTransaction) => {
-                  const method = (tx as any).paymentMethod || "CASH";
+                  const method =
+                    (tx as CashTransaction & { paymentMethod?: string })
+                      .paymentMethod || "CASH";
                   const config = METHOD_CONFIG[method] || METHOD_CONFIG.OTHER;
                   return (
                     <div

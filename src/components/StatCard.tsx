@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
+
 type Props = {
   title: string;
-  value: any;
+  value: ReactNode;
 };
 
 export default function StatCard({ title, value }: Props) {

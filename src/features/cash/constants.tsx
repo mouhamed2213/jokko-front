@@ -4,6 +4,7 @@ import waveLogo from "../../assets/wave.png";
 import type { CashTransaction } from "../../types/index";
 import { aggregateCashByMethod } from "./utils";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const METHOD_CONFIG: Record<
   string,
   { name: string; logo?: string; icon?: LucideIcon; bg: string; text: string }
@@ -73,8 +74,9 @@ export function MethodIcon({
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function getMethodBreakdown(transactions: CashTransaction[]) {
-  return aggregateCashByMethod(transactions as any).map((item) => ({
+  return aggregateCashByMethod(transactions).map((item) => ({
     ...item,
     config: METHOD_CONFIG[item.method] || METHOD_CONFIG.OTHER,
   }));

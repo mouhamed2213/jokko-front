@@ -18,6 +18,7 @@ import {
   Truck,
   Users,
   Wallet,
+  type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
@@ -32,6 +33,7 @@ import {
   purgeShopPermanently,
   restoreShop,
 } from "../../services";
+import { getApiErrorMessage } from "../../utils/apiError";
 import { getBusinessTypeLabel } from "../../utils/businessTypes";
 import { getCountryConfig } from "../../utils/uemoaCountries";
 
@@ -149,7 +151,7 @@ function InfoRow({
   label,
   value,
 }: {
-  icon: any;
+  icon: LucideIcon;
   label: string;
   value: string;
 }) {
@@ -166,7 +168,7 @@ function StatBlock({
   label,
   value,
 }: {
-  icon?: any;
+  icon?: LucideIcon;
   label: string;
   value: string | number;
 }) {
@@ -182,8 +184,9 @@ export default function SuperAdminShopDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [shop, setShop] = useState<ShopDetail | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loadedId, setLoadedId] = useState<string | undefined>(undefined);
   const [error, setError] = useState(false);
+  const loading = Boolean(id) && loadedId !== id;
 
   // Plan change modal state
   const [planModalOpen, setPlanModalOpen] = useState(false);
@@ -221,9 +224,23 @@ export default function SuperAdminShopDetail() {
   };
 
   useEffect(() => {
-    setLoading(true);
-    loadShop()?.finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!id) return;
+    let active = true;
+    getShopDetail(Number(id))
+      .then((data) => {
+        if (!active) return;
+        setError(false);
+        setShop(data);
+      })
+      .catch(() => {
+        if (active) setError(true);
+      })
+      .finally(() => {
+        if (active) setLoadedId(id);
+      });
+    return () => {
+      active = false;
+    };
   }, [id]);
 
   const handleChangePlan = async () => {
@@ -257,9 +274,9 @@ export default function SuperAdminShopDetail() {
       setPaymentAmount("");
       setPaymentReference("");
       await loadShop();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message || "Erreur lors du changement de plan",
+        getApiErrorMessage(error, "Erreur lors du changement de plan"),
       );
     } finally {
       setChangingPlan(false);
@@ -278,9 +295,9 @@ export default function SuperAdminShopDetail() {
       await confirmSubscriptionPayment(paymentId);
       toast.success("Paiement confirmé. Le forfait est maintenant activé.");
       await loadShop();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message || "Impossible de confirmer ce paiement",
+        getApiErrorMessage(error, "Impossible de confirmer ce paiement"),
       );
     } finally {
       setConfirmingPaymentId(null);
@@ -299,9 +316,9 @@ export default function SuperAdminShopDetail() {
       await cancelSubscriptionPayment(paymentId);
       toast.success("Demande de paiement annulée");
       await loadShop();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message || "Impossible d'annuler ce paiement",
+        getApiErrorMessage(error, "Impossible d'annuler ce paiement"),
       );
     } finally {
       setCancellingPaymentId(null);
@@ -329,10 +346,9 @@ export default function SuperAdminShopDetail() {
       await cancelShopDeletion(shop.id);
       toast.success("Suppression annulée — boutique réactivée");
       await loadShop();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message ||
-          "Impossible d'annuler la suppression",
+        getApiErrorMessage(error, "Impossible d'annuler la suppression"),
       );
     } finally {
       setCancellingDeletion(false);
@@ -358,10 +374,9 @@ export default function SuperAdminShopDetail() {
       );
       setDeleteModalOpen(false);
       navigate("/admin/shops", { replace: true });
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message ||
-          "Erreur lors de la suppression définitive",
+        getApiErrorMessage(error, "Erreur lors de la suppression définitive"),
       );
     } finally {
       setPurging(false);
@@ -382,9 +397,9 @@ export default function SuperAdminShopDetail() {
       setArchiveModalOpen(false);
       setConfirmName("");
       await loadShop();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message || "Erreur lors de l'opération",
+        getApiErrorMessage(error, "Erreur lors de l'opération"),
       );
     } finally {
       setArchiving(false);

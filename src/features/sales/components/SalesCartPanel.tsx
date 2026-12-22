@@ -5,6 +5,7 @@ import { PaymentSplitInput } from "../../../components/PaymentSplitInput";
 import { createClient, getClients } from "../../clients/api";
 import { createSale } from "../api";
 import type { Client, PackagingUnit } from "../../../types/index";
+import { getApiErrorMessage } from "../../../utils/apiError";
 import { formatMoney } from "../../../utils/format";
 import { unitLabel } from "../../../utils/packaging";
 import type { PaymentSplit } from "../../../utils/paymentMethods";
@@ -52,22 +53,26 @@ export function SalesCartPanel({
   const [quickClientAddress, setQuickClientAddress] = useState("");
   const [creatingClient, setCreatingClient] = useState(false);
   const [note, setNote] = useState("");
-  const [paidAmount, setPaidAmount] = useState(0);
+  const [rawPaidAmount, setRawPaidAmount] = useState(0);
   const [paidAmountTouched, setPaidAmountTouched] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("CASH");
   const [splitMode, setSplitMode] = useState(false);
   const [paymentSplits, setPaymentSplits] = useState<PaymentSplit[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
-  const effectivePaidAmount = splitMode
-    ? paymentSplits.reduce((sum, s) => sum + (Number(s.amount) || 0), 0)
-    : paidAmount;
-
   const cartTotal = cart.reduce(
     (sum, item) => sum + item.unitPrice * item.quantity,
     0,
   );
   const cartQty = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  const paidAmount = paidAmountTouched
+    ? Math.min(rawPaidAmount, cartTotal)
+    : cartTotal;
+
+  const effectivePaidAmount = splitMode
+    ? paymentSplits.reduce((sum, s) => sum + (Number(s.amount) || 0), 0)
+    : paidAmount;
 
   useEffect(() => {
     if (!cart.length) return;
@@ -86,15 +91,6 @@ export function SalesCartPanel({
     return () => window.clearTimeout(timeout);
   }, [cart.length, clientSearch]);
 
-  useEffect(() => {
-    if (!paidAmountTouched) {
-      setPaidAmount(cartTotal);
-    } else if (paidAmount > cartTotal) {
-      setPaidAmount(cartTotal);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cartTotal]);
-
   const resetClientAndPayment = () => {
     setClientId("");
     setSelectedClient(null);
@@ -105,7 +101,7 @@ export function SalesCartPanel({
     setQuickClientPhone("");
     setQuickClientAddress("");
     setNote("");
-    setPaidAmount(0);
+    setRawPaidAmount(0);
     setPaidAmountTouched(false);
     setPaymentMethod("CASH");
     setSplitMode(false);
@@ -150,10 +146,9 @@ export function SalesCartPanel({
       setQuickClientPhone("");
       setQuickClientAddress("");
       toast.success(`Client "${created.name}" créé et sélectionné`);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message ||
-          "Erreur lors de la création du client",
+        getApiErrorMessage(error, "Erreur lors de la création du client"),
       );
     } finally {
       setCreatingClient(false);
@@ -207,10 +202,8 @@ export function SalesCartPanel({
       toast.success("Vente enregistrée avec succès");
       handleClear();
       await onSaleCreated();
-    } catch (error: any) {
-      toast.error(
-        error?.response?.data?.message || "Erreur enregistrement vente",
-      );
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur enregistrement vente"));
     } finally {
       setSubmitting(false);
     }
@@ -389,7 +382,7 @@ export function SalesCartPanel({
                     type="button"
                     onClick={() => {
                       setPaidAmountTouched(false);
-                      setPaidAmount(cartTotal);
+                      setRawPaidAmount(cartTotal);
                     }}
                     className="text-xs font-semibold text-jokko-deep hover:underline"
                   >
@@ -406,7 +399,7 @@ export function SalesCartPanel({
                 onFocus={(e) => e.target.select()}
                 onChange={(e) => {
                   setPaidAmountTouched(true);
-                  setPaidAmount(Number(e.target.value));
+                  setRawPaidAmount(Number(e.target.value));
                 }}
                 className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-right text-base font-semibold tabular-nums text-slate-900 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
               />
@@ -419,7 +412,9 @@ export function SalesCartPanel({
             onToggleSplitMode={(next) => {
               setSplitMode(next);
               if (!next) {
-                setPaidAmount(effectivePaidAmount || cartTotal);
+                const nextPaid = effectivePaidAmount || cartTotal;
+                setRawPaidAmount(nextPaid);
+                setPaidAmountTouched(nextPaid !== cartTotal);
               }
             }}
             singleMethod={paymentMethod}

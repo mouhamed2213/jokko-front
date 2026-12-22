@@ -1,10 +1,19 @@
 import { BarChart3, MessageCircle } from "lucide-react";
-import { buildCashCloseWhatsAppUrl } from "../../../utils/cashCloseWhatsApp";
+import {
+  buildCashCloseWhatsAppUrl,
+  type CashCloseSummaryPayload,
+} from "../../../utils/cashCloseWhatsApp";
 import { formatMoney } from "../../../utils/format";
 import { METHOD_CONFIG, MethodIcon } from "../constants";
 
+export type ClosureSummary = CashCloseSummaryPayload & {
+  openedAt: string | Date;
+  closedAt: string | Date;
+  transactionCount?: number;
+};
+
 interface ClosureSummaryCardProps {
-  summary: any;
+  summary: ClosureSummary;
   shopName?: string;
   onClose: () => void;
 }
@@ -109,7 +118,7 @@ export function ClosureSummaryCard({
           >
             <span>
               Montant réel compté :{" "}
-              <strong>{formatMoney(summary.countedAmount)}</strong>
+              <strong>{formatMoney(summary.countedAmount ?? 0)}</strong>
             </span>
             <span className="font-bold">
               {discrepancy === 0
@@ -120,13 +129,13 @@ export function ClosureSummaryCard({
             </span>
           </div>
         )}
-        {summary.paymentMethodSummary?.length > 0 && (
+        {(summary.paymentMethodSummary?.length ?? 0) > 0 && (
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-3">
               Répartition par moyen de paiement
             </p>
             <div className="space-y-2">
-              {summary.paymentMethodSummary.map((m: any) => {
+              {summary.paymentMethodSummary?.map((m) => {
                 const config = METHOD_CONFIG[m.method] || METHOD_CONFIG.OTHER;
                 return (
                   <div

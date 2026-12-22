@@ -10,6 +10,7 @@ import {
   setSuperAdminStatus,
   type SuperAdminAccount,
 } from "../../services";
+import { getApiErrorMessage } from "../../utils/apiError";
 
 const statusLabels: Record<SuperAdminAccount["status"], string> = {
   ACTIVE: "Actif",
@@ -44,15 +45,32 @@ export default function SuperAdminUsers() {
     else setLoading(true);
     try {
       setAdmins(await getSuperAdmins());
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Impossible de charger les administrateurs.");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Impossible de charger les administrateurs."));
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
   }, []);
 
-  useEffect(() => { void loadAdmins(); }, [loadAdmins]);
+  useEffect(() => {
+    let active = true;
+    getSuperAdmins()
+      .then((list) => {
+        if (active) setAdmins(list);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          toast.error(getApiErrorMessage(error, "Impossible de charger les administrateurs."));
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const submitInvitation = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -64,8 +82,8 @@ export default function SuperAdminUsers() {
       setEmail("");
       setShowForm(false);
       await loadAdmins(true);
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Impossible d'envoyer l'invitation.");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Impossible d'envoyer l'invitation."));
     } finally {
       setSubmitting(false);
     }
@@ -77,8 +95,8 @@ export default function SuperAdminUsers() {
       await resendSuperAdminInvitation(admin.id);
       toast.success(`Nouvelle invitation envoyée à ${admin.email}.`);
       await loadAdmins(true);
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Impossible de renvoyer l'invitation.");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Impossible de renvoyer l'invitation."));
     } finally {
       setChangingId(null);
     }
@@ -93,8 +111,8 @@ export default function SuperAdminUsers() {
       await setSuperAdminStatus(admin.id, enabled);
       toast.success(enabled ? "Compte réactivé." : "Compte désactivé.");
       await loadAdmins(true);
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Impossible de modifier ce compte.");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Impossible de modifier ce compte."));
     } finally {
       setChangingId(null);
     }

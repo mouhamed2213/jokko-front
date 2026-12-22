@@ -3,6 +3,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
 import { resendAccountVerification } from "../services";
+import { getApiErrorMessage } from "../utils/apiError";
 import { useAuth } from "../contexts/AuthContext";
 import { useSubscription } from "../hooks/useSubscription";
 import type { SubscriptionInfo } from "../types";
@@ -140,10 +141,12 @@ export default function Header() {
     try {
       const result = await resendAccountVerification();
       toast.success(result.message);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message ||
+        getApiErrorMessage(
+          error,
           "Impossible d'envoyer le lien pour le moment.",
+        ),
       );
     } finally {
       setResendingVerification(false);

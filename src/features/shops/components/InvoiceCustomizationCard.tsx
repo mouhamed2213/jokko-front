@@ -22,15 +22,52 @@ import {
   type InvoiceTemplate,
   type ShopInvoiceBranding,
 } from "../../../types/invoiceBranding";
+import { getApiErrorMessage } from "../../../utils/apiError";
+import type { ShopBusinessType } from "../../../utils/businessTypes";
 import {
   buildInvoiceHtml,
   printInvoice,
   SAMPLE_PREVIEW_INVOICE,
 } from "../../../utils/printInvoice";
+import type { UemoaCountryCode } from "../../../utils/uemoaCountries";
+import type { PlanCode } from "../types";
+import type { SettingsSubscription } from "./SubscriptionPlanCard";
+
+export type UpdatedInvoiceShop = {
+  id: number;
+  name: string;
+  ownerName: string;
+  countryCode?: UemoaCountryCode;
+  businessType?: ShopBusinessType;
+  email: string;
+  phone: string | null;
+  address: string | null;
+  ninea?: string | null;
+  rccm?: string | null;
+  logoUrl: string | null;
+  invoiceTemplate?: InvoiceTemplate;
+  invoicePrimaryColor?: string;
+  invoiceFooterText?: string | null;
+  invoiceShowLogo?: boolean;
+  invoiceShowNineaRccm?: boolean;
+  invoiceShowCashier?: boolean;
+  invoiceShowNotes?: boolean;
+  invoiceShowSignatureBox?: boolean;
+  invoiceStampUrl?: string | null;
+  effectivePlanCode?: string;
+  status: string;
+  subscriptions: SettingsSubscription[];
+  _count: {
+    users: number;
+    products: number;
+    sales: number;
+    clients: number;
+  };
+};
 
 type InvoiceCustomizationCardProps = {
   branding: ShopInvoiceBranding;
-  onUpdated: (updatedShop: any) => void;
+  onUpdated: (updatedShop: UpdatedInvoiceShop) => void;
 };
 
 /** Mini vignette visuelle représentant la structure réelle de chaque modèle. */
@@ -119,7 +156,26 @@ function TemplateWireframe({
   );
 }
 
-export function InvoiceCustomizationCard({
+export function InvoiceCustomizationCard(
+  props: InvoiceCustomizationCardProps,
+) {
+  const { branding } = props;
+  const brandingKey = [
+    branding.invoiceTemplate || "CLASSIC",
+    branding.invoicePrimaryColor || DEFAULT_INVOICE_COLOR,
+    branding.invoiceFooterText || "",
+    branding.invoiceShowLogo ?? true,
+    branding.invoiceShowNineaRccm ?? true,
+    branding.invoiceShowCashier ?? true,
+    branding.invoiceShowNotes ?? true,
+    branding.invoiceShowSignatureBox ?? false,
+    branding.invoiceStampUrl || "",
+  ].join("|");
+
+  return <InvoiceCustomizationCardContent key={brandingKey} {...props} />;
+}
+
+function InvoiceCustomizationCardContent({
   branding,
   onUpdated,
 }: InvoiceCustomizationCardProps) {
@@ -174,18 +230,6 @@ export function InvoiceCustomizationCard({
   const [saving, setSaving] = useState(false);
   const [uploadingStamp, setUploadingStamp] = useState(false);
 
-  useEffect(() => {
-    setTemplate(branding.invoiceTemplate || "CLASSIC");
-    setPrimaryColor(branding.invoicePrimaryColor || DEFAULT_INVOICE_COLOR);
-    setFooterText(branding.invoiceFooterText || "");
-    setShowLogo(branding.invoiceShowLogo ?? true);
-    setShowNineaRccm(branding.invoiceShowNineaRccm ?? true);
-    setShowCashier(branding.invoiceShowCashier ?? true);
-    setShowNotes(branding.invoiceShowNotes ?? true);
-    setShowSignatureBox(branding.invoiceShowSignatureBox ?? false);
-    setStampPreview(branding.invoiceStampUrl || "");
-  }, [branding]);
-
   const draftBranding: ShopInvoiceBranding = useMemo(
     () => ({
       ...branding,
@@ -218,7 +262,10 @@ export function InvoiceCustomizationCard({
     () =>
       buildInvoiceHtml(
         SAMPLE_PREVIEW_INVOICE,
-        { shopName: draftBranding.shopName, plan: draftBranding.effectivePlanCode as any },
+        {
+          shopName: draftBranding.shopName,
+          plan: draftBranding.effectivePlanCode as PlanCode,
+        },
         "A4",
         draftBranding.logoUrl || undefined,
         draftBranding,
@@ -248,10 +295,12 @@ export function InvoiceCustomizationCard({
       });
       onUpdated(res.data.shop);
       toast.success("Personnalisation des factures enregistrée");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message ||
+        getApiErrorMessage(
+          error,
           "Erreur lors de l'enregistrement de la personnalisation",
+        ),
       );
     } finally {
       setSaving(false);
@@ -276,9 +325,9 @@ export function InvoiceCustomizationCard({
       });
       setStampPreview(res.data.invoiceStampUrl);
       toast.success("Cachet / signature enregistré");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message || "Erreur lors de l'upload du cachet",
+        getApiErrorMessage(error, "Erreur lors de l'upload du cachet"),
       );
     } finally {
       setUploadingStamp(false);
@@ -292,9 +341,9 @@ export function InvoiceCustomizationCard({
       await api.delete("/shop/invoice-stamp");
       setStampPreview("");
       toast.success("Cachet supprimé");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message || "Impossible de supprimer le cachet",
+        getApiErrorMessage(error, "Impossible de supprimer le cachet"),
       );
     } finally {
       setUploadingStamp(false);
@@ -304,7 +353,10 @@ export function InvoiceCustomizationCard({
   const handleTestPrint = () => {
     printInvoice(
       SAMPLE_PREVIEW_INVOICE,
-      { shopName: draftBranding.shopName, plan: draftBranding.effectivePlanCode as any },
+      {
+        shopName: draftBranding.shopName,
+        plan: draftBranding.effectivePlanCode as PlanCode,
+      },
       "A4",
       draftBranding.logoUrl || undefined,
       draftBranding,

@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { extendTrialPeriod, getShopsWithPagination } from "../../services";
+import { getApiErrorMessage } from "../../utils/apiError";
 import {
   BUSINESS_TYPE_OPTIONS,
   getBusinessTypeLabel,
@@ -114,13 +115,14 @@ export default function SuperAdminShops() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search), 400);
+    if (search === debouncedSearch) return;
+    const t = setTimeout(() => {
+      setLoading(true);
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 400);
     return () => clearTimeout(t);
-  }, [search]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch, statusFilter, planFilter, businessTypeFilter, countryFilter]);
+  }, [search, debouncedSearch]);
 
   const fetchShops = useCallback(() => {
     setLoading(true);
@@ -138,8 +140,26 @@ export default function SuperAdminShops() {
   }, [page, debouncedSearch, statusFilter, planFilter, businessTypeFilter, countryFilter]);
 
   useEffect(() => {
-    fetchShops();
-  }, [fetchShops]);
+    let active = true;
+    getShopsWithPagination({
+      page,
+      limit: 20,
+      q: debouncedSearch || undefined,
+      status: statusFilter || undefined,
+      plan: planFilter || undefined,
+      businessType: businessTypeFilter || undefined,
+      countryCode: countryFilter || undefined,
+    })
+      .then((res) => {
+        if (active) setResult(res);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [page, debouncedSearch, statusFilter, planFilter, businessTypeFilter, countryFilter]);
 
   const shops = result?.data ?? [];
   const pagination = result?.pagination;
@@ -157,10 +177,12 @@ export default function SuperAdminShops() {
       setRenewalShop(null);
       setRenewalDays(30);
       fetchShops();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message ||
+        getApiErrorMessage(
+          error,
           "Erreur lors du prolongement de l'abonnement",
+        ),
       );
     } finally {
       setRenewing(false);
@@ -188,7 +210,11 @@ export default function SuperAdminShops() {
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:flex xl:items-center">
           <select
             value={countryFilter}
-            onChange={(e) => setCountryFilter(e.target.value)}
+            onChange={(e) => {
+              setLoading(true);
+              setCountryFilter(e.target.value);
+              setPage(1);
+            }}
             aria-label="Filtrer par pays"
             className="h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 xl:w-40"
           >
@@ -202,7 +228,11 @@ export default function SuperAdminShops() {
 
           <select
             value={businessTypeFilter}
-            onChange={(e) => setBusinessTypeFilter(e.target.value)}
+            onChange={(e) => {
+              setLoading(true);
+              setBusinessTypeFilter(e.target.value);
+              setPage(1);
+            }}
             aria-label="Filtrer par secteur"
             className="h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 xl:w-44"
           >
@@ -216,7 +246,11 @@ export default function SuperAdminShops() {
 
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+              setLoading(true);
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
             aria-label="Filtrer par statut"
             className="h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 xl:w-44"
           >
@@ -229,7 +263,11 @@ export default function SuperAdminShops() {
 
           <select
             value={planFilter}
-            onChange={(e) => setPlanFilter(e.target.value)}
+            onChange={(e) => {
+              setLoading(true);
+              setPlanFilter(e.target.value);
+              setPage(1);
+            }}
             aria-label="Filtrer par forfait"
             className="h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20 xl:w-40"
           >
@@ -492,7 +530,10 @@ export default function SuperAdminShops() {
             <button
               type="button"
               disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              onClick={() => {
+                setLoading(true);
+                setPage((p) => Math.max(1, p - 1));
+              }}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Page précédente"
             >
@@ -501,9 +542,10 @@ export default function SuperAdminShops() {
             <button
               type="button"
               disabled={page >= pagination.totalPages}
-              onClick={() =>
-                setPage((p) => Math.min(pagination.totalPages, p + 1))
-              }
+              onClick={() => {
+                setLoading(true);
+                setPage((p) => Math.min(pagination.totalPages, p + 1));
+              }}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Page suivante"
             >

@@ -9,6 +9,7 @@ import {
   type AccountEmailStatus,
 } from "../services";
 import { logoutSuperAdmin } from "../utils/superAdminAuth";
+import { getApiErrorMessage } from "../utils/apiError";
 
 type PageInfo = { title: string; description: string };
 
@@ -124,10 +125,12 @@ export default function SuperAdminHeader() {
     try {
       const result = await resendSuperAdminVerification();
       toast.success(result.message);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message ||
+        getApiErrorMessage(
+          error,
           "Impossible d'envoyer le lien pour le moment.",
+        ),
       );
     } finally {
       setResendingVerification(false);

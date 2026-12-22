@@ -34,7 +34,6 @@ export default function ProtectedRoute({
       attempt === 0 &&
       Date.now() - lastShopSessionCheckAt < SESSION_CHECK_TTL_MS
     ) {
-      setState("valid");
       return;
     }
 
@@ -62,7 +61,7 @@ export default function ProtectedRoute({
     return () => {
       cancelled = true;
     };
-  }, [attempt, setAuthUser]);
+  }, [attempt, setAuthUser, user]);
 
   if (state === "invalid") {
     return <Navigate to="/login" replace />;

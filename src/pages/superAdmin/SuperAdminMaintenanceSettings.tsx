@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { AlertTriangle, Loader2, Save, ShieldCheck } from "lucide-react";
 import { getMaintenanceStatus, updateMaintenanceSettings, type MaintenanceStatus } from "../../services";
+import { getApiErrorMessage } from "../../utils/apiError";
 
 export default function SuperAdminMaintenanceSettings() {
   const [status, setStatus] = useState<MaintenanceStatus | null>(null);
@@ -29,8 +30,8 @@ export default function SuperAdminMaintenanceSettings() {
       setEnabled(result.enabled);
       setMessage(result.message);
       toast.success("Paramètres de maintenance enregistrés.");
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Impossible d'enregistrer les paramètres.");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Impossible d'enregistrer les paramètres."));
     } finally {
       setSaving(false);
     }

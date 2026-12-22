@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import { acceptSuperAdminInvitation } from "../services";
+import { getApiErrorMessage } from "../utils/apiError";
 
 export default function AcceptSuperAdminInvitation() {
   const [params] = useSearchParams();
@@ -34,8 +35,8 @@ export default function AcceptSuperAdminInvitation() {
       await acceptSuperAdminInvitation({ token, password });
       setAccepted(true);
       toast.success("Votre compte Super Admin est activé.");
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Impossible de valider cette invitation.");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Impossible de valider cette invitation."));
     } finally {
       setSubmitting(false);
     }

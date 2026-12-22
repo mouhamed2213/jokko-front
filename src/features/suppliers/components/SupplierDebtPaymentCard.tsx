@@ -3,6 +3,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { PaymentSplitInput } from "../../../components/PaymentSplitInput";
 import type { SupplierDebt } from "../../../types/index";
+import { getApiErrorMessage } from "../../../utils/apiError";
 import { formatMoney } from "../../../utils/format";
 import type { PaymentSplit } from "../../../utils/paymentMethods";
 import { addSupplierPayment } from "../api";
@@ -66,8 +67,8 @@ export function SupplierDebtPaymentCard({
       toast.success("Paiement enregistré — caisse mise à jour");
       onClose();
       await onSuccess();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur"));
     } finally {
       setSubmitting(false);
     }

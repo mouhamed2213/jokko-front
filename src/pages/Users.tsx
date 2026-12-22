@@ -1,7 +1,7 @@
 import { AlertTriangle, Lock, Plus, Power, UserCog, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { showModal, UpgradeModal } from "../components/upgradeModal";
+import { showModal } from "../components/upgradeModal";
 import {
   createUser,
   deleteUser,
@@ -10,6 +10,7 @@ import {
 } from "../services/index";
 import { useSubscription } from "../hooks/useSubscription";
 import type { User } from "../types/index";
+import { getApiErrorMessage } from "../utils/apiError";
 
 const emptyForm = { name: "", email: "", password: "", role: "EMPLOYEE" };
 
@@ -66,9 +67,21 @@ export default function Users() {
     }
   };
 
-  // console.log(subscription?.limits.users);
   useEffect(() => {
-    fetchUsers();
+    let active = true;
+    getUsers()
+      .then((data) => {
+        if (active) setUsers(data);
+      })
+      .catch(() => {
+        if (active) toast.error("Erreur chargement utilisateurs");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -94,8 +107,8 @@ export default function Users() {
       setEditingId(null);
       setForm(emptyForm);
       await fetchUsers();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur"));
     } finally {
       setSubmitting(false);
     }
@@ -110,8 +123,8 @@ export default function Users() {
       await updateUser(user.id, { isActive: nextActive });
       toast.success(nextActive ? "Compte réactivé" : "Compte désactivé");
       await fetchUsers();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur de modification du statut");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur de modification du statut"));
     }
   };
 
@@ -121,8 +134,8 @@ export default function Users() {
       await deleteUser(id);
       toast.success("Utilisateur supprimé");
       await fetchUsers();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur"));
     }
   };
 

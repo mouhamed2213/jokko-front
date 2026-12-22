@@ -13,7 +13,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bar, Line } from "react-chartjs-2";
 import {
@@ -58,6 +58,7 @@ import {
 } from "../features/analytics/constants";
 import { useAuth } from "../contexts/AuthContext";
 import { useSubscription } from "../hooks/useSubscription";
+import { getApiErrorMessage } from "../utils/apiError";
 import { formatMoney } from "../utils/format";
 import { hasFeature } from "../utils/subscription.checker";
 
@@ -96,7 +97,7 @@ export default function Analytics() {
   const [startDate, setStartDate] = useState(defaultStart);
   const [endDate, setEndDate] = useState(defaultEnd);
   const [data, setData] = useState<AnalyticsOverview | null>(null);
-  const [detail, setDetail] = useState<any>(null);
+  const [detail, setDetail] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const { subscription } = useSubscription();
@@ -133,6 +134,38 @@ export default function Analytics() {
       : !effectivePlanCode ||
         planRank[effectivePlanCode] < planRank[minimumPlan[section]];
 
+  const fetchSectionData = useCallback(async (requestedParams = params) => {
+    if (section === "overview") {
+      const compare = Boolean(
+        effectivePlanCode && planRank[effectivePlanCode] >= planRank.BASIC,
+      );
+      if (multiStoreMode) {
+        return {
+          kind: "multiStore" as const,
+          value: await getAnalyticsMultiStoreOverview({ ...requestedParams, compare }),
+        };
+      }
+      return {
+        kind: "overview" as const,
+        value: await getAnalyticsOverview({ ...requestedParams, compare }),
+      };
+    }
+    const loaders: Record<Exclude<Section, "overview">, () => Promise<unknown>> = {
+      sales: () => getAnalyticsSales(requestedParams),
+      products: () => getAnalyticsProducts(requestedParams),
+      stock: () => getAnalyticsStock(requestedParams),
+      customers: () => getAnalyticsCustomers(requestedParams),
+      cash: () => getAnalyticsCash(requestedParams),
+      trends: () => getAnalyticsTrends(requestedParams),
+      insights: () => getAnalyticsInsights(requestedParams),
+      profit: () => getAnalyticsProfit(requestedParams),
+    };
+    return {
+      kind: "detail" as const,
+      value: await loaders[section](),
+    };
+  }, [section, effectivePlanCode, multiStoreMode, params]);
+
   const load = async (
     requestedParams = params,
   ) => {
@@ -155,33 +188,22 @@ export default function Analytics() {
     setLoading(true);
     setError("");
     try {
-      if (section === "overview") {
-        const compare = Boolean(
-          effectivePlanCode && planRank[effectivePlanCode] >= planRank.BASIC,
-        );
-        if (multiStoreMode) {
-          setMultiStoreData(await getAnalyticsMultiStoreOverview({ ...requestedParams, compare }));
-        } else {
-          setData(await getAnalyticsOverview({ ...requestedParams, compare }));
-        }
+      const result = await fetchSectionData(requestedParams);
+      if (result.kind === "multiStore") {
+        setMultiStoreData(result.value);
+        setDetail(null);
+      } else if (result.kind === "overview") {
+        setData(result.value);
         setDetail(null);
       } else {
-        const loaders: Record<Exclude<Section, "overview">, () => Promise<any>> = {
-          sales: () => getAnalyticsSales(requestedParams),
-          products: () => getAnalyticsProducts(requestedParams),
-          stock: () => getAnalyticsStock(requestedParams),
-          customers: () => getAnalyticsCustomers(requestedParams),
-          cash: () => getAnalyticsCash(requestedParams),
-          trends: () => getAnalyticsTrends(requestedParams),
-          insights: () => getAnalyticsInsights(requestedParams),
-          profit: () => getAnalyticsProfit(requestedParams),
-        };
-        setDetail(await loaders[section]());
+        setDetail(result.value);
       }
-    } catch (requestError: any) {
+    } catch (requestError: unknown) {
       setError(
-        requestError?.response?.data?.message ||
+        getApiErrorMessage(
+          requestError,
           "Impossible de charger cette analyse. Vérifiez les dates et réessayez.",
+        ),
       );
     } finally {
       setLoading(false);
@@ -192,8 +214,71 @@ export default function Analytics() {
   // en parallèle de useSubscription() au lieu d'attendre en cascade !
   useEffect(() => {
     if (section === "insights" && !subscription) return;
-    if (effectivePlanCode) void load();
-  }, [section, effectivePlanCode, multiStoreMode, page, filters]);
+    if (!effectivePlanCode) return;
+    let active = true;
+    const lockedMessage = sectionLocked
+      ? section === "insights"
+        ? "Les alertes et conseils automatiques nécessitent le plan Pro et les rapports avancés."
+        : `Cette analyse est disponible à partir du plan ${planDisplayNames[minimumPlan[section]]}.`
+      : null;
+    const invalidDateMessage =
+      dateFromInput(params.startDate).getTime() >
+      dateFromInput(params.endDate).getTime()
+        ? "La date de début doit être antérieure ou égale à la date de fin."
+        : null;
+
+    if (lockedMessage) {
+      Promise.resolve().then(() => {
+        if (!active) return;
+        setError(lockedMessage);
+        setLoading(false);
+      });
+      return () => {
+        active = false;
+      };
+    }
+
+    if (invalidDateMessage) {
+      Promise.resolve().then(() => {
+        if (!active) return;
+        setError(invalidDateMessage);
+      });
+      return () => {
+        active = false;
+      };
+    }
+
+    fetchSectionData(params)
+      .then((result) => {
+        if (!active) return;
+        setError("");
+        if (result.kind === "multiStore") {
+          setMultiStoreData(result.value);
+          setDetail(null);
+        } else if (result.kind === "overview") {
+          setData(result.value);
+          setDetail(null);
+        } else {
+          setDetail(result.value);
+        }
+      })
+      .catch((requestError: unknown) => {
+        if (!active) return;
+        setError(
+          getApiErrorMessage(
+            requestError,
+            "Impossible de charger cette analyse. Vérifiez les dates et réessayez.",
+          ),
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [section, effectivePlanCode, subscription, sectionLocked, params, fetchSectionData]);
 
   const activeKpis = multiStoreMode ? multiStoreData?.consolidated : data?.kpis;
   const activeComparison = multiStoreMode
@@ -245,7 +330,7 @@ export default function Analytics() {
       legend: { display: false },
       tooltip: {
         callbacks: {
-          label: (ctx: any) => formatMoney(Number(ctx.raw) || 0),
+          label: (ctx: { raw: unknown }) => formatMoney(Number(ctx.raw) || 0),
         },
       },
     },
@@ -253,7 +338,7 @@ export default function Analytics() {
       y: {
         beginAtZero: true,
         ticks: {
-          callback: (value: any) =>
+          callback: (value: string | number) =>
             `${Number(value).toLocaleString("fr-FR")} F`,
         },
       },
@@ -304,7 +389,10 @@ export default function Analytics() {
               subscription.plan.code === "PREMIUM" && (
                 <button
                   type="button"
-                  onClick={() => setMultiStoreMode((enabled) => !enabled)}
+                  onClick={() => {
+                    setLoading(true);
+                    setMultiStoreMode((enabled) => !enabled);
+                  }}
                   className={`rounded-xl border px-3 py-2 text-sm font-semibold ${
                     multiStoreMode
                       ? "border-emerald-600 bg-emerald-50 text-emerald-700"
@@ -339,6 +427,7 @@ export default function Analytics() {
                 );
                 return;
               }
+              setLoading(true);
               setError("");
               setPage(1);
               setFilters({});
@@ -367,6 +456,7 @@ export default function Analytics() {
           section={section}
           filters={filters}
           onChange={(key, value) => {
+            setLoading(true);
             setPage(1);
             setFilters((current) => ({ ...current, [key]: value }));
           }}
@@ -887,7 +977,10 @@ export default function Analytics() {
             section={section}
             detail={detail}
             onNavigate={navigate}
-            onPageChange={setPage}
+            onPageChange={(nextPage) => {
+              setLoading(true);
+              setPage(nextPage);
+            }}
           />
         </div>
       )}

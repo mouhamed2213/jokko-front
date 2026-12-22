@@ -121,13 +121,14 @@ export function useSubscription(enabled = true) {
     }
     return undefined;
   });
-  const [loading, setLoading] = useState<boolean>(
-    enabled && subscription === undefined,
+  const [hasFetched, setHasFetched] = useState<boolean>(
+    () => subscription !== undefined,
   );
+  const [refreshing, setRefreshing] = useState<boolean>(false);
 
   const refresh = useCallback(async () => {
     if (!enabled) return undefined;
-    setLoading(true);
+    setRefreshing(true);
     try {
       const data = await fetchSubscriptionCached(true);
       setSubscription(data);
@@ -135,29 +136,29 @@ export function useSubscription(enabled = true) {
     } catch {
       return undefined;
     } finally {
-      setLoading(false);
+      setHasFetched(true);
+      setRefreshing(false);
     }
   }, [enabled]);
 
   useEffect(() => {
-    if (!enabled) {
-      setLoading(false);
-      return;
-    }
+    if (!enabled) return;
     let cancelled = false;
-    setLoading((prev) => (subscription ? prev : true));
     fetchSubscriptionCached(false)
       .then((data) => {
         if (!cancelled) setSubscription(data);
       })
       .catch(() => undefined)
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setHasFetched(true);
       });
     return () => {
       cancelled = true;
     };
   }, [enabled]);
+
+  const loading =
+    enabled && (refreshing || (!hasFetched && subscription === undefined));
 
   return { subscription, loading, refresh };
 }

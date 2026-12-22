@@ -17,7 +17,21 @@ export const getShopSession = async (): Promise<AuthUser> => {
   return res.data.user;
 };
 
-export const registerShop = async (payload: any) => {
+export type RegisterShopPayload = {
+  shopName: string;
+  ownerName: string;
+  email: string;
+  phone: string;
+  address: string;
+  adminPassword: string;
+  businessType?: string;
+  countryCode?: string;
+  currentShop?: string;
+  planType?: string;
+  acceptedTerms?: boolean;
+};
+
+export const registerShop = async (payload: RegisterShopPayload) => {
   const res = await api.post("/shop", payload);
   return res.data;
 };

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { verifyAccountEmail } from "../services";
 import AuthShell from "../components/public/AuthShell";
+import { getApiErrorMessage } from "../utils/apiError";
 
 type VerificationState = "idle" | "loading" | "success" | "error";
 
@@ -29,12 +30,14 @@ export default function VerifyEmail() {
       setMessage(
         result.message || "Votre adresse email est vérifiée.",
       );
-    } catch (error: any) {
+    } catch (error: unknown) {
       verificationStarted.current = false;
       setState("error");
       setMessage(
-        error?.response?.data?.message ||
+        getApiErrorMessage(
+          error,
           "Impossible de vérifier cette adresse. Le lien est peut-être invalide ou expiré.",
+        ),
       );
     }
   };

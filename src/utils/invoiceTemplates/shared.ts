@@ -126,6 +126,11 @@ export function resolveEffectiveBranding(
   };
 }
 
+type SaleWithInvoiceExtras = Sale & {
+  customerPhone?: string | null;
+  user?: { name?: string | null } | null;
+};
+
 export function buildInvoiceContext(
   invoice: Sale,
   shopName: string,
@@ -212,6 +217,8 @@ export function buildInvoiceContext(
     .filter(Boolean)
     .join(" · ");
 
+  const extendedInvoice: SaleWithInvoiceExtras = invoice;
+
   return {
     invoice,
     cfg,
@@ -225,10 +232,10 @@ export function buildInvoiceContext(
     clientName:
       invoice.client?.name || invoice.customerName || "Client non précisé",
     clientPhone:
-      invoice.client?.phone || (invoice as any).customerPhone || "",
-    clientAddress: (invoice.client as any)?.address || "",
+      invoice.client?.phone || extendedInvoice.customerPhone || "",
+    clientAddress: invoice.client?.address || "",
     shopPhone: cfg.phone || invoice.shop?.phone || "",
-    cashierName: (invoice as any).user?.name || "",
+    cashierName: extendedInvoice.user?.name || "",
     legalIds,
     statusText,
     statusColor,

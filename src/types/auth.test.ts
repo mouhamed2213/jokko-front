@@ -23,14 +23,18 @@ function createMockStorage() {
 }
 
 describe("auth helpers", () => {
-  const originalLocalStorage = (globalThis as any).localStorage;
+  type MockStorage = ReturnType<typeof createMockStorage>;
+  const globalWithStorage = globalThis as unknown as {
+    localStorage?: Storage | MockStorage;
+  };
+  const originalLocalStorage = globalWithStorage.localStorage;
 
   beforeEach(() => {
-    (globalThis as any).localStorage = createMockStorage();
+    globalWithStorage.localStorage = createMockStorage();
   });
 
   afterEach(() => {
-    (globalThis as any).localStorage = originalLocalStorage;
+    globalWithStorage.localStorage = originalLocalStorage;
   });
 
   it("returns null when no user is stored", () => {

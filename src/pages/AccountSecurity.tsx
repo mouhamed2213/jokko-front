@@ -9,6 +9,7 @@ import {
   requestSuperAdminEmailChange,
   type AccountEmailStatus,
 } from "../services";
+import { getApiErrorMessage } from "../utils/apiError";
 
 type Props = { mode?: "shop" | "superadmin" };
 
@@ -37,8 +38,8 @@ export default function AccountSecurity({ mode = "shop" }: Props) {
       toast.success(result.message);
       setEmailPassword("");
       setNewEmail("");
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Impossible de demander le changement d'adresse.");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Impossible de demander le changement d'adresse."));
     } finally {
       setEmailLoading(false);
     }
@@ -62,8 +63,8 @@ export default function AccountSecurity({ mode = "shop" }: Props) {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Impossible de modifier le mot de passe.");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Impossible de modifier le mot de passe."));
     } finally {
       setPasswordLoading(false);
     }

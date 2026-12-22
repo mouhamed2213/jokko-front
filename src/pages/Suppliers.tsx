@@ -27,6 +27,7 @@ import type {
   SupplierHistoryResponse,
   SupplierQuota,
 } from "../types/index";
+import { getApiErrorMessage } from "../utils/apiError";
 import { formatMoney } from "../utils/format";
 import { hasFeature } from "../utils/subscription.checker";
 import type { UpgradeFeature } from "../utils/upgradeFeaturesData";
@@ -66,15 +67,6 @@ export default function Suppliers() {
     supplierId: number;
     debt: SupplierDebt;
   } | null>(null);
-
-  const checkCash = async () => {
-    try {
-      const res = await getCurrentCash();
-      setCashOpen(res.open);
-    } catch {
-      setCashOpen(false);
-    }
-  };
 
   const [searchParams, setSearchParams] = useSearchParams();
   const onlyWithDebt = searchParams.get("filter") === "debt";
@@ -124,12 +116,50 @@ export default function Suppliers() {
   };
 
   useEffect(() => {
-    void checkCash();
-    void fetchSuppliersSummary();
+    let active = true;
+    getCurrentCash()
+      .then((res) => {
+        if (active) setCashOpen(res.open);
+      })
+      .catch(() => {
+        if (active) setCashOpen(false);
+      });
+    Promise.all([getSupplierQuota(), getSupplierDebtAging()])
+      .then(([quotaData, agingData]) => {
+        if (!active) return;
+        setQuota(quotaData);
+        setAging(agingData);
+      })
+      .catch(() => {
+        // Silencieux
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
-    void fetchSuppliersList();
+    let active = true;
+    getSuppliers({
+      page: supplierPage,
+      limit: 10,
+      agingBucket: selectedAgingBucket ?? undefined,
+      hasDebt: onlyWithDebt || undefined,
+    })
+      .then((supplierData) => {
+        if (!active) return;
+        setSuppliers(supplierData.data);
+        setSupplierTotalPages(supplierData.pagination.totalPages);
+      })
+      .catch(() => {
+        if (active) toast.error("Erreur chargement fournisseurs");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [selectedAgingBucket, onlyWithDebt, supplierPage]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -148,8 +178,8 @@ export default function Suppliers() {
       setEditingId(null);
       setForm(emptyForm);
       await fetchSuppliers();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur"));
     } finally {
       setSubmitting(false);
     }
@@ -161,8 +191,8 @@ export default function Suppliers() {
       await deleteSupplier(id);
       toast.success("Fournisseur supprimé");
       await fetchSuppliers();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur"));
     }
   };
 

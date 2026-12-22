@@ -8,12 +8,33 @@ const fmtDate = (d: string) => new Date(d).toLocaleDateString("fr-FR");
 const fmtDateTime = (d: string) => new Date(d).toLocaleString("fr-FR");
 const fmtAmount = (v: number) => `${v.toLocaleString("fr-FR")} FCFA`;
 
+type SalesExportRow = {
+  "N° Facture": string;
+  Date: string;
+  Client: string;
+  "Téléphone client": string;
+  Produit: string;
+  Quantité: number;
+  "Prix unitaire (FCFA)": number;
+  "Montant article (FCFA)": number;
+  "Total facture (FCFA)": number;
+  "Montant payé (FCFA)": number;
+  "Mode(s) de paiement": string;
+  "Reste à payer (FCFA)": number;
+  Statut: string;
+  Note: string;
+};
+
+type SupplierWithTotals = Supplier & {
+  totalPurchases?: number;
+  totalPaid?: number;
+};
+
 // ── Export ventes ─────────────────────────────────────────────
 export function exportSalesToExcel(sales: Sale[], user: AuthUser) {
   const shopName = user?.shopName || "Boutique";
 
-
-  const rows = sales.flatMap((sale) =>
+  const rows: Array<Partial<SalesExportRow>> = sales.flatMap((sale) =>
     sale.items.map((item) => ({
       "N° Facture": sale.invoiceNumber || `#${sale.id}`,
       Date: fmtDateTime(sale.createdAt),
@@ -42,7 +63,7 @@ export function exportSalesToExcel(sales: Sale[], user: AuthUser) {
   const totalPaid = sales.reduce((s, v) => s + v.paidAmount, 0);
   const totalRemaining = sales.reduce((s, v) => s + v.remaining, 0);
 
-  rows.push({} as any); // ligne vide
+  rows.push({}); // ligne vide
   rows.push({
     "N° Facture": "TOTAL",
     Date: "",
@@ -61,7 +82,7 @@ export function exportSalesToExcel(sales: Sale[], user: AuthUser) {
     "Reste à payer (FCFA)": totalRemaining,
     Statut: "",
     Note: "",
-  } as any);
+  });
 
   const ws = XLSX.utils.json_to_sheet(rows);
 
@@ -122,7 +143,7 @@ export function exportStockToExcel(movements: StockMovement[], user: AuthUser) {
     Type: typeLabel[m.type] || m.type,
     Quantité: m.type === "OUT" || m.type === "SALE" ? -m.quantity : m.quantity,
     "Coût unitaire (FCFA)": m.unitCost || "",
-    Fournisseur: (m.supplier as any)?.name || "",
+    Fournisseur: m.supplier?.name || "",
     Utilisateur: m.user?.name || "",
     Note: m.note || "",
   }));
@@ -184,7 +205,7 @@ export function exportClientsToExcel(clients: Client[], user: AuthUser) {
 
 // ── Export fournisseurs ───────────────────────────────────────
 export function exportSuppliersToExcel(
-  suppliers: Supplier[],
+  suppliers: SupplierWithTotals[],
   shopName: string,
 ) {
   const rows = suppliers.map((s) => ({
@@ -192,8 +213,8 @@ export function exportSuppliersToExcel(
     Téléphone: s.phone || "",
     Email: s.email || "",
     Adresse: s.address || "",
-    "Total achats (FCFA)": (s as any).totalPurchases || 0,
-    "Total payé (FCFA)": (s as any).totalPaid || 0,
+    "Total achats (FCFA)": s.totalPurchases || 0,
+    "Total payé (FCFA)": s.totalPaid || 0,
     "Reste dû (FCFA)": s.totalDebt || 0,
     Statut: (s.totalDebt || 0) > 0 ? "Dette en cours" : "Soldé",
   }));

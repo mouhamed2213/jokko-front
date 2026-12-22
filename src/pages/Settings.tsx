@@ -28,6 +28,7 @@ import { showModal } from "../components/upgradeModal";
 import { PhoneInput } from "../components/PhoneInput";
 import { api } from "../services/api";
 import type { InvoiceTemplate } from "../types/invoiceBranding";
+import { getApiErrorMessage } from "../utils/apiError";
 import {
   BUSINESS_TYPE_OPTIONS,
   type ShopBusinessType,
@@ -187,7 +188,38 @@ export default function Settings() {
   };
 
   useEffect(() => {
-    fetchShop();
+    let active = true;
+    api
+      .get("/shop/settings")
+      .then((res) => {
+        if (!active) return;
+        setShop(res.data);
+        setForm({
+          name: res.data.name,
+          ownerName: res.data.ownerName,
+          countryCode: (res.data.countryCode || DEFAULT_COUNTRY_CODE) as UemoaCountryCode,
+          businessType: (res.data.businessType || "GENERAL_STORE") as ShopBusinessType,
+          phone: res.data.phone || "",
+          address: res.data.address || "",
+          ninea: res.data.ninea || "",
+          rccm: res.data.rccm || "",
+          cashCloseEmailEnabled: res.data.cashCloseEmailEnabled ?? false,
+        });
+        setLogoPreview(res.data.logoUrl || "");
+        if (res.data.logoUrl) {
+          localStorage.setItem("shopLogo", res.data.logoUrl);
+          localStorage.setItem("shopName", res.data.name);
+        }
+      })
+      .catch(() => {
+        if (active) toast.error("Erreur chargement paramètres");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSave = async (e: React.FormEvent) => {
@@ -213,8 +245,8 @@ export default function Settings() {
       localStorage.setItem("shopName", res.data.shop.name);
       updateUser({ shopName: res.data.shop.name });
       toast.success("Paramètres sauvegardés");
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur"));
     } finally {
       setSaving(false);
     }
@@ -238,8 +270,8 @@ export default function Settings() {
       toast.success("Logo mis à jour — visible sur vos factures");
       window.dispatchEvent(new Event("shopLogoUpdated"));
       fetchShop();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur upload logo");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur upload logo"));
       setLogoPreview(shop?.logoUrl || "");
     } finally {
       setUploading(false);

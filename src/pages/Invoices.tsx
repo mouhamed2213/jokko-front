@@ -107,15 +107,6 @@ export default function Invoices() {
     }
   };
 
-  const checkCash = async () => {
-    try {
-      const res = await getCurrentCash();
-      setCashOpen(res.open);
-    } catch {
-      setCashOpen(false);
-    }
-  };
-
   const fetchInvoices = useCallback(async () => {
     setLoading(true);
     try {
@@ -140,7 +131,17 @@ export default function Invoices() {
   }, [search, status, paymentMethodFilter, dateFrom, dateTo, page]);
 
   useEffect(() => {
-    checkCash();
+    let active = true;
+    getCurrentCash()
+      .then((res) => {
+        if (active) setCashOpen(res.open);
+      })
+      .catch(() => {
+        if (active) setCashOpen(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {

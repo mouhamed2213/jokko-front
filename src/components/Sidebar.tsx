@@ -23,7 +23,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { NavLink, useLocation } from "react-router-dom";
 import logo from "../assets/brand/icone-app.svg";
@@ -52,6 +52,7 @@ import {
   type UemoaCountryCode,
 } from "../utils/uemoaCountries";
 import { PhoneInput } from "./PhoneInput";
+import { getApiErrorMessage } from "../utils/apiError";
 import { buildSupportWhatsAppUrl } from "../utils/supportWhatsApp";
 
 
@@ -189,10 +190,8 @@ function AddShopModal({
       toast.success("Boutique créée avec succès");
       onCreated();
       onClose();
-    } catch (error: any) {
-      toast.error(
-        error?.response?.data?.message || "Erreur lors de la création",
-      );
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur lors de la création"));
     } finally {
       setSubmitting(false);
     }
@@ -406,7 +405,6 @@ function ShopSwitcher({
   shops,
   currentShopId,
   onSwitch,
-  onShopCreated,
   canAddShop,
   onUpgradeClick,
   onAddShopClick,
@@ -414,7 +412,6 @@ function ShopSwitcher({
   shops: ShopItem[];
   currentShopId: number;
   onSwitch: (shopId: number, password: string) => Promise<void>;
-  onShopCreated: () => void;
   canAddShop: boolean;
   onUpgradeClick: () => void;
   onAddShopClick: () => void;
@@ -426,7 +423,7 @@ function ShopSwitcher({
   const [loading, setLoading] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const { subscription } = useSubscription();
-  const now = new Date(Date.now());
+  const [now] = useState(() => new Date());
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -815,7 +812,6 @@ function SidebarContent({
   onClose,
   onUpgradeClick,
   shopList,
-  refreshShopList,
   onAddShopClick,
   collapsed = false,
   onToggleCollapse,
@@ -823,7 +819,6 @@ function SidebarContent({
   onClose?: () => void;
   onUpgradeClick: () => void;
   shopList: ShopItem[];
-  refreshShopList: () => void;
   onAddShopClick: () => void;
   collapsed?: boolean;
   onToggleCollapse?: () => void;
@@ -891,12 +886,14 @@ function SidebarContent({
             shopName: shopRes.data.name,
           }),
         );
-      } catch {}
+      } catch {
+        // Ignore shop settings refresh errors
+      }
 
       toast.success(`Connecté à la boutique`);
       window.location.href = "/dashboard";
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Mot de passe incorrect");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Mot de passe incorrect"));
       throw error;
     }
   };
@@ -1078,7 +1075,6 @@ function SidebarContent({
             shops={shopList}
             currentShopId={currentShopId}
             onSwitch={handleSwitch}
-            onShopCreated={refreshShopList}
             canAddShop={role === "ADMIN"}
             onUpgradeClick={onUpgradeClick}
             onAddShopClick={onAddShopClick}
@@ -1108,39 +1104,50 @@ export default function Sidebar({
   );
 
   const { isAdmin: admin, user } = useAuth();
-  const [shopList, setShopList] = useState<ShopItem[]>(() => {
-    if (!admin) return [];
+  const [shopListState, setShopListState] = useState<{
+    userId: number | null;
+    shops: ShopItem[];
+  }>(() => {
+    if (!admin || !user?.id) return { userId: null, shops: [] };
     try {
       const raw = sessionStorage.getItem("jokko_shop_list_cache");
-      if (!raw) return [];
+      if (!raw) return { userId: null, shops: [] };
       const parsed = JSON.parse(raw) as {
         userId?: number;
         fetchedAt: number;
         shops: ShopItem[];
       };
       if (
-        parsed.userId === user?.id &&
+        parsed.userId === user.id &&
         Date.now() - parsed.fetchedAt < 300_000
       ) {
-        return parsed.shops;
+        return { userId: user.id, shops: parsed.shops };
       }
     } catch {
       // Ignore storage errors
     }
-    return [];
+    return { userId: null, shops: [] };
   });
 
-  const refreshShopList = (force = false) => {
-    if (!admin || !user?.id) return;
+  const userId = user?.id ?? null;
+
+  const shopList =
+    admin && userId && shopListState.userId === userId
+      ? shopListState.shops
+      : [];
+
+  const refreshShopList = useCallback((force = false) => {
+    if (!admin || !userId) return;
     if (!force && shopList.length > 0) return;
+    const targetUserId = userId;
     getShopList()
       .then((shops) => {
-        setShopList(shops);
+        setShopListState({ userId: targetUserId, shops });
         try {
           sessionStorage.setItem(
             "jokko_shop_list_cache",
             JSON.stringify({
-              userId: user.id,
+              userId: targetUserId,
               fetchedAt: Date.now(),
               shops,
             }),
@@ -1150,15 +1157,14 @@ export default function Sidebar({
         }
       })
       .catch(() => undefined);
-  };
+  }, [admin, userId, shopList.length]);
 
   useEffect(() => {
-    if (!admin || !user?.id) {
-      setShopList([]);
+    if (!admin || !userId) {
       return;
     }
     refreshShopList(false);
-  }, [admin, user?.id]);
+  }, [admin, userId, refreshShopList]);
 
   const toggleCollapse = () => {
     setCollapsed((prev) => {
@@ -1178,7 +1184,6 @@ export default function Sidebar({
         <SidebarContent
           onUpgradeClick={() => setIsUpgradeModalOpen(true)}
           shopList={shopList}
-          refreshShopList={() => refreshShopList(true)}
           onAddShopClick={() => setAddShopModalOpen(true)}
           collapsed={collapsed}
           onToggleCollapse={toggleCollapse}
@@ -1196,7 +1201,6 @@ export default function Sidebar({
               onClose={() => setMobileOpen(false)}
               onUpgradeClick={() => setIsUpgradeModalOpen(true)}
               shopList={shopList}
-              refreshShopList={refreshShopList}
               onAddShopClick={() => setAddShopModalOpen(true)}
             />
           </div>

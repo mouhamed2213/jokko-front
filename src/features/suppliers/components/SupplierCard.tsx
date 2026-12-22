@@ -4,7 +4,13 @@ import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import { addSupplierDebt } from "../api";
 import type { Supplier, SupplierDebt } from "../../../types/index";
+import { getApiErrorMessage } from "../../../utils/apiError";
 import { formatMoney } from "../../../utils/format";
+
+type SupplierWithTotals = Supplier & {
+  totalPurchases?: number;
+  totalPaid?: number;
+};
 
 interface SupplierCardProps {
   supplier: Supplier;
@@ -33,6 +39,7 @@ export function SupplierCard({
   const [debtTotal, setDebtTotal] = useState("");
   const [debtPaid, setDebtPaid] = useState("0");
   const [debtNote, setDebtNote] = useState("");
+  const supplierWithTotals = s as SupplierWithTotals;
 
   const unpaidDebts =
     s.supplierDebts?.filter((d) => d.status !== "PAID") || [];
@@ -66,8 +73,8 @@ export function SupplierCard({
       setDebtPaid("0");
       setDebtNote("");
       await onDebtAdded();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur"));
     }
   };
 
@@ -94,7 +101,8 @@ export function SupplierCard({
               Doit : {formatMoney(s.totalDebt ?? 0)}
             </span>
           )}
-          {(s.totalDebt ?? 0) === 0 && (s as any).totalPurchases > 0 && (
+          {(s.totalDebt ?? 0) === 0 &&
+            (supplierWithTotals.totalPurchases ?? 0) > 0 && (
             <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
               Tout réglé
             </span>
@@ -153,13 +161,13 @@ export function SupplierCard({
             <div className="rounded-xl bg-white p-3">
               <p className="text-xs text-slate-600">Total achats</p>
               <p className="font-bold text-slate-900">
-                {formatMoney((s as any).totalPurchases ?? 0)}
+                {formatMoney(supplierWithTotals.totalPurchases ?? 0)}
               </p>
             </div>
             <div className="rounded-xl bg-white p-3">
               <p className="text-xs text-slate-600">Total payé</p>
               <p className="font-bold text-emerald-700">
-                {formatMoney((s as any).totalPaid ?? 0)}
+                {formatMoney(supplierWithTotals.totalPaid ?? 0)}
               </p>
             </div>
             <div className="rounded-xl bg-white p-3">

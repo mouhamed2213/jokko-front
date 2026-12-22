@@ -6,6 +6,7 @@ import {
   getSuperAdminSubscriptions,
   type SuperAdminSubscriptionsResponse,
 } from "../../services";
+import { getApiErrorMessage } from "../../utils/apiError";
 
 const statusLabels: Record<string, string> = {
   ACTIVE: "Actif",
@@ -61,11 +62,14 @@ export default function SuperAdminSubscriptions() {
   const [page, setPage] = useState(1);
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search), 350);
+    if (search === debouncedSearch) return;
+    const timer = setTimeout(() => {
+      setLoading(true);
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 350);
     return () => clearTimeout(timer);
-  }, [search]);
-
-  useEffect(() => setPage(1), [debouncedSearch, status, plan]);
+  }, [search, debouncedSearch]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -78,10 +82,9 @@ export default function SuperAdminSubscriptions() {
         plan: plan || undefined,
       });
       setResult(data);
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message ||
-          "Impossible de charger les abonnements.",
+        getApiErrorMessage(error, "Impossible de charger les abonnements."),
       );
     } finally {
       setLoading(false);
@@ -89,8 +92,31 @@ export default function SuperAdminSubscriptions() {
   }, [page, debouncedSearch, status, plan]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    getSuperAdminSubscriptions({
+      page,
+      limit: 20,
+      q: debouncedSearch || undefined,
+      status: status || undefined,
+      plan: plan || undefined,
+    })
+      .then((data) => {
+        if (active) setResult(data);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          toast.error(
+            getApiErrorMessage(error, "Impossible de charger les abonnements."),
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [page, debouncedSearch, status, plan]);
 
   const rows = result?.data ?? [];
   const pagination = result?.pagination;
@@ -130,7 +156,11 @@ export default function SuperAdminSubscriptions() {
         </div>
         <select
           value={status}
-          onChange={(event) => setStatus(event.target.value)}
+          onChange={(event) => {
+            setLoading(true);
+            setStatus(event.target.value);
+            setPage(1);
+          }}
           aria-label="Filtrer par statut"
           className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
         >
@@ -144,7 +174,11 @@ export default function SuperAdminSubscriptions() {
         </select>
         <select
           value={plan}
-          onChange={(event) => setPlan(event.target.value)}
+          onChange={(event) => {
+            setLoading(true);
+            setPlan(event.target.value);
+            setPage(1);
+          }}
           aria-label="Filtrer par forfait"
           className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-jokko focus:ring-2 focus:ring-jokko/20"
         >
@@ -359,7 +393,10 @@ export default function SuperAdminSubscriptions() {
             <button
               type="button"
               disabled={!pagination || page <= 1 || loading}
-              onClick={() => setPage((value) => Math.max(1, value - 1))}
+              onClick={() => {
+                setLoading(true);
+                setPage((value) => Math.max(1, value - 1));
+              }}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 text-slate-700 disabled:opacity-40"
               aria-label="Page précédente"
             >
@@ -368,7 +405,10 @@ export default function SuperAdminSubscriptions() {
             <button
               type="button"
               disabled={!pagination || page >= pagination.totalPages || loading}
-              onClick={() => setPage((value) => value + 1)}
+              onClick={() => {
+                setLoading(true);
+                setPage((value) => value + 1);
+              }}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 text-slate-700 disabled:opacity-40"
               aria-label="Page suivante"
             >

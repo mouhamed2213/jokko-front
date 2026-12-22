@@ -2,9 +2,17 @@ name: Frontend CI
 
 on:
   push:
-    branches: [ develop, master, fix/*, feat/* ]
+    branches: [develop, master]
   pull_request:
-    branches: [ develop, master ]
+    branches: [develop, master]
+ 
+permissions:
+  contents: read
+
+# this ensures that only one workflow runs at a time for the same branch, and cancels any in-progress runs if a new run is triggered.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
@@ -18,16 +26,17 @@ jobs:
         uses: pnpm/action-setup@v4
         with:
           version: 12
-      
+
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      
+          cache: pnpm
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # linter 
+      # linter
       - name: Run linter
         run: pnpm lint
 

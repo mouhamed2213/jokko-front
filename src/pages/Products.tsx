@@ -8,7 +8,7 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
 import { BarcodeScannerModal } from "../components/BarcodeScannerModal";
@@ -29,6 +29,7 @@ import {
 import { useAuth } from "../contexts/AuthContext";
 import { useSubscription } from "../hooks/useSubscription";
 import type { Category, Product, Supplier } from "../types/index";
+import { getApiErrorMessage } from "../utils/apiError";
 import { formatMoney } from "../utils/format";
 import { formatStockDisplay } from "../utils/packaging";
 
@@ -108,10 +109,17 @@ export default function Products() {
     rawStockParam === "out_of_stock"
       ? rawStockParam
       : "";
-  const [highlightedProduct, setHighlightedProduct] = useState<Product | null>(
-    null,
+  const [highlightedEntry, setHighlightedEntry] = useState<{
+    id: string;
+    product: Product | null;
+  } | null>(null);
+  const highlightedProduct =
+    highlightId && highlightedEntry?.id === highlightId
+      ? highlightedEntry.product
+      : null;
+  const loadingHighlight = Boolean(
+    highlightId && highlightedEntry?.id !== highlightId,
   );
-  const [loadingHighlight, setLoadingHighlight] = useState(false);
 
   const setStockStatusFilter = (nextStatus: ProductStockStatus | "") => {
     const next = new URLSearchParams(searchParams);
@@ -137,20 +145,7 @@ export default function Products() {
     maxProducts !== undefined &&
     totalProducts >= maxProducts;
 
-  const fetchLookups = async () => {
-    try {
-      const [cats, sups] = await Promise.all([
-        getCategories(),
-        getSuppliers({ page: 1, limit: 20 }),
-      ]);
-      setCategories(cats);
-      setSuppliers(sups.data);
-    } catch {
-      // Silencieux si déjà géré par fetchData
-    }
-  };
-
-  const fetchData = async (refreshLookups = true) => {
+  const fetchData = useCallback(async (refreshLookups = true) => {
     setLoading(true);
     try {
       const prodPromise = getProducts({
@@ -184,10 +179,25 @@ export default function Products() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, categoryFilter, stockStatusFilter, page]);
 
   useEffect(() => {
-    void fetchLookups();
+    let active = true;
+    Promise.all([
+      getCategories(),
+      getSuppliers({ page: 1, limit: 20 }),
+    ])
+      .then(([cats, sups]) => {
+        if (!active) return;
+        setCategories(cats);
+        setSuppliers(sups.data);
+      })
+      .catch(() => {
+        // Silencieux si déjà géré par fetchData
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -196,21 +206,23 @@ export default function Products() {
       void fetchData(false);
     }, delay);
     return () => window.clearTimeout(timer);
-  }, [search, categoryFilter, stockStatusFilter, page]);
+  }, [fetchData, search]);
 
   useEffect(() => {
-    if (!highlightId) {
-      setHighlightedProduct(null);
-      return;
-    }
-    setLoadingHighlight(true);
+    if (!highlightId) return;
+    let active = true;
     getProductById(Number(highlightId))
-      .then(setHighlightedProduct)
-      .catch(() => {
-        toast.error("Produit introuvable");
-        setHighlightedProduct(null);
+      .then((product) => {
+        if (active) setHighlightedEntry({ id: highlightId, product });
       })
-      .finally(() => setLoadingHighlight(false));
+      .catch(() => {
+        if (!active) return;
+        toast.error("Produit introuvable");
+        setHighlightedEntry({ id: highlightId, product: null });
+      });
+    return () => {
+      active = false;
+    };
   }, [highlightId]);
 
   const clearHighlight = () => {
@@ -236,8 +248,8 @@ export default function Products() {
       await deleteProduct(id);
       toast.success("Produit supprimé");
       await fetchData();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur"));
     }
   };
 
@@ -250,8 +262,8 @@ export default function Products() {
       setShowCategoryForm(false);
       const cats = await getCategories();
       setCategories(cats);
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur"));
     }
   };
 
@@ -737,7 +749,9 @@ export default function Products() {
           onSuccess={async (productId) => {
             await fetchData();
             if (highlightId && Number(highlightId) === productId) {
-              getProductById(Number(highlightId)).then(setHighlightedProduct);
+              getProductById(Number(highlightId)).then((product) =>
+                setHighlightedEntry({ id: highlightId, product }),
+              );
             }
           }}
         />

@@ -6,6 +6,7 @@ import { PaymentMethodBadges } from "../components/PaymentMethodBadges";
 import { useAuth } from "../contexts/AuthContext";
 import { deleteSale, getSales } from "../services/index";
 import type { Sale } from "../types/index";
+import { getApiErrorMessage } from "../utils/apiError";
 import { exportSalesToExcel } from "../utils/exportExcel";
 import { exportSalesPDF } from "../utils/exportPDF";
 import { formatMoney } from "../utils/format";
@@ -69,8 +70,8 @@ export default function SalesHistory() {
       await deleteSale(id);
       toast.success("Vente annulée");
       await fetchData();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Erreur");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur"));
     }
   };
 

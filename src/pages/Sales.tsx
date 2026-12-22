@@ -63,15 +63,6 @@ export default function Sales() {
   const [showRecentModal, setShowRecentModal] = useState(false);
   const [showScannerModal, setShowScannerModal] = useState(false);
 
-  const checkCash = async () => {
-    try {
-      const res = await getCurrentCash();
-      setCashOpen(res.open);
-    } catch {
-      setCashOpen(false);
-    }
-  };
-
   const fetchProducts = async () => {
     setLoadingProducts(true);
     try {
@@ -102,9 +93,45 @@ export default function Sales() {
   };
 
   useEffect(() => {
-    fetchProducts();
-    fetchRecentSales();
-    checkCash();
+    let active = true;
+
+    Promise.all([getProducts({ limit: 500 }), getCategories()])
+      .then(([prodRes, catRes]) => {
+        if (!active) return;
+        setProducts(prodRes.data);
+        setCategories(catRes);
+      })
+      .catch(() => {
+        if (active) toast.error("Erreur chargement des produits");
+      })
+      .finally(() => {
+        if (active) setLoadingProducts(false);
+      });
+
+    getSales({ page: 1, limit: 10 })
+      .then((res) => {
+        if (!active) return;
+        setRecentSales(res.data);
+        setSalesCount(res.meta.salescount);
+      })
+      .catch(() => {
+        if (active) toast.error("Erreur chargement des dernières ventes");
+      })
+      .finally(() => {
+        if (active) setRecentLoading(false);
+      });
+
+    getCurrentCash()
+      .then((res) => {
+        if (active) setCashOpen(res.open);
+      })
+      .catch(() => {
+        if (active) setCashOpen(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const maxLimit = subscription?.limits.sales;

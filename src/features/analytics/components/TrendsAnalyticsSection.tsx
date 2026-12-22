@@ -4,7 +4,27 @@ import { Bar } from "react-chartjs-2";
 import { formatMoney } from "../../../utils/format";
 import { EmptyState, EntityTable, Kpi } from "./AnalyticsPrimitives";
 
-export function TrendsAnalyticsSection({ detail }: { detail: any }) {
+export type TrendsWeekdayRow = {
+  weekday: number;
+  day: string;
+  revenue: number;
+  salesCount: number;
+  collected: number;
+  quantitySold: number;
+  averageBasket: number;
+};
+
+export type TrendsAnalyticsDetail = {
+  byWeekday?: TrendsWeekdayRow[];
+  topRevenueDay?: TrendsWeekdayRow | null;
+  mostActiveDay?: TrendsWeekdayRow | null;
+};
+
+export function TrendsAnalyticsSection({
+  detail,
+}: {
+  detail: TrendsAnalyticsDetail;
+}) {
   const [viewMode, setViewMode] = useState<"bars" | "table">(() => {
     const saved = localStorage.getItem("jokko.analytics.trendsView");
     return saved === "bars" || saved === "table" ? saved : "bars";

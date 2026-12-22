@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { showModal } from "../../../components/upgradeModal";
+import type { AuthUser } from "../../../types/auth";
 import type { CashRegister, CashTransaction } from "../../../types/index";
 import { buildCashCloseWhatsAppUrl } from "../../../utils/cashCloseWhatsApp";
 import { exportCashReportPDF } from "../../../utils/exportPDF";
@@ -24,7 +25,7 @@ interface CashHistorySectionProps {
   sessionDetail: Record<number, CashRegister>;
   canExportPdf: boolean;
   isUpgradeModalOpen: boolean;
-  user: any;
+  user: AuthUser;
   onPageChange: (nextPage: number) => void;
   onLoadSessionDetail: (id: number) => void;
   onOpenUpgradeModal: () => void;
@@ -168,8 +169,7 @@ export function CashHistorySection({
                         "fr-FR",
                         { hour: "2-digit", minute: "2-digit" },
                       )}`}
-                    {(session as any).user?.name &&
-                      ` • ${(session as any).user.name}`}
+                    {session.user?.name && ` • ${session.user.name}`}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -196,7 +196,7 @@ export function CashHistorySection({
                     <p className="font-bold text-slate-900">
                       {session.closingAmount != null
                         ? formatMoney(session.closingAmount)
-                        : formatMoney((session as any).currentBalance ?? 0)}
+                        : formatMoney(session.currentBalance ?? 0)}
                     </p>
                   </div>
                   <button
@@ -281,7 +281,9 @@ export function CashHistorySection({
                     <div className="space-y-2 max-h-64 overflow-y-auto">
                       {sessionDetail[session.id].transactions?.map(
                         (tx: CashTransaction) => {
-                          const method = (tx as any).paymentMethod || "CASH";
+                          const method =
+                            (tx as CashTransaction & { paymentMethod?: string })
+                              .paymentMethod || "CASH";
                           const config =
                             METHOD_CONFIG[method] || METHOD_CONFIG.OTHER;
                           return (

@@ -56,7 +56,11 @@ export function AddToCartModal({
 
   const updatePriceSuggestion = (
     tier: PriceTier,
-    tiers: any,
+    tiers: {
+      detail?: { price: number; label: string };
+      semiWholesale: { price: number; minQty: number; label: string } | null;
+      wholesale: { price: number; minQty: number; label: string } | null;
+    },
     unit: PackagingUnit,
   ) => {
     const label = unitLabel(unit, true);

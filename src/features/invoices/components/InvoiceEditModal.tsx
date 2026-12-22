@@ -3,6 +3,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { updateSale } from "../../sales/api";
 import type { Client, PackagingUnit, Product, Sale } from "../../../types/index";
+import { getApiErrorMessage } from "../../../utils/apiError";
 import { formatMoney } from "../../../utils/format";
 import { unitLabel } from "../../../utils/packaging";
 
@@ -210,10 +211,8 @@ export function InvoiceEditModal({
       toast.success("Facture modifiée avec succès");
       onClose();
       await onSuccess();
-    } catch (error: any) {
-      toast.error(
-        error?.response?.data?.message || "Erreur lors de la modification",
-      );
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur lors de la modification"));
     } finally {
       setSubmitting(false);
     }

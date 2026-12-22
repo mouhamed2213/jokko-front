@@ -326,32 +326,41 @@ export function CashTable({
   );
 }
 
-export function EntityTable({
+export function EntityTable<T extends object = Record<string, unknown>>({
   rows,
   columns,
   money = [],
 }: {
-  rows: any[];
+  rows: T[];
   columns: string[];
   money?: string[];
 }) {
   if (!rows.length) {
     return <EmptyState message="Aucune donnée disponible pour cette période." />;
   }
-  const formatCell = (row: any, column: string) =>
-    money.includes(column)
-      ? formatMoney(Number(row[column] ?? 0))
+  const formatCell = (row: T, column: string) => {
+    const value = (row as Record<string, unknown>)[column];
+    return money.includes(column)
+      ? formatMoney(Number(value ?? 0))
       : column === "marginRate"
-        ? row[column] === null || row[column] === undefined
+        ? value === null || value === undefined
           ? "—"
-          : `${row[column]}%`
+          : `${String(value)}%`
         : column.toLowerCase().includes("date")
-          ? formatDateTime(row[column])
+          ? formatDateTime(value)
           : column === "status" ||
               column === "type" ||
               column === "severity"
-            ? readableStatus(row[column])
-            : String(row[column] ?? "—");
+            ? readableStatus(value)
+            : String(value ?? "—");
+  };
+
+  const getRowKey = (row: T, index: number) => {
+    const record = row as Record<string, unknown>;
+    return String(
+      record.id ?? record.productId ?? record.customerId ?? index,
+    );
+  };
 
   const [primaryCol, ...secondaryCols] = columns;
 
@@ -361,7 +370,7 @@ export function EntityTable({
       <div className="space-y-2.5 sm:hidden">
         {rows.map((row, index) => (
           <div
-            key={`m-${row.id ?? row.productId ?? row.customerId ?? index}`}
+            key={`m-${getRowKey(row, index)}`}
             className="rounded-2xl bg-white p-4 shadow-sm space-y-2"
           >
             {primaryCol && (
@@ -403,7 +412,7 @@ export function EntityTable({
           <tbody>
             {rows.map((row, index) => (
               <tr
-                key={row.id ?? row.productId ?? row.customerId ?? index}
+                key={getRowKey(row, index)}
                 className="border-b border-slate-50 last:border-0"
               >
                 {columns.map((column) => (

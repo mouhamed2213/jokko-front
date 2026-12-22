@@ -17,10 +17,82 @@ import {
   Kpi,
   Pagination,
 } from "./AnalyticsPrimitives";
-import { InsightsSection } from "./InsightsSection";
-import { ProfitAnalyticsSection } from "./ProfitAnalyticsSection";
-import { SalesAnalyticsSection } from "./SalesAnalyticsSection";
-import { TrendsAnalyticsSection } from "./TrendsAnalyticsSection";
+import {
+  InsightsSection,
+  type AnalyticsInsight,
+  type AnalyticsPagination,
+} from "./InsightsSection";
+import {
+  ProfitAnalyticsSection,
+  type ProfitAnalyticsDetail,
+} from "./ProfitAnalyticsSection";
+import {
+  SalesAnalyticsSection,
+  type SalesAnalyticsDetail,
+} from "./SalesAnalyticsSection";
+import {
+  TrendsAnalyticsSection,
+  type TrendsAnalyticsDetail,
+} from "./TrendsAnalyticsSection";
+
+type StockAnalyticsDetail = {
+  summary?: {
+    totalStockValue?: number;
+    outOfStock?: number;
+    lowStock?: number;
+    dormant?: number;
+  };
+  products?: Array<Record<string, unknown>>;
+  pagination?: AnalyticsPagination;
+};
+
+type ProductsAnalyticsDetail = {
+  summary?: {
+    totalRevenue?: number;
+    totalCostOfGoodsSold?: number;
+    totalGrossMargin?: number;
+    averageMarginRate?: number | null;
+  };
+  products?: Array<Record<string, unknown>>;
+  pagination?: AnalyticsPagination;
+};
+
+type CustomersAnalyticsDetail = {
+  summary?: {
+    newCustomers?: number;
+    activeCustomers?: number;
+    recurrentCustomers?: number;
+    inactiveCustomers?: number;
+  };
+  customers?: Array<Record<string, unknown>>;
+  pagination?: AnalyticsPagination;
+};
+
+type CashAnalyticsDetail = {
+  summary?: {
+    cashIn?: number;
+    cashOut?: number;
+    netCashFlow?: number;
+    commercialCollected?: number;
+  };
+  byPaymentMethod?: Array<{ paymentMethod: string; amount: number }>;
+  transactions?: Array<{
+    createdAt: string;
+    type: string;
+    paymentMethod: string;
+    amount: number;
+    label: string;
+    reference?: string | null;
+    category?: string;
+    target?: { path: string; reference: string | null } | null;
+  }>;
+  pagination?: AnalyticsPagination;
+};
+
+type InsightsAnalyticsDetail = {
+  insights?: AnalyticsInsight[];
+  pagination?: AnalyticsPagination;
+};
 
 export function DetailSection({
   section,
@@ -29,95 +101,105 @@ export function DetailSection({
   onPageChange,
 }: {
   section: Exclude<AnalyticsSectionId, "overview">;
-  detail: any;
+  detail: unknown;
   onNavigate: (path: string) => void;
   onPageChange: (page: number) => void;
 }) {
-  if (!detail) return <EmptyState message="Aucune donnée disponible." />;
+  if (!detail || typeof detail !== "object") {
+    return <EmptyState message="Aucune donnée disponible." />;
+  }
   if (section === "profit") {
     return (
       <ProfitAnalyticsSection
-        detail={detail}
+        detail={detail as ProfitAnalyticsDetail}
         onNavigate={onNavigate}
         onPageChange={onPageChange}
       />
     );
   }
   if (section === "insights") {
+    const insightsDetail = detail as InsightsAnalyticsDetail;
     return (
       <InsightsSection
-        insights={detail.insights ?? []}
-        pagination={detail.pagination}
+        insights={insightsDetail.insights ?? []}
+        pagination={insightsDetail.pagination}
         onNavigate={onNavigate}
         onPageChange={onPageChange}
       />
     );
   }
   if (section === "sales") {
-    return <SalesAnalyticsSection detail={detail} />;
+    return <SalesAnalyticsSection detail={detail as SalesAnalyticsDetail} />;
   }
   if (section === "stock") {
+    const stockDetail = detail as StockAnalyticsDetail;
     return (
       <div className="space-y-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Kpi
             title="Valeur stock"
-            value={formatMoney(detail.summary?.totalStockValue ?? 0)}
+            value={formatMoney(stockDetail.summary?.totalStockValue ?? 0)}
             icon={<Boxes size={18} />}
           />
           <Kpi
             title="Ruptures"
-            value={detail.summary?.outOfStock ?? 0}
+            value={stockDetail.summary?.outOfStock ?? 0}
             icon={<AlertTriangle size={18} />}
           />
           <Kpi
             title="Stock faible"
-            value={detail.summary?.lowStock ?? 0}
+            value={stockDetail.summary?.lowStock ?? 0}
             icon={<AlertTriangle size={18} />}
           />
           <Kpi
             title="Dormants"
-            value={detail.summary?.dormant ?? 0}
+            value={stockDetail.summary?.dormant ?? 0}
             icon={<PackageSearch size={18} />}
           />
         </div>
         <EntityTable
-          rows={detail.products ?? []}
+          rows={stockDetail.products ?? []}
           columns={["productName", "currentStock", "stockValue", "status"]}
           money={["stockValue"]}
         />
-        <Pagination pagination={detail.pagination} onPageChange={onPageChange} />
+        <Pagination
+          pagination={stockDetail.pagination}
+          onPageChange={onPageChange}
+        />
       </div>
     );
   }
   if (section === "products") {
+    const productsDetail = detail as ProductsAnalyticsDetail;
     const canSeeProfit =
-      isAdmin() && detail.summary?.totalGrossMargin !== undefined;
+      isAdmin() && productsDetail.summary?.totalGrossMargin !== undefined;
     return (
       <div className="space-y-4">
-        {canSeeProfit && (
+        {canSeeProfit && productsDetail.summary && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Kpi
               title="CA Produits"
-              value={formatMoney(detail.summary.totalRevenue ?? 0)}
+              value={formatMoney(productsDetail.summary.totalRevenue ?? 0)}
               icon={<BarChart3 size={18} />}
             />
             <Kpi
               title="Coût d'achat (CMV)"
-              value={formatMoney(detail.summary.totalCostOfGoodsSold ?? 0)}
+              value={formatMoney(
+                productsDetail.summary.totalCostOfGoodsSold ?? 0,
+              )}
               icon={<Boxes size={18} />}
             />
             <Kpi
               title="Bénéfice brut"
-              value={formatMoney(detail.summary.totalGrossMargin ?? 0)}
+              value={formatMoney(productsDetail.summary.totalGrossMargin ?? 0)}
               icon={<Wallet size={18} />}
             />
             <Kpi
               title="Taux de marge"
               value={
-                detail.summary.averageMarginRate !== null &&
-                detail.summary.averageMarginRate !== undefined
-                  ? `${detail.summary.averageMarginRate}%`
+                productsDetail.summary.averageMarginRate !== null &&
+                productsDetail.summary.averageMarginRate !== undefined
+                  ? `${productsDetail.summary.averageMarginRate}%`
                   : "N/D"
               }
               icon={<BarChart3 size={18} />}
@@ -125,7 +207,7 @@ export function DetailSection({
           </div>
         )}
         <EntityTable
-          rows={detail.products ?? []}
+          rows={productsDetail.products ?? []}
           columns={
             canSeeProfit
               ? [
@@ -140,37 +222,41 @@ export function DetailSection({
           }
           money={canSeeProfit ? ["revenue", "grossMargin"] : ["revenue"]}
         />
-        <Pagination pagination={detail.pagination} onPageChange={onPageChange} />
+        <Pagination
+          pagination={productsDetail.pagination}
+          onPageChange={onPageChange}
+        />
       </div>
     );
   }
   if (section === "customers") {
+    const customersDetail = detail as CustomersAnalyticsDetail;
     return (
       <div className="space-y-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Kpi
             title="Nouveaux"
-            value={detail.summary?.newCustomers ?? 0}
+            value={customersDetail.summary?.newCustomers ?? 0}
             icon={<Users size={18} />}
           />
           <Kpi
             title="Actifs"
-            value={detail.summary?.activeCustomers ?? 0}
+            value={customersDetail.summary?.activeCustomers ?? 0}
             icon={<Users size={18} />}
           />
           <Kpi
             title="Récurrents"
-            value={detail.summary?.recurrentCustomers ?? 0}
+            value={customersDetail.summary?.recurrentCustomers ?? 0}
             icon={<Users size={18} />}
           />
           <Kpi
             title="Inactifs"
-            value={detail.summary?.inactiveCustomers ?? 0}
+            value={customersDetail.summary?.inactiveCustomers ?? 0}
             icon={<Users size={18} />}
           />
         </div>
         <EntityTable
-          rows={detail.customers ?? []}
+          rows={customersDetail.customers ?? []}
           columns={[
             "customerName",
             "orderCount",
@@ -180,13 +266,16 @@ export function DetailSection({
           ]}
           money={["purchasedAmount", "receivable"]}
         />
-        <Pagination pagination={detail.pagination} onPageChange={onPageChange} />
+        <Pagination
+          pagination={customersDetail.pagination}
+          onPageChange={onPageChange}
+        />
       </div>
     );
   }
   if (section === "cash") {
-    const byPaymentMethod: Array<{ paymentMethod: string; amount: number }> =
-      detail.byPaymentMethod ?? [];
+    const cashDetail = detail as CashAnalyticsDetail;
+    const byPaymentMethod = cashDetail.byPaymentMethod ?? [];
     const maxMethodAbs = Math.max(
       ...byPaymentMethod.map((item) => Math.abs(item.amount)),
       1,
@@ -196,22 +285,22 @@ export function DetailSection({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Kpi
             title="Entrées"
-            value={formatMoney(detail.summary?.cashIn ?? 0)}
+            value={formatMoney(cashDetail.summary?.cashIn ?? 0)}
             icon={<Wallet size={18} />}
           />
           <Kpi
             title="Sorties"
-            value={formatMoney(detail.summary?.cashOut ?? 0)}
+            value={formatMoney(cashDetail.summary?.cashOut ?? 0)}
             icon={<Wallet size={18} />}
           />
           <Kpi
             title="Flux net"
-            value={formatMoney(detail.summary?.netCashFlow ?? 0)}
+            value={formatMoney(cashDetail.summary?.netCashFlow ?? 0)}
             icon={<BarChart3 size={18} />}
           />
           <Kpi
             title="Encaissé (ventes)"
-            value={formatMoney(detail.summary?.commercialCollected ?? 0)}
+            value={formatMoney(cashDetail.summary?.commercialCollected ?? 0)}
             icon={<CreditCard size={18} />}
           />
         </div>
@@ -254,10 +343,16 @@ export function DetailSection({
             </div>
           </div>
         )}
-        <CashTable rows={detail.transactions ?? []} onNavigate={onNavigate} />
-        <Pagination pagination={detail.pagination} onPageChange={onPageChange} />
+        <CashTable
+          rows={cashDetail.transactions ?? []}
+          onNavigate={onNavigate}
+        />
+        <Pagination
+          pagination={cashDetail.pagination}
+          onPageChange={onPageChange}
+        />
       </div>
     );
   }
-  return <TrendsAnalyticsSection detail={detail} />;
+  return <TrendsAnalyticsSection detail={detail as TrendsAnalyticsDetail} />;
 }

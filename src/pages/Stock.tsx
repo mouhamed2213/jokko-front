@@ -40,6 +40,7 @@ export default function Stock() {
         return;
       }
       playScanBeep(true);
+      setLoading(true);
       setProductFilter(found.id);
       setPage(1);
       toast.success(`Mouvements filtrés : ${found.name}`);
@@ -52,25 +53,6 @@ export default function Stock() {
     onScan: handleBarcodeFilter,
   });
 
-  const fetchMovements = useCallback(async () => {
-    setLoading(true);
-    try {
-      const movRes = await getStockMovements({
-        page,
-        limit: 15,
-        productId: productFilter || undefined,
-        type: typeFilter || undefined,
-      });
-      setMovements(movRes.data || []);
-      setTotalMovements(movRes.pagination?.total || 0);
-      setTotalPages(movRes.pagination?.totalPages || 1);
-    } catch {
-      toast.error("Erreur chargement des mouvements");
-    } finally {
-      setLoading(false);
-    }
-  }, [page, productFilter, typeFilter]);
-
   useEffect(() => {
     getProducts({ limit: 500 })
       .then((res) => setProducts(res.data))
@@ -78,8 +60,29 @@ export default function Stock() {
   }, []);
 
   useEffect(() => {
-    fetchMovements();
-  }, [fetchMovements]);
+    let active = true;
+    getStockMovements({
+      page,
+      limit: 15,
+      productId: productFilter || undefined,
+      type: typeFilter || undefined,
+    })
+      .then((movRes) => {
+        if (!active) return;
+        setMovements(movRes.data || []);
+        setTotalMovements(movRes.pagination?.total || 0);
+        setTotalPages(movRes.pagination?.totalPages || 1);
+      })
+      .catch(() => {
+        if (active) toast.error("Erreur chargement des mouvements");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [page, productFilter, typeFilter]);
 
   if (!user) {
     toast.error("User Not found");
@@ -114,6 +117,7 @@ export default function Stock() {
         <select
           value={productFilter}
           onChange={(e) => {
+            setLoading(true);
             setProductFilter(e.target.value ? Number(e.target.value) : "");
             setPage(1);
           }}
@@ -142,6 +146,7 @@ export default function Stock() {
           <select
             value={typeFilter}
             onChange={(e) => {
+              setLoading(true);
               setTypeFilter(e.target.value);
               setPage(1);
             }}
@@ -281,7 +286,10 @@ export default function Stock() {
             <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3">
               <button
                 type="button"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                onClick={() => {
+                  setLoading(true);
+                  setPage((p) => Math.max(1, p - 1));
+                }}
                 disabled={page === 1}
                 className="h-9 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
               >
@@ -293,7 +301,10 @@ export default function Stock() {
               </span>
               <button
                 type="button"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                onClick={() => {
+                  setLoading(true);
+                  setPage((p) => Math.min(totalPages, p + 1));
+                }}
                 disabled={page === totalPages}
                 className="h-9 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
               >

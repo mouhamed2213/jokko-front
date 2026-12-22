@@ -27,7 +27,10 @@ export type SaleListResponse = {
     limit: number;
     totalPages: number;
   };
-  meta: any;
+  meta: {
+    salescount: number;
+    [key: string]: unknown;
+  };
 };
 
 export const getSales = async (params?: {

@@ -1,28 +1,100 @@
 import { AlertTriangle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { formatDateTime, formatMoney } from "../../../utils/format";
 import { readableStatus } from "../constants";
 import { EmptyState, Pagination } from "./AnalyticsPrimitives";
+import type { AnalyticsPagination } from "./InsightsSection";
+
+export type ProfitProductRow = {
+  productId: number | null;
+  productName: string;
+  categoryName: string;
+  quantitySold: number;
+  revenue: number;
+  costOfGoodsSold: number;
+  grossProfit: number;
+  marginRate: number | null;
+  profitShare: number | null;
+  costSource: "HISTORICAL" | "PRODUCT_PRICE" | "MISSING";
+};
+
+export type ProfitAnalyticsDetail = {
+  summary?: {
+    revenue: number;
+    costOfGoodsSold: number;
+    grossProfit: number;
+    marginRate: number | null;
+    operatingExpenses: number;
+    netProfit: number;
+    salesCount: number;
+    itemsCount: number;
+    itemsWithoutCost: number;
+    historicalCostRate: number;
+  };
+  byProduct?: ProfitProductRow[];
+  byCategory?: Array<{
+    categoryName: string;
+    productCount: number;
+    quantitySold: number;
+    revenue: number;
+    costOfGoodsSold: number;
+    grossProfit: number;
+    marginRate: number | null;
+    profitShare: number | null;
+  }>;
+  sales?: Array<{
+    saleId: number;
+    invoiceNumber: string;
+    createdAt: string;
+    customerName: string;
+    status: string;
+    itemsCount: number;
+    revenue: number;
+    costOfGoodsSold: number;
+    grossProfit: number;
+    marginRate: number | null;
+    hasMissingCost: boolean;
+  }>;
+  salesPagination?: AnalyticsPagination;
+  expenses?: Array<{
+    id: number;
+    createdAt: string;
+    label: string;
+    paymentMethod: string;
+    amount: number;
+    reference: string | null;
+  }>;
+  alerts?: {
+    lossProducts: ProfitProductRow[];
+    lowMarginProducts: ProfitProductRow[];
+    missingCostProducts: ProfitProductRow[];
+  };
+};
+
 export function ProfitAnalyticsSection({
   detail,
   onNavigate,
   onPageChange,
 }: {
-  detail: any;
+  detail: ProfitAnalyticsDetail;
   onNavigate: (path: string) => void;
   onPageChange: (page: number) => void;
 }) {
   const [tab, setTab] = useState<"products" | "categories" | "sales" | "expenses">(
     "products",
   );
-  const [productPage, setProductPage] = useState(1);
-  const [expensePage, setExpensePage] = useState(1);
+  const [productPageState, setProductPageState] = useState({ detail, page: 1 });
+  const [expensePageState, setExpensePageState] = useState({ detail, page: 1 });
   const localPageSize = 10;
 
-  useEffect(() => {
-    setProductPage(1);
-    setExpensePage(1);
-  }, [detail]);
+  const productPage =
+    productPageState.detail === detail ? productPageState.page : 1;
+  const expensePage =
+    expensePageState.detail === detail ? expensePageState.page : 1;
+  const setProductPage = (page: number) =>
+    setProductPageState({ detail, page });
+  const setExpensePage = (page: number) =>
+    setExpensePageState({ detail, page });
 
   const summary = detail.summary ?? {
     revenue: 0,
@@ -256,7 +328,7 @@ export function ProfitAnalyticsSection({
                 Vendus à perte ({alerts.lossProducts.length})
               </p>
               <ul className="mt-2 space-y-1.5 text-xs text-rose-900">
-                {alerts.lossProducts.slice(0, 4).map((p: any) => (
+                {alerts.lossProducts.slice(0, 4).map((p) => (
                   <li key={`${p.productId}-${p.productName}`} className="flex justify-between gap-2">
                     <span className="truncate font-medium">{p.productName}</span>
                     <span className="shrink-0 font-bold">{formatMoney(p.grossProfit)}</span>
@@ -271,7 +343,7 @@ export function ProfitAnalyticsSection({
                 Marge faible &lt; 10% ({alerts.lowMarginProducts.length})
               </p>
               <ul className="mt-2 space-y-1.5 text-xs text-amber-900">
-                {alerts.lowMarginProducts.slice(0, 4).map((p: any) => (
+                {alerts.lowMarginProducts.slice(0, 4).map((p) => (
                   <li key={`${p.productId}-${p.productName}`} className="flex justify-between gap-2">
                     <span className="truncate font-medium">{p.productName}</span>
                     <span className="shrink-0 font-bold">{p.marginRate}%</span>
@@ -286,7 +358,7 @@ export function ProfitAnalyticsSection({
                 Prix d'achat à renseigner ({alerts.missingCostProducts.length})
               </p>
               <ul className="mt-2 space-y-1.5 text-xs text-slate-700">
-                {alerts.missingCostProducts.slice(0, 4).map((p: any) => (
+                {alerts.missingCostProducts.slice(0, 4).map((p) => (
                   <li key={`${p.productId}-${p.productName}`} className="flex justify-between gap-2">
                     <span className="truncate font-medium">{p.productName}</span>
                     <span className="shrink-0 text-amber-700">CA {formatMoney(p.revenue)}</span>

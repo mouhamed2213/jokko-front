@@ -86,6 +86,7 @@ export function UpgradeModal({
 
 
 // Fcontion to show modal on component
+// eslint-disable-next-line react-refresh/only-export-components
   export const showModal = (modalSate: boolean,  onClose :  () => void ,  feature: UpgradeFeature) => {
     if (modalSate) {
       return (

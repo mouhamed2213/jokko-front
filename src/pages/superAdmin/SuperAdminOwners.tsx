@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { getOwners } from "../../services";
@@ -25,28 +25,35 @@ export default function SuperAdminOwners() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [now] = useState(() => Date.now());
   const navigate = useNavigate();
 
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search), 400);
+    if (search === debouncedSearch) return;
+    const t = setTimeout(() => {
+      setLoading(true);
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 400);
     return () => clearTimeout(t);
-  }, [search]);
+  }, [search, debouncedSearch]);
 
   useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch]);
-
-  const fetchOwners = useCallback(() => {
-    setLoading(true);
+    let active = true;
     getOwners({ page, limit: 15, q: debouncedSearch || undefined })
-      .then(setResult)
-      .catch(() => toast.error("Impossible de charger les propriétaires"))
-      .finally(() => setLoading(false));
+      .then((res) => {
+        if (active) setResult(res);
+      })
+      .catch(() => {
+        if (active) toast.error("Impossible de charger les propriétaires");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [page, debouncedSearch]);
-
-  useEffect(() => {
-    fetchOwners();
-  }, [fetchOwners]);
 
   const owners = result?.data ?? [];
   const pagination = result?.pagination;
@@ -94,7 +101,7 @@ export default function SuperAdminOwners() {
                 <tbody className="divide-y divide-slate-100">
                   {owners.map((o) => {
                     const expiry = o.nextExpiry ? new Date(o.nextExpiry) : null;
-                    const expired = !!expiry && expiry.getTime() < Date.now();
+                    const expired = !!expiry && expiry.getTime() < now;
                     return (
                       <tr
                         key={o.id}
@@ -167,7 +174,7 @@ export default function SuperAdminOwners() {
           <div className="space-y-2.5 sm:hidden">
             {owners.map((o) => {
               const expiry = o.nextExpiry ? new Date(o.nextExpiry) : null;
-              const expired = !!expiry && expiry.getTime() < Date.now();
+              const expired = !!expiry && expiry.getTime() < now;
               return (
                 <button
                   key={o.id}
@@ -236,7 +243,10 @@ export default function SuperAdminOwners() {
             <button
               type="button"
               disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              onClick={() => {
+                setLoading(true);
+                setPage((p) => Math.max(1, p - 1));
+              }}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Page précédente"
             >
@@ -245,7 +255,10 @@ export default function SuperAdminOwners() {
             <button
               type="button"
               disabled={page >= pagination.totalPages}
-              onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
+              onClick={() => {
+                setLoading(true);
+                setPage((p) => Math.min(pagination.totalPages, p + 1));
+              }}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Page suivante"
             >

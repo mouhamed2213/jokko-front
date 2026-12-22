@@ -7,6 +7,7 @@ import SupplierDebtSection, {
 import { addStockEntry, addStockOut } from "../../stock/api";
 import { getSuppliers } from "../../suppliers/api";
 import type { PackagingUnit, Product, Supplier } from "../../../types/index";
+import { getApiErrorMessage } from "../../../utils/apiError";
 import { formatStockDisplay, unitLabel } from "../../../utils/packaging";
 
 const emptySupplierForm: SupplierDebtFormState = {
@@ -130,10 +131,8 @@ export function StockMovementModal({
       }
       onClose();
       await onSuccess(product.id);
-    } catch (error: any) {
-      toast.error(
-        error?.response?.data?.message || "Erreur mouvement de stock",
-      );
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Erreur mouvement de stock"));
     } finally {
       setSubmitting(false);
     }

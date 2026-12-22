@@ -11,6 +11,7 @@ import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../contexts/AuthContext";
 import { api } from "../../../services/api";
+import { getApiErrorMessage } from "../../../utils/apiError";
 
 type DataPrivacyCardProps = {
   shopName: string;
@@ -53,9 +54,9 @@ export function DataPrivacyCard({ shopName }: DataPrivacyCardProps) {
       URL.revokeObjectURL(url);
 
       toast.success("Export complet téléchargé");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message || "Erreur lors de l'export des données",
+        getApiErrorMessage(error, "Erreur lors de l'export des données"),
       );
     } finally {
       setExporting(false);
@@ -85,10 +86,12 @@ export function DataPrivacyCard({ shopName }: DataPrivacyCardProps) {
       );
       logout();
       navigate("/", { replace: true });
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast.error(
-        error?.response?.data?.message ||
+        getApiErrorMessage(
+          error,
           "Impossible de supprimer le compte pour le moment.",
+        ),
       );
     } finally {
       setDeleting(false);

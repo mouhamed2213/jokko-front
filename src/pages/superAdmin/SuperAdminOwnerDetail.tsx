@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
 import { getOwnerDetail } from "../../services";
 import type { OwnerAlert, OwnerDetail, OwnerShop, UsageItem } from "../../types/owner";
+import { getApiErrorMessage } from "../../utils/apiError";
 
 const money = (n: number) => `${Math.round(n).toLocaleString("fr-FR").replace(/\u202f/g, " ")} FCFA`;
 const date = (d: string | null) => (d ? new Date(d).toLocaleDateString("fr-FR") : "—");
@@ -131,17 +132,26 @@ export default function SuperAdminOwnerDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [data, setData] = useState<OwnerDetail | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loadedId, setLoadedId] = useState<string | undefined>(undefined);
+  const loading = loadedId !== id;
 
   useEffect(() => {
-    setLoading(true);
+    let active = true;
     getOwnerDetail(Number(id))
-      .then(setData)
-      .catch((e) => {
-        toast.error(e?.response?.data?.message || "Propriétaire introuvable");
+      .then((detail) => {
+        if (active) setData(detail);
+      })
+      .catch((e: unknown) => {
+        if (!active) return;
+        toast.error(getApiErrorMessage(e, "Propriétaire introuvable"));
         navigate("/admin/owners");
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoadedId(id);
+      });
+    return () => {
+      active = false;
+    };
   }, [id, navigate]);
 
   if (loading || !data) {

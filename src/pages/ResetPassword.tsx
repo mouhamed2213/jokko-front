@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { Link, useSearchParams } from "react-router-dom";
 import { resetPassword } from "../services";
 import AuthShell from "../components/public/AuthShell";
+import { getApiErrorMessage } from "../utils/apiError";
 
 export default function ResetPassword() {
   const [params] = useSearchParams();
@@ -37,8 +38,8 @@ export default function ResetPassword() {
       localStorage.removeItem("sa_user");
       setDone(true);
       toast.success(result.message);
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Lien invalide ou expiré.");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Lien invalide ou expiré."));
     } finally {
       setLoading(false);
     }

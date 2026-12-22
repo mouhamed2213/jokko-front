@@ -195,7 +195,7 @@ export function exportCashReportPDF(session: CashRegister, user: AuthUser) {
   <div style="background:#f8fafc;border-top:2px solid #10b981;padding:16px 36px;display:flex;justify-content:space-between;align-items:center">
     <div style="font-size:12px;color:#64748b">
       Rapport généré le ${new Date().toLocaleString("fr-FR")}
-      ${session.user?.name ? ` · Géré par ${(session.user as any).name}` : ""}
+      ${session.user?.name ? ` · Géré par ${session.user.name}` : ""}
     </div>
     <div style="font-size:11px;color:#94a3b8">
       ${shopName} · <strong style="color:#10b981">Jokko Business</strong>
