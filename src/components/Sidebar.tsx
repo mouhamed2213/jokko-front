@@ -1178,7 +1178,7 @@ export default function Sidebar({
     <>
       <aside
         className={`sticky top-0 hidden h-screen shrink-0 overflow-hidden transition-[width] duration-200 md:flex ${
-          collapsed ? "w-[72px]" : "w-64"
+          collapsed ? "w-18" : "w-64"
         }`}
       >
         <SidebarContent

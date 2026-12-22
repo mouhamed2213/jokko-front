@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    # Set a timeout for the job to prevent it from running indefinitely
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
